@@ -1,2 +1,2 @@
-.env,
-chrome_profile_cache/,
+.env
+chrome_profile_cache/
