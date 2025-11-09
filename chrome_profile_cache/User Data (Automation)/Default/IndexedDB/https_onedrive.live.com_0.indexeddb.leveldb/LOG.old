@@ -1,8 +1,0 @@
-2025/10/06-04:25:45.595 2bf8 Reusing MANIFEST C:\Users\Yiion-15\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_onedrive.live.com_0.indexeddb.leveldb/MANIFEST-000001
-2025/10/06-04:25:45.596 2bf8 Recovering log #6
-2025/10/06-04:25:45.596 2bf8 Reusing old log C:\Users\Yiion-15\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_onedrive.live.com_0.indexeddb.leveldb/000006.log 
-2025/10/06-04:25:51.461 19a4 Level-0 table #11: started
-2025/10/06-04:25:51.496 19a4 Level-0 table #11: 1535491 bytes OK
-2025/10/06-04:25:51.498 19a4 Delete type=0 #6
-2025/10/06-04:26:01.535 19a4 Compacting 1@1 + 1@2 files
-2025/10/06-04:26:01.544 19a4 compacted to: files[ 0 1 1 0 0 0 0 ]
