@@ -1,0 +1,866 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/ChatSystem.tsx");if (!window.$RefreshReg$) throw new Error("React refresh preamble was not loaded. Something is wrong.");
+const prevRefreshReg = window.$RefreshReg$;
+const prevRefreshSig = window.$RefreshSig$;
+window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx");
+window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+
+import * as RefreshRuntime from "/@react-refresh";
+
+import __vite__cjsImport1_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=eaacd760"; const _jsxDEV = __vite__cjsImport1_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport2_react from "/node_modules/.vite/deps/react.js?v=eaacd760"; const useState = __vite__cjsImport2_react["useState"]; const useEffect = __vite__cjsImport2_react["useEffect"];
+import { Card, CardContent, CardHeader, CardTitle } from "/src/components/ui/card.tsx";
+import { Button } from "/src/components/ui/button.tsx";
+import { Input } from "/src/components/ui/input.tsx";
+import { Badge } from "/src/components/ui/badge.tsx";
+import { useToast } from "/src/hooks/use-toast.ts";
+import { supabase } from "/src/integrations/supabase/client.ts";
+import { MessageCircle, Users, Bell, Check, X } from "/node_modules/.vite/deps/lucide-react.js?v=eaacd760";
+export const ChatSystem = ()=>{
+    _s();
+    const [pendingRequests, setPendingRequests] = useState([]);
+    const [activeChats, setActiveChats] = useState([]);
+    const [newRequestEmail, setNewRequestEmail] = useState("");
+    const [newRequestMessage, setNewRequestMessage] = useState("");
+    const [isLoading, setIsLoading] = useState(true);
+    const [isSending, setIsSending] = useState(false);
+    const { toast } = useToast();
+    useEffect(()=>{
+        fetchChatData();
+    }, []);
+    const fetchChatData = async ()=>{
+        try {
+            setIsLoading(true);
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+            // Load from localStorage for now (in real app, use Supabase)
+            const storedRequests = localStorage.getItem(`chat_requests_${user.id}`);
+            const storedChats = localStorage.getItem(`active_chats_${user.id}`);
+            if (storedRequests) {
+                const requests = JSON.parse(storedRequests);
+                setPendingRequests(requests);
+            }
+            if (storedChats) {
+                setActiveChats(JSON.parse(storedChats));
+            }
+        } catch (error) {
+            console.error('Error fetching chat data:', error);
+        } finally{
+            setIsLoading(false);
+        }
+    };
+    const sendChatRequest = async ()=>{
+        if (!newRequestEmail || !newRequestMessage) {
+            toast({
+                title: "Missing Information",
+                description: "Please provide email and message.",
+                variant: "destructive"
+            });
+            return;
+        }
+        setIsSending(true);
+        try {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) throw new Error('User not authenticated');
+            // Check if user exists
+            const { data: targetUser } = await supabase.from('profiles').select('id, email, full_name').eq('email', newRequestEmail).single();
+            if (!targetUser) {
+                toast({
+                    title: "User Not Found",
+                    description: "No user found with this email address.",
+                    variant: "destructive"
+                });
+                return;
+            }
+            const newRequest = {
+                id: Date.now().toString(),
+                from_user_id: user.id,
+                from_email: user.email || '',
+                from_name: user.user_metadata?.full_name || user.email || '',
+                to_user_id: targetUser.id,
+                message: newRequestMessage,
+                status: 'pending',
+                created_at: new Date().toISOString()
+            };
+            // Save to target user's requests
+            const existingRequests = JSON.parse(localStorage.getItem(`chat_requests_${targetUser.id}`) || '[]');
+            existingRequests.push(newRequest);
+            localStorage.setItem(`chat_requests_${targetUser.id}`, JSON.stringify(existingRequests));
+            toast({
+                title: "Chat Request Sent",
+                description: `Chat request has been sent to ${newRequestEmail}.`
+            });
+            setNewRequestEmail("");
+            setNewRequestMessage("");
+        } catch (error) {
+            console.error('Error sending chat request:', error);
+            toast({
+                title: "Error",
+                description: "Failed to send chat request.",
+                variant: "destructive"
+            });
+        } finally{
+            setIsSending(false);
+        }
+    };
+    const handleChatRequest = async (requestId, action)=>{
+        try {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+            const updatedRequests = pendingRequests.map((req)=>req.id === requestId ? {
+                    ...req,
+                    status: action === 'accept' ? 'accepted' : 'rejected'
+                } : req);
+            setPendingRequests(updatedRequests);
+            localStorage.setItem(`chat_requests_${user.id}`, JSON.stringify(updatedRequests));
+            if (action === 'accept') {
+                const request = pendingRequests.find((req)=>req.id === requestId);
+                if (request) {
+                    // Create new chat
+                    const newChat = {
+                        id: Date.now().toString(),
+                        participant_1: request.from_user_id,
+                        participant_2: user.id,
+                        created_at: new Date().toISOString(),
+                        last_message: request.message,
+                        last_message_time: new Date().toISOString()
+                    };
+                    const updatedChats = [
+                        ...activeChats,
+                        newChat
+                    ];
+                    setActiveChats(updatedChats);
+                    localStorage.setItem(`active_chats_${user.id}`, JSON.stringify(updatedChats));
+                    // Also add to sender's chat list
+                    const senderChats = JSON.parse(localStorage.getItem(`active_chats_${request.from_user_id}`) || '[]');
+                    senderChats.push(newChat);
+                    localStorage.setItem(`active_chats_${request.from_user_id}`, JSON.stringify(senderChats));
+                }
+            }
+            toast({
+                title: action === 'accept' ? "Request Accepted" : "Request Rejected",
+                description: `Chat request has been ${action}ed.`
+            });
+        } catch (error) {
+            console.error('Error handling chat request:', error);
+            toast({
+                title: "Error",
+                description: "Failed to handle chat request.",
+                variant: "destructive"
+            });
+        }
+    };
+    if (isLoading) {
+        return /*#__PURE__*/ _jsxDEV("div", {
+            "data-lov-id": "src\\components\\ChatSystem.tsx:185:6",
+            "data-lov-name": "div",
+            "data-component-path": "src\\components\\ChatSystem.tsx",
+            "data-component-line": "185",
+            "data-component-file": "ChatSystem.tsx",
+            "data-component-name": "div",
+            "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20justify-center%20py-8%22%7D",
+            className: "flex items-center justify-center py-8",
+            children: /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\ChatSystem.tsx:186:8",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\ChatSystem.tsx",
+                "data-component-line": "186",
+                "data-component-file": "ChatSystem.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22animate-spin%20rounded-full%20h-8%20w-8%20border-b-2%20border-orange-600%22%7D",
+                className: "animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"
+            }, void 0, false, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                lineNumber: 186,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+            lineNumber: 185,
+            columnNumber: 7
+        }, this);
+    }
+    return /*#__PURE__*/ _jsxDEV("div", {
+        "data-lov-id": "src\\components\\ChatSystem.tsx:192:4",
+        "data-lov-name": "div",
+        "data-component-path": "src\\components\\ChatSystem.tsx",
+        "data-component-line": "192",
+        "data-component-file": "ChatSystem.tsx",
+        "data-component-name": "div",
+        "data-component-content": "%7B%22className%22%3A%22space-y-6%22%7D",
+        className: "space-y-6",
+        children: [
+            /*#__PURE__*/ _jsxDEV(Card, {
+                "data-lov-id": "src\\components\\ChatSystem.tsx:194:6",
+                "data-lov-name": "Card",
+                "data-component-path": "src\\components\\ChatSystem.tsx",
+                "data-component-line": "194",
+                "data-component-file": "ChatSystem.tsx",
+                "data-component-name": "Card",
+                "data-component-content": "%7B%22className%22%3A%22border-orange-200%20shadow-lg%22%7D",
+                className: "border-orange-200 shadow-lg",
+                children: [
+                    /*#__PURE__*/ _jsxDEV(CardHeader, {
+                        "data-lov-id": "src\\components\\ChatSystem.tsx:195:8",
+                        "data-lov-name": "CardHeader",
+                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                        "data-component-line": "195",
+                        "data-component-file": "ChatSystem.tsx",
+                        "data-component-name": "CardHeader",
+                        "data-component-content": "%7B%22className%22%3A%22bg-gradient-to-r%20from-orange-500%20to-orange-600%20text-white%20rounded-t-lg%22%7D",
+                        className: "bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-t-lg",
+                        children: /*#__PURE__*/ _jsxDEV(CardTitle, {
+                            "data-lov-id": "src\\components\\ChatSystem.tsx:196:10",
+                            "data-lov-name": "CardTitle",
+                            "data-component-path": "src\\components\\ChatSystem.tsx",
+                            "data-component-line": "196",
+                            "data-component-file": "ChatSystem.tsx",
+                            "data-component-name": "CardTitle",
+                            "data-component-content": "%7B%22text%22%3A%22Send%20Chat%20Request%22%2C%22className%22%3A%22flex%20items-center%22%7D",
+                            className: "flex items-center",
+                            children: [
+                                /*#__PURE__*/ _jsxDEV(MessageCircle, {
+                                    "data-lov-id": "src\\components\\ChatSystem.tsx:197:12",
+                                    "data-lov-name": "MessageCircle",
+                                    "data-component-path": "src\\components\\ChatSystem.tsx",
+                                    "data-component-line": "197",
+                                    "data-component-file": "ChatSystem.tsx",
+                                    "data-component-name": "MessageCircle",
+                                    "data-component-content": "%7B%22className%22%3A%22h-5%20w-5%20mr-2%22%7D",
+                                    className: "h-5 w-5 mr-2"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                    lineNumber: 197,
+                                    columnNumber: 13
+                                }, this),
+                                "Send Chat Request"
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                            lineNumber: 196,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                        lineNumber: 195,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(CardContent, {
+                        "data-lov-id": "src\\components\\ChatSystem.tsx:201:8",
+                        "data-lov-name": "CardContent",
+                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                        "data-component-line": "201",
+                        "data-component-file": "ChatSystem.tsx",
+                        "data-component-name": "CardContent",
+                        "data-component-content": "%7B%22className%22%3A%22p-6%22%7D",
+                        className: "p-6",
+                        children: /*#__PURE__*/ _jsxDEV("div", {
+                            "data-lov-id": "src\\components\\ChatSystem.tsx:202:10",
+                            "data-lov-name": "div",
+                            "data-component-path": "src\\components\\ChatSystem.tsx",
+                            "data-component-line": "202",
+                            "data-component-file": "ChatSystem.tsx",
+                            "data-component-name": "div",
+                            "data-component-content": "%7B%22className%22%3A%22space-y-4%22%7D",
+                            className: "space-y-4",
+                            children: [
+                                /*#__PURE__*/ _jsxDEV(Input, {
+                                    "data-lov-id": "src\\components\\ChatSystem.tsx:203:12",
+                                    "data-lov-name": "Input",
+                                    "data-component-path": "src\\components\\ChatSystem.tsx",
+                                    "data-component-line": "203",
+                                    "data-component-file": "ChatSystem.tsx",
+                                    "data-component-name": "Input",
+                                    "data-component-content": "%7B%22placeholder%22%3A%22Enter%20user%20email%22%2C%22className%22%3A%22border-orange-300%20focus%3Aborder-orange-500%22%7D",
+                                    value: newRequestEmail,
+                                    onChange: (e)=>setNewRequestEmail(e.target.value),
+                                    placeholder: "Enter user email",
+                                    type: "email",
+                                    className: "border-orange-300 focus:border-orange-500"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                    lineNumber: 203,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV(Input, {
+                                    "data-lov-id": "src\\components\\ChatSystem.tsx:210:12",
+                                    "data-lov-name": "Input",
+                                    "data-component-path": "src\\components\\ChatSystem.tsx",
+                                    "data-component-line": "210",
+                                    "data-component-file": "ChatSystem.tsx",
+                                    "data-component-name": "Input",
+                                    "data-component-content": "%7B%22placeholder%22%3A%22Introduction%20message%22%2C%22className%22%3A%22border-orange-300%20focus%3Aborder-orange-500%22%7D",
+                                    value: newRequestMessage,
+                                    onChange: (e)=>setNewRequestMessage(e.target.value),
+                                    placeholder: "Introduction message",
+                                    className: "border-orange-300 focus:border-orange-500"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                    lineNumber: 210,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV(Button, {
+                                    "data-lov-id": "src\\components\\ChatSystem.tsx:216:12",
+                                    "data-lov-name": "Button",
+                                    "data-component-path": "src\\components\\ChatSystem.tsx",
+                                    "data-component-line": "216",
+                                    "data-component-file": "ChatSystem.tsx",
+                                    "data-component-name": "Button",
+                                    "data-component-content": "%7B%22className%22%3A%22w-full%20bg-gradient-to-r%20from-orange-500%20to-orange-600%20hover%3Afrom-orange-600%20hover%3Ato-orange-700%20text-white%22%7D",
+                                    onClick: sendChatRequest,
+                                    disabled: isSending,
+                                    className: "w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white",
+                                    children: isSending ? "Sending..." : "Send Chat Request"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                    lineNumber: 216,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                            lineNumber: 202,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                        lineNumber: 201,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                lineNumber: 194,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV(Card, {
+                "data-lov-id": "src\\components\\ChatSystem.tsx:228:6",
+                "data-lov-name": "Card",
+                "data-component-path": "src\\components\\ChatSystem.tsx",
+                "data-component-line": "228",
+                "data-component-file": "ChatSystem.tsx",
+                "data-component-name": "Card",
+                "data-component-content": "%7B%22className%22%3A%22border-orange-200%20shadow-lg%22%7D",
+                className: "border-orange-200 shadow-lg",
+                children: [
+                    /*#__PURE__*/ _jsxDEV(CardHeader, {
+                        "data-lov-id": "src\\components\\ChatSystem.tsx:229:8",
+                        "data-lov-name": "CardHeader",
+                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                        "data-component-line": "229",
+                        "data-component-file": "ChatSystem.tsx",
+                        "data-component-name": "CardHeader",
+                        "data-component-content": "%7B%22className%22%3A%22bg-gradient-to-r%20from-orange-500%20to-orange-600%20text-white%20rounded-t-lg%22%7D",
+                        className: "bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-t-lg",
+                        children: /*#__PURE__*/ _jsxDEV(CardTitle, {
+                            "data-lov-id": "src\\components\\ChatSystem.tsx:230:10",
+                            "data-lov-name": "CardTitle",
+                            "data-component-path": "src\\components\\ChatSystem.tsx",
+                            "data-component-line": "230",
+                            "data-component-file": "ChatSystem.tsx",
+                            "data-component-name": "CardTitle",
+                            "data-component-content": "%7B%22text%22%3A%22Pending%20Requests%20(%20)%22%2C%22className%22%3A%22flex%20items-center%22%7D",
+                            className: "flex items-center",
+                            children: [
+                                /*#__PURE__*/ _jsxDEV(Bell, {
+                                    "data-lov-id": "src\\components\\ChatSystem.tsx:231:12",
+                                    "data-lov-name": "Bell",
+                                    "data-component-path": "src\\components\\ChatSystem.tsx",
+                                    "data-component-line": "231",
+                                    "data-component-file": "ChatSystem.tsx",
+                                    "data-component-name": "Bell",
+                                    "data-component-content": "%7B%22className%22%3A%22h-5%20w-5%20mr-2%22%7D",
+                                    className: "h-5 w-5 mr-2"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                    lineNumber: 231,
+                                    columnNumber: 13
+                                }, this),
+                                "Pending Requests (",
+                                pendingRequests.filter((req)=>req.status === 'pending').length,
+                                ")"
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                            lineNumber: 230,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                        lineNumber: 229,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(CardContent, {
+                        "data-lov-id": "src\\components\\ChatSystem.tsx:235:8",
+                        "data-lov-name": "CardContent",
+                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                        "data-component-line": "235",
+                        "data-component-file": "ChatSystem.tsx",
+                        "data-component-name": "CardContent",
+                        "data-component-content": "%7B%22className%22%3A%22p-6%22%7D",
+                        className: "p-6",
+                        children: /*#__PURE__*/ _jsxDEV("div", {
+                            "data-lov-id": "src\\components\\ChatSystem.tsx:236:10",
+                            "data-lov-name": "div",
+                            "data-component-path": "src\\components\\ChatSystem.tsx",
+                            "data-component-line": "236",
+                            "data-component-file": "ChatSystem.tsx",
+                            "data-component-name": "div",
+                            "data-component-content": "%7B%22className%22%3A%22space-y-4%22%7D",
+                            className: "space-y-4",
+                            children: pendingRequests.filter((req)=>req.status === 'pending').length === 0 ? /*#__PURE__*/ _jsxDEV("p", {
+                                "data-lov-id": "src\\components\\ChatSystem.tsx:238:14",
+                                "data-lov-name": "p",
+                                "data-component-path": "src\\components\\ChatSystem.tsx",
+                                "data-component-line": "238",
+                                "data-component-file": "ChatSystem.tsx",
+                                "data-component-name": "p",
+                                "data-component-content": "%7B%22text%22%3A%22No%20pending%20chat%20requests%22%2C%22className%22%3A%22text-gray-500%20text-center%20py-4%22%7D",
+                                className: "text-gray-500 text-center py-4",
+                                children: "No pending chat requests"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                lineNumber: 238,
+                                columnNumber: 15
+                            }, this) : pendingRequests.filter((req)=>req.status === 'pending').map((request)=>/*#__PURE__*/ _jsxDEV("div", {
+                                    "data-lov-id": "src\\components\\ChatSystem.tsx:243:18",
+                                    "data-lov-name": "div",
+                                    "data-component-path": "src\\components\\ChatSystem.tsx",
+                                    "data-component-line": "243",
+                                    "data-component-file": "ChatSystem.tsx",
+                                    "data-component-name": "div",
+                                    "data-component-content": "%7B%22className%22%3A%22p-4%20border%20border-orange-200%20rounded-lg%20bg-orange-50%2F50%22%7D",
+                                    className: "p-4 border border-orange-200 rounded-lg bg-orange-50/50",
+                                    children: /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\ChatSystem.tsx:244:20",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                        "data-component-line": "244",
+                                        "data-component-file": "ChatSystem.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22flex%20justify-between%20items-start%22%7D",
+                                        className: "flex justify-between items-start",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\ChatSystem.tsx:245:22",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                "data-component-line": "245",
+                                                "data-component-file": "ChatSystem.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22flex-1%22%7D",
+                                                className: "flex-1",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV("h4", {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:246:24",
+                                                        "data-lov-name": "h4",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "246",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "h4",
+                                                        "data-component-content": "%7B%22className%22%3A%22font-semibold%20text-gray-900%22%7D",
+                                                        className: "font-semibold text-gray-900",
+                                                        children: request.from_name
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 246,
+                                                        columnNumber: 25
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV("p", {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:247:24",
+                                                        "data-lov-name": "p",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "247",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "p",
+                                                        "data-component-content": "%7B%22className%22%3A%22text-sm%20text-gray-600%22%7D",
+                                                        className: "text-sm text-gray-600",
+                                                        children: request.from_email
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 247,
+                                                        columnNumber: 25
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV("p", {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:248:24",
+                                                        "data-lov-name": "p",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "248",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "p",
+                                                        "data-component-content": "%7B%22className%22%3A%22text-gray-700%20mt-2%22%7D",
+                                                        className: "text-gray-700 mt-2",
+                                                        children: request.message
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 248,
+                                                        columnNumber: 25
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV("p", {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:249:24",
+                                                        "data-lov-name": "p",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "249",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "p",
+                                                        "data-component-content": "%7B%22className%22%3A%22text-xs%20text-gray-500%20mt-1%22%7D",
+                                                        className: "text-xs text-gray-500 mt-1",
+                                                        children: new Date(request.created_at).toLocaleString()
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 249,
+                                                        columnNumber: 25
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                lineNumber: 245,
+                                                columnNumber: 23
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\ChatSystem.tsx:253:22",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                "data-component-line": "253",
+                                                "data-component-file": "ChatSystem.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22flex%20gap-2%20ml-4%22%7D",
+                                                className: "flex gap-2 ml-4",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(Button, {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:254:24",
+                                                        "data-lov-name": "Button",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "254",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "Button",
+                                                        "data-component-content": "%7B%22className%22%3A%22bg-green-600%20hover%3Abg-green-700%20text-white%22%7D",
+                                                        size: "sm",
+                                                        onClick: ()=>handleChatRequest(request.id, 'accept'),
+                                                        className: "bg-green-600 hover:bg-green-700 text-white",
+                                                        children: /*#__PURE__*/ _jsxDEV(Check, {
+                                                            "data-lov-id": "src\\components\\ChatSystem.tsx:259:26",
+                                                            "data-lov-name": "Check",
+                                                            "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                            "data-component-line": "259",
+                                                            "data-component-file": "ChatSystem.tsx",
+                                                            "data-component-name": "Check",
+                                                            "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%22%7D",
+                                                            className: "h-4 w-4"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                            lineNumber: 259,
+                                                            columnNumber: 27
+                                                        }, this)
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 254,
+                                                        columnNumber: 25
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(Button, {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:261:24",
+                                                        "data-lov-name": "Button",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "261",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "Button",
+                                                        "data-component-content": "%7B%22className%22%3A%22border-red-300%20text-red-600%20hover%3Abg-red-50%22%7D",
+                                                        size: "sm",
+                                                        variant: "outline",
+                                                        onClick: ()=>handleChatRequest(request.id, 'reject'),
+                                                        className: "border-red-300 text-red-600 hover:bg-red-50",
+                                                        children: /*#__PURE__*/ _jsxDEV(X, {
+                                                            "data-lov-id": "src\\components\\ChatSystem.tsx:267:26",
+                                                            "data-lov-name": "X",
+                                                            "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                            "data-component-line": "267",
+                                                            "data-component-file": "ChatSystem.tsx",
+                                                            "data-component-name": "X",
+                                                            "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%22%7D",
+                                                            className: "h-4 w-4"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                            lineNumber: 267,
+                                                            columnNumber: 27
+                                                        }, this)
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 261,
+                                                        columnNumber: 25
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                lineNumber: 253,
+                                                columnNumber: 23
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                        lineNumber: 244,
+                                        columnNumber: 21
+                                    }, this)
+                                }, request.id, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                    lineNumber: 243,
+                                    columnNumber: 19
+                                }, this))
+                        }, void 0, false, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                            lineNumber: 236,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                        lineNumber: 235,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                lineNumber: 228,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV(Card, {
+                "data-lov-id": "src\\components\\ChatSystem.tsx:279:6",
+                "data-lov-name": "Card",
+                "data-component-path": "src\\components\\ChatSystem.tsx",
+                "data-component-line": "279",
+                "data-component-file": "ChatSystem.tsx",
+                "data-component-name": "Card",
+                "data-component-content": "%7B%22className%22%3A%22border-orange-200%20shadow-lg%22%7D",
+                className: "border-orange-200 shadow-lg",
+                children: [
+                    /*#__PURE__*/ _jsxDEV(CardHeader, {
+                        "data-lov-id": "src\\components\\ChatSystem.tsx:280:8",
+                        "data-lov-name": "CardHeader",
+                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                        "data-component-line": "280",
+                        "data-component-file": "ChatSystem.tsx",
+                        "data-component-name": "CardHeader",
+                        "data-component-content": "%7B%22className%22%3A%22bg-gradient-to-r%20from-orange-500%20to-orange-600%20text-white%20rounded-t-lg%22%7D",
+                        className: "bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-t-lg",
+                        children: /*#__PURE__*/ _jsxDEV(CardTitle, {
+                            "data-lov-id": "src\\components\\ChatSystem.tsx:281:10",
+                            "data-lov-name": "CardTitle",
+                            "data-component-path": "src\\components\\ChatSystem.tsx",
+                            "data-component-line": "281",
+                            "data-component-file": "ChatSystem.tsx",
+                            "data-component-name": "CardTitle",
+                            "data-component-content": "%7B%22text%22%3A%22Active%20Chats%20(%20)%22%2C%22className%22%3A%22flex%20items-center%22%7D",
+                            className: "flex items-center",
+                            children: [
+                                /*#__PURE__*/ _jsxDEV(Users, {
+                                    "data-lov-id": "src\\components\\ChatSystem.tsx:282:12",
+                                    "data-lov-name": "Users",
+                                    "data-component-path": "src\\components\\ChatSystem.tsx",
+                                    "data-component-line": "282",
+                                    "data-component-file": "ChatSystem.tsx",
+                                    "data-component-name": "Users",
+                                    "data-component-content": "%7B%22className%22%3A%22h-5%20w-5%20mr-2%22%7D",
+                                    className: "h-5 w-5 mr-2"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                    lineNumber: 282,
+                                    columnNumber: 13
+                                }, this),
+                                "Active Chats (",
+                                activeChats.length,
+                                ")"
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                            lineNumber: 281,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                        lineNumber: 280,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(CardContent, {
+                        "data-lov-id": "src\\components\\ChatSystem.tsx:286:8",
+                        "data-lov-name": "CardContent",
+                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                        "data-component-line": "286",
+                        "data-component-file": "ChatSystem.tsx",
+                        "data-component-name": "CardContent",
+                        "data-component-content": "%7B%22className%22%3A%22p-6%22%7D",
+                        className: "p-6",
+                        children: /*#__PURE__*/ _jsxDEV("div", {
+                            "data-lov-id": "src\\components\\ChatSystem.tsx:287:10",
+                            "data-lov-name": "div",
+                            "data-component-path": "src\\components\\ChatSystem.tsx",
+                            "data-component-line": "287",
+                            "data-component-file": "ChatSystem.tsx",
+                            "data-component-name": "div",
+                            "data-component-content": "%7B%22className%22%3A%22space-y-4%22%7D",
+                            className: "space-y-4",
+                            children: activeChats.length === 0 ? /*#__PURE__*/ _jsxDEV("p", {
+                                "data-lov-id": "src\\components\\ChatSystem.tsx:289:14",
+                                "data-lov-name": "p",
+                                "data-component-path": "src\\components\\ChatSystem.tsx",
+                                "data-component-line": "289",
+                                "data-component-file": "ChatSystem.tsx",
+                                "data-component-name": "p",
+                                "data-component-content": "%7B%22text%22%3A%22No%20active%20chats%22%2C%22className%22%3A%22text-gray-500%20text-center%20py-4%22%7D",
+                                className: "text-gray-500 text-center py-4",
+                                children: "No active chats"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                lineNumber: 289,
+                                columnNumber: 15
+                            }, this) : activeChats.map((chat)=>/*#__PURE__*/ _jsxDEV("div", {
+                                    "data-lov-id": "src\\components\\ChatSystem.tsx:292:16",
+                                    "data-lov-name": "div",
+                                    "data-component-path": "src\\components\\ChatSystem.tsx",
+                                    "data-component-line": "292",
+                                    "data-component-file": "ChatSystem.tsx",
+                                    "data-component-name": "div",
+                                    "data-component-content": "%7B%22className%22%3A%22p-4%20border%20border-orange-200%20rounded-lg%20bg-white%20hover%3Abg-orange-50%2F50%20cursor-pointer%20transition-colors%22%7D",
+                                    className: "p-4 border border-orange-200 rounded-lg bg-white hover:bg-orange-50/50 cursor-pointer transition-colors",
+                                    children: /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\ChatSystem.tsx:293:18",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                        "data-component-line": "293",
+                                        "data-component-file": "ChatSystem.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22flex%20justify-between%20items-center%22%7D",
+                                        className: "flex justify-between items-center",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\ChatSystem.tsx:294:20",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                "data-component-line": "294",
+                                                "data-component-file": "ChatSystem.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%7D",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV("h4", {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:295:22",
+                                                        "data-lov-name": "h4",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "295",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "h4",
+                                                        "data-component-content": "%7B%22text%22%3A%22Chat%20%23%22%2C%22className%22%3A%22font-semibold%20text-gray-900%22%7D",
+                                                        className: "font-semibold text-gray-900",
+                                                        children: [
+                                                            "Chat #",
+                                                            chat.id.slice(0, 8)
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 295,
+                                                        columnNumber: 23
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV("p", {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:296:22",
+                                                        "data-lov-name": "p",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "296",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "p",
+                                                        "data-component-content": "%7B%22className%22%3A%22text-sm%20text-gray-600%22%7D",
+                                                        className: "text-sm text-gray-600",
+                                                        children: chat.last_message
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 296,
+                                                        columnNumber: 23
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV("p", {
+                                                        "data-lov-id": "src\\components\\ChatSystem.tsx:297:22",
+                                                        "data-lov-name": "p",
+                                                        "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                        "data-component-line": "297",
+                                                        "data-component-file": "ChatSystem.tsx",
+                                                        "data-component-name": "p",
+                                                        "data-component-content": "%7B%22className%22%3A%22text-xs%20text-gray-500%22%7D",
+                                                        className: "text-xs text-gray-500",
+                                                        children: new Date(chat.last_message_time).toLocaleString()
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                        lineNumber: 297,
+                                                        columnNumber: 23
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                lineNumber: 294,
+                                                columnNumber: 21
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(Badge, {
+                                                "data-lov-id": "src\\components\\ChatSystem.tsx:301:20",
+                                                "data-lov-name": "Badge",
+                                                "data-component-path": "src\\components\\ChatSystem.tsx",
+                                                "data-component-line": "301",
+                                                "data-component-file": "ChatSystem.tsx",
+                                                "data-component-name": "Badge",
+                                                "data-component-content": "%7B%22text%22%3A%22Active%22%2C%22className%22%3A%22bg-orange-100%20text-orange-800%22%7D",
+                                                className: "bg-orange-100 text-orange-800",
+                                                children: "Active"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                                lineNumber: 301,
+                                                columnNumber: 21
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                        lineNumber: 293,
+                                        columnNumber: 19
+                                    }, this)
+                                }, chat.id, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                                    lineNumber: 292,
+                                    columnNumber: 17
+                                }, this))
+                        }, void 0, false, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                            lineNumber: 287,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                        lineNumber: 286,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+                lineNumber: 279,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx",
+        lineNumber: 192,
+        columnNumber: 5
+    }, this);
+};
+_s(ChatSystem, "pO3pOy6gSr5JpC8t9KUQHI3Yx2w=", false, function() {
+    return [
+        useToast
+    ];
+});
+_c = ChatSystem;
+var _c;
+$RefreshReg$(_c, "ChatSystem");
+
+
+window.$RefreshReg$ = prevRefreshReg;
+window.$RefreshSig$ = prevRefreshSig;
+
+RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+  RefreshRuntime.registerExportsForReactRefresh("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx", currentExports);
+  import.meta.hot.accept((nextExports) => {
+    if (!nextExports) return;
+    const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/ChatSystem.tsx", currentExports, nextExports);
+    if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+  });
+});
+
+//# sourceMappingURL=data:application/json;base64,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Q1YsSUFBSXpDLEtBQUt3RCxLQUFLMUIsaUJBQWlCLEVBQUV3QixjQUFjOzs7Ozs7Ozs7Ozs7MERBR3BELFFBQUN0RztnREFBSWtGLGVBQUE7Z0RBQUFDLGlCQUFBO2dEQUFBQyx1QkFBQTtnREFBQUMsdUJBQUE7Z0RBQUFDLHVCQUFBO2dEQUFBQyx1QkFBQTtnREFBQUMsMEJBQUE7Z0RBQUVDLFdBQVU7MERBQStCOzs7Ozs7Ozs7Ozs7bUNBVDFDZSxLQUFLMUUsRUFBRTs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7O0FBcUJqQyxFQUFDO0dBMVJZdEI7O1FBT09QOzs7S0FQUE8iLCJuYW1lcyI6WyJ1c2VTdGF0ZSIsInVzZUVmZmVjdCIsIkNhcmQiLCJDYXJkQ29udGVudCIsIkNhcmRIZWFkZXIiLCJDYXJkVGl0bGUiLCJCdXR0b24iLCJJbnB1dCIsIkJhZGdlIiwidXNlVG9hc3QiLCJzdXBhYmFzZSIsIk1lc3NhZ2VDaXJjbGUiLCJVc2VycyIsIkJlbGwiLCJDaGVjayIsIlgiLCJDaGF0U3lzdGVtIiwicGVuZGluZ1JlcXVlc3RzIiwic2V0UGVuZGluZ1JlcXVlc3RzIiwiYWN0aXZlQ2hhdHMiLCJzZXRBY3RpdmVDaGF0cyIsIm5ld1JlcXVlc3RFbWFpbCIsInNldE5ld1JlcXVlc3RFbWFpbCIsIm5ld1JlcXVlc3RNZXNzYWdlIiwic2V0TmV3UmVxdWVzdE1lc3NhZ2UiLCJpc0xvYWRpbmciLCJzZXRJc0xvYWRpbmciLCJpc1NlbmRpbmciLCJzZXRJc1NlbmRpbmciLCJ0b2FzdCIsImZldGNoQ2hhdERhdGEiLCJkYXRhIiwidXNlciIsImF1dGgiLCJnZXRVc2VyIiwic3RvcmVkUmVxdWVzdHMiLCJsb2NhbFN0b3JhZ2UiLCJnZXRJdGVtIiwiaWQiLCJzdG9yZWRDaGF0cyIsInJlcXVlc3RzIiwiSlNPTiIsInBhcnNlIiwiZXJyb3IiLCJjb25zb2xlIiwic2VuZENoYXRSZXF1ZXN0IiwidGl0bGUiLCJkZXNjcmlwdGlvbiIsInZhcmlhbnQiLCJFcnJvciIsInRhcmdldFVzZXIiLCJmcm9tIiwic2VsZWN0IiwiZXEiLCJzaW5nbGUiLCJuZXdSZXF1ZXN0IiwiRGF0ZSIsIm5vdyIsInRvU3RyaW5nIiwiZnJvbV91c2VyX2lkIiwiZnJvbV9lbWFpbCIsImVtYWlsIiwiZnJvbV9uYW1lIiwidXNlcl9tZXRhZGF0YSIsImZ1bGxfbmFtZSIsInRvX3VzZXJfaWQiLCJtZXNzYWdlIiwic3RhdHVzIiwiY3JlYXRlZF9hdCIsInRvSVNPU3RyaW5nIiwiZXhpc3RpbmdSZXF1ZXN0cyIsInB1c2giLCJzZXRJdGVtIiwic3RyaW5naWZ5IiwiaGFuZGxlQ2hhdFJlcXVlc3QiLCJyZXF1ZXN0SWQiLCJhY3Rpb24iLCJ1cGRhdGVkUmVxdWVzdHMiLCJtYXAiLCJyZXEiLCJyZXF1ZXN0IiwiZmluZCIsIm5ld0NoYXQiLCJwYXJ0aWNpcGFudF8xIiwicGFydGljaXBhbnRfMiIsImxhc3RfbWVzc2FnZSIsImxhc3RfbWVzc2FnZV90aW1lIiwidXBkYXRlZENoYXRzIiwic2VuZGVyQ2hhdHMiLCJkaXYiLCJkYXRhLWxvdi1pZCIsImRhdGEtbG92LW5hbWUiLCJkYXRhLWNvbXBvbmVudC1wYXRoIiwiZGF0YS1jb21wb25lbnQtbGluZSIsImRhdGEtY29tcG9uZW50LWZpbGUiLCJkYXRhLWNvbXBvbmVudC1uYW1lIiwiZGF0YS1jb21wb25lbnQtY29udGVudCIsImNsYXNzTmFtZSIsInZhbHVlIiwib25DaGFuZ2UiLCJlIiwidGFyZ2V0IiwicGxhY2Vob2xkZXIiLCJ0eXBlIiwib25DbGljayIsImRpc2FibGVkIiwiZmlsdGVyIiwibGVuZ3RoIiwicCIsImg0IiwidG9Mb2NhbGVTdHJpbmciLCJzaXplIiwiY2hhdCIsInNsaWNlIl0sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkNoYXRTeXN0ZW0udHN4Il0sInNvdXJjZXNDb250ZW50IjpbIlxuaW1wb3J0IHsgdXNlU3RhdGUsIHVzZUVmZmVjdCB9IGZyb20gXCJyZWFjdFwiO1xuaW1wb3J0IHsgQ2FyZCwgQ2FyZENvbnRlbnQsIENhcmRIZWFkZXIsIENhcmRUaXRsZSB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvY2FyZFwiO1xuaW1wb3J0IHsgQnV0dG9uIH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS9idXR0b25cIjtcbmltcG9ydCB7IElucHV0IH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS9pbnB1dFwiO1xuaW1wb3J0IHsgQmFkZ2UgfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2JhZGdlXCI7XG5pbXBvcnQgeyB1c2VUb2FzdCB9IGZyb20gXCJAL2hvb2tzL3VzZS10b2FzdFwiO1xuaW1wb3J0IHsgc3VwYWJhc2UgfSBmcm9tIFwiQC9pbnRlZ3JhdGlvbnMvc3VwYWJhc2UvY2xpZW50XCI7XG5pbXBvcnQgeyBNZXNzYWdlQ2lyY2xlLCBVc2VycywgQmVsbCwgQ2hlY2ssIFggfSBmcm9tIFwibHVjaWRlLXJlYWN0XCI7XG5cbmludGVyZmFjZSBDaGF0UmVxdWVzdCB7XG4gIGlkOiBzdHJpbmc7XG4gIGZyb21fdXNlcl9pZDogc3RyaW5nO1xuICBmcm9tX2VtYWlsOiBzdHJpbmc7XG4gIGZyb21fbmFtZTogc3RyaW5nO1xuICB0b191c2VyX2lkOiBzdHJpbmc7XG4gIG1lc3NhZ2U6IHN0cmluZztcbiAgc3RhdHVzOiAncGVuZGluZycgfCAnYWNjZXB0ZWQnIHwgJ3JlamVjdGVkJztcbiAgY3JlYXRlZF9hdDogc3RyaW5nO1xufVxuXG5pbnRlcmZhY2UgQ2hhdCB7XG4gIGlkOiBzdHJpbmc7XG4gIHBhcnRpY2lwYW50XzE6IHN0cmluZztcbiAgcGFydGljaXBhbnRfMjogc3RyaW5nO1xuICBjcmVhdGVkX2F0OiBzdHJpbmc7XG4gIGxhc3RfbWVzc2FnZTogc3RyaW5nO1xuICBsYXN0X21lc3NhZ2VfdGltZTogc3RyaW5nO1xufVxuXG5leHBvcnQgY29uc3QgQ2hhdFN5c3RlbSA9ICgpID0+IHtcbiAgY29uc3QgW3BlbmRpbmdSZXF1ZXN0cywgc2V0UGVuZGluZ1JlcXVlc3RzXSA9IHVzZVN0YXRlPENoYXRSZXF1ZXN0W10+KFtdKTtcbiAgY29uc3QgW2FjdGl2ZUNoYXRzLCBzZXRBY3RpdmVDaGF0c10gPSB1c2VTdGF0ZTxDaGF0W10+KFtdKTtcbiAgY29uc3QgW25ld1JlcXVlc3RFbWFpbCwgc2V0TmV3UmVxdWVzdEVtYWlsXSA9IHVzZVN0YXRlKFwiXCIpO1xuICBjb25zdCBbbmV3UmVxdWVzdE1lc3NhZ2UsIHNldE5ld1JlcXVlc3RNZXNzYWdlXSA9IHVzZVN0YXRlKFwiXCIpO1xuICBjb25zdCBbaXNMb2FkaW5nLCBzZXRJc0xvYWRpbmddID0gdXNlU3RhdGUodHJ1ZSk7XG4gIGNvbnN0IFtpc1NlbmRpbmcsIHNldElzU2VuZGluZ10gPSB1c2VTdGF0ZShmYWxzZSk7XG4gIGNvbnN0IHsgdG9hc3QgfSA9IHVzZVRvYXN0KCk7XG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBmZXRjaENoYXREYXRhKCk7XG4gIH0sIFtdKTtcblxuICBjb25zdCBmZXRjaENoYXREYXRhID0gYXN5bmMgKCkgPT4ge1xuICAgIHRyeSB7XG4gICAgICBzZXRJc0xvYWRpbmcodHJ1ZSk7XG4gICAgICBjb25zdCB7IGRhdGE6IHsgdXNlciB9IH0gPSBhd2FpdCBzdXBhYmFzZS5hdXRoLmdldFVzZXIoKTtcbiAgICAgIGlmICghdXNlcikgcmV0dXJuO1xuXG4gICAgICAvLyBMb2FkIGZyb20gbG9jYWxTdG9yYWdlIGZvciBub3cgKGluIHJlYWwgYXBwLCB1c2UgU3VwYWJhc2UpXG4gICAgICBjb25zdCBzdG9yZWRSZXF1ZXN0cyA9IGxvY2FsU3RvcmFnZS5nZXRJdGVtKGBjaGF0X3JlcXVlc3RzXyR7dXNlci5pZH1gKTtcbiAgICAgIGNvbnN0IHN0b3JlZENoYXRzID0gbG9jYWxTdG9yYWdlLmdldEl0ZW0oYGFjdGl2ZV9jaGF0c18ke3VzZXIuaWR9YCk7XG5cbiAgICAgIGlmIChzdG9yZWRSZXF1ZXN0cykge1xuICAgICAgICBjb25zdCByZXF1ZXN0cyA9IEpTT04ucGFyc2Uoc3RvcmVkUmVxdWVzdHMpIGFzIENoYXRSZXF1ZXN0W107XG4gICAgICAgIHNldFBlbmRpbmdSZXF1ZXN0cyhyZXF1ZXN0cyk7XG4gICAgICB9XG4gICAgICBpZiAoc3RvcmVkQ2hhdHMpIHtcbiAgICAgICAgc2V0QWN0aXZlQ2hhdHMoSlNPTi5wYXJzZShzdG9yZWRDaGF0cykpO1xuICAgICAgfVxuICAgIH0gY2F0Y2ggKGVycm9yKSB7XG4gICAgICBjb25zb2xlLmVycm9yKCdFcnJvciBmZXRjaGluZyBjaGF0IGRhdGE6JywgZXJyb3IpO1xuICAgIH0gZmluYWxseSB7XG4gICAgICBzZXRJc0xvYWRpbmcoZmFsc2UpO1xuICAgIH1cbiAgfTtcblxuICBjb25zdCBzZW5kQ2hhdFJlcXVlc3QgPSBhc3luYyAoKSA9PiB7XG4gICAgaWYgKCFuZXdSZXF1ZXN0RW1haWwgfHwgIW5ld1JlcXVlc3RNZXNzYWdlKSB7XG4gICAgICB0b2FzdCh7XG4gICAgICAgIHRpdGxlOiBcIk1pc3NpbmcgSW5mb3JtYXRpb25cIixcbiAgICAgICAgZGVzY3JpcHRpb246IFwiUGxlYXNlIHByb3ZpZGUgZW1haWwgYW5kIG1lc3NhZ2UuXCIsXG4gICAgICAgIHZhcmlhbnQ6IFwiZGVzdHJ1Y3RpdmVcIixcbiAgICAgIH0pO1xuICAgICAgcmV0dXJuO1xuICAgIH1cblxuICAgIHNldElzU2VuZGluZyh0cnVlKTtcbiAgICB0cnkge1xuICAgICAgY29uc3QgeyBkYXRhOiB7IHVzZXIgfSB9ID0gYXdhaXQgc3VwYWJhc2UuYXV0aC5nZXRVc2VyKCk7XG4gICAgICBpZiAoIXVzZXIpIHRocm93IG5ldyBFcnJvcignVXNlciBub3QgYXV0aGVudGljYXRlZCcpO1xuXG4gICAgICAvLyBDaGVjayBpZiB1c2VyIGV4aXN0c1xuICAgICAgY29uc3QgeyBkYXRhOiB0YXJnZXRVc2VyIH0gPSBhd2FpdCBzdXBhYmFzZVxuICAgICAgICAuZnJvbSgncHJvZmlsZXMnKVxuICAgICAgICAuc2VsZWN0KCdpZCwgZW1haWwsIGZ1bGxfbmFtZScpXG4gICAgICAgIC5lcSgnZW1haWwnLCBuZXdSZXF1ZXN0RW1haWwpXG4gICAgICAgIC5zaW5nbGUoKTtcblxuICAgICAgaWYgKCF0YXJnZXRVc2VyKSB7XG4gICAgICAgIHRvYXN0KHtcbiAgICAgICAgICB0aXRsZTogXCJVc2VyIE5vdCBGb3VuZFwiLFxuICAgICAgICAgIGRlc2NyaXB0aW9uOiBcIk5vIHVzZXIgZm91bmQgd2l0aCB0aGlzIGVtYWlsIGFkZHJlc3MuXCIsXG4gICAgICAgICAgdmFyaWFudDogXCJkZXN0cnVjdGl2ZVwiLFxuICAgICAgICB9KTtcbiAgICAgICAgcmV0dXJuO1xuICAgICAgfVxuXG4gICAgICBjb25zdCBuZXdSZXF1ZXN0OiBDaGF0UmVxdWVzdCA9IHtcbiAgICAgICAgaWQ6IERhdGUubm93KCkudG9TdHJpbmcoKSxcbiAgICAgICAgZnJvbV91c2VyX2lkOiB1c2VyLmlkLFxuICAgICAgICBmcm9tX2VtYWlsOiB1c2VyLmVtYWlsIHx8ICcnLFxuICAgICAgICBmcm9tX25hbWU6IHVzZXIudXNlcl9tZXRhZGF0YT8uZnVsbF9uYW1lIHx8IHVzZXIuZW1haWwgfHwgJycsXG4gICAgICAgIHRvX3VzZXJfaWQ6IHRhcmdldFVzZXIuaWQsXG4gICAgICAgIG1lc3NhZ2U6IG5ld1JlcXVlc3RNZXNzYWdlLFxuICAgICAgICBzdGF0dXM6ICdwZW5kaW5nJyxcbiAgICAgICAgY3JlYXRlZF9hdDogbmV3IERhdGUoKS50b0lTT1N0cmluZygpXG4gICAgICB9O1xuXG4gICAgICAvLyBTYXZlIHRvIHRhcmdldCB1c2VyJ3MgcmVxdWVzdHNcbiAgICAgIGNvbnN0IGV4aXN0aW5nUmVxdWVzdHMgPSBKU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKGBjaGF0X3JlcXVlc3RzXyR7dGFyZ2V0VXNlci5pZH1gKSB8fCAnW10nKSBhcyBDaGF0UmVxdWVzdFtdO1xuICAgICAgZXhpc3RpbmdSZXF1ZXN0cy5wdXNoKG5ld1JlcXVlc3QpO1xuICAgICAgbG9jYWxTdG9yYWdlLnNldEl0ZW0oYGNoYXRfcmVxdWVzdHNfJHt0YXJnZXRVc2VyLmlkfWAsIEpTT04uc3RyaW5naWZ5KGV4aXN0aW5nUmVxdWVzdHMpKTtcblxuICAgICAgdG9hc3Qoe1xuICAgICAgICB0aXRsZTogXCJDaGF0IFJlcXVlc3QgU2VudFwiLFxuICAgICAgICBkZXNjcmlwdGlvbjogYENoYXQgcmVxdWVzdCBoYXMgYmVlbiBzZW50IHRvICR7bmV3UmVxdWVzdEVtYWlsfS5gLFxuICAgICAgfSk7XG5cbiAgICAgIHNldE5ld1JlcXVlc3RFbWFpbChcIlwiKTtcbiAgICAgIHNldE5ld1JlcXVlc3RNZXNzYWdlKFwiXCIpO1xuICAgIH0gY2F0Y2ggKGVycm9yOiBhbnkpIHtcbiAgICAgIGNvbnNvbGUuZXJyb3IoJ0Vycm9yIHNlbmRpbmcgY2hhdCByZXF1ZXN0OicsIGVycm9yKTtcbiAgICAgIHRvYXN0KHtcbiAgICAgICAgdGl0bGU6IFwiRXJyb3JcIixcbiAgICAgICAgZGVzY3JpcHRpb246IFwiRmFpbGVkIHRvIHNlbmQgY2hhdCByZXF1ZXN0LlwiLFxuICAgICAgICB2YXJpYW50OiBcImRlc3RydWN0aXZlXCIsXG4gICAgICB9KTtcbiAgICB9IGZpbmFsbHkge1xuICAgICAgc2V0SXNTZW5kaW5nKGZhbHNlKTtcbiAgICB9XG4gIH07XG5cbiAgY29uc3QgaGFuZGxlQ2hhdFJlcXVlc3QgPSBhc3luYyAocmVxdWVzdElkOiBzdHJpbmcsIGFjdGlvbjogJ2FjY2VwdCcgfCAncmVqZWN0JykgPT4ge1xuICAgIHRyeSB7XG4gICAgICBjb25zdCB7IGRhdGE6IHsgdXNlciB9IH0gPSBhd2FpdCBzdXBhYmFzZS5hdXRoLmdldFVzZXIoKTtcbiAgICAgIGlmICghdXNlcikgcmV0dXJuO1xuXG4gICAgICBjb25zdCB1cGRhdGVkUmVxdWVzdHMgPSBwZW5kaW5nUmVxdWVzdHMubWFwKHJlcSA9PiBcbiAgICAgICAgcmVxLmlkID09PSByZXF1ZXN0SWQgPyB7IC4uLnJlcSwgc3RhdHVzOiBhY3Rpb24gPT09ICdhY2NlcHQnID8gJ2FjY2VwdGVkJyBhcyBjb25zdCA6ICdyZWplY3RlZCcgYXMgY29uc3QgfSA6IHJlcVxuICAgICAgKTtcbiAgICAgIHNldFBlbmRpbmdSZXF1ZXN0cyh1cGRhdGVkUmVxdWVzdHMpO1xuICAgICAgbG9jYWxTdG9yYWdlLnNldEl0ZW0oYGNoYXRfcmVxdWVzdHNfJHt1c2VyLmlkfWAsIEpTT04uc3RyaW5naWZ5KHVwZGF0ZWRSZXF1ZXN0cykpO1xuXG4gICAgICBpZiAoYWN0aW9uID09PSAnYWNjZXB0Jykge1xuICAgICAgICBjb25zdCByZXF1ZXN0ID0gcGVuZGluZ1JlcXVlc3RzLmZpbmQocmVxID0+IHJlcS5pZCA9PT0gcmVxdWVzdElkKTtcbiAgICAgICAgaWYgKHJlcXVlc3QpIHtcbiAgICAgICAgICAvLyBDcmVhdGUgbmV3IGNoYXRcbiAgICAgICAgICBjb25zdCBuZXdDaGF0OiBDaGF0ID0ge1xuICAgICAgICAgICAgaWQ6IERhdGUubm93KCkudG9TdHJpbmcoKSxcbiAgICAgICAgICAgIHBhcnRpY2lwYW50XzE6IHJlcXVlc3QuZnJvbV91c2VyX2lkLFxuICAgICAgICAgICAgcGFydGljaXBhbnRfMjogdXNlci5pZCxcbiAgICAgICAgICAgIGNyZWF0ZWRfYXQ6IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKSxcbiAgICAgICAgICAgIGxhc3RfbWVzc2FnZTogcmVxdWVzdC5tZXNzYWdlLFxuICAgICAgICAgICAgbGFzdF9tZXNzYWdlX3RpbWU6IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKVxuICAgICAgICAgIH07XG5cbiAgICAgICAgICBjb25zdCB1cGRhdGVkQ2hhdHMgPSBbLi4uYWN0aXZlQ2hhdHMsIG5ld0NoYXRdO1xuICAgICAgICAgIHNldEFjdGl2ZUNoYXRzKHVwZGF0ZWRDaGF0cyk7XG4gICAgICAgICAgbG9jYWxTdG9yYWdlLnNldEl0ZW0oYGFjdGl2ZV9jaGF0c18ke3VzZXIuaWR9YCwgSlNPTi5zdHJpbmdpZnkodXBkYXRlZENoYXRzKSk7XG5cbiAgICAgICAgICAvLyBBbHNvIGFkZCB0byBzZW5kZXIncyBjaGF0IGxpc3RcbiAgICAgICAgICBjb25zdCBzZW5kZXJDaGF0cyA9IEpTT04ucGFyc2UobG9jYWxTdG9yYWdlLmdldEl0ZW0oYGFjdGl2ZV9jaGF0c18ke3JlcXVlc3QuZnJvbV91c2VyX2lkfWApIHx8ICdbXScpO1xuICAgICAgICAgIHNlbmRlckNoYXRzLnB1c2gobmV3Q2hhdCk7XG4gICAgICAgICAgbG9jYWxTdG9yYWdlLnNldEl0ZW0oYGFjdGl2ZV9jaGF0c18ke3JlcXVlc3QuZnJvbV91c2VyX2lkfWAsIEpTT04uc3RyaW5naWZ5KHNlbmRlckNoYXRzKSk7XG4gICAgICAgIH1cbiAgICAgIH1cblxuICAgICAgdG9hc3Qoe1xuICAgICAgICB0aXRsZTogYWN0aW9uID09PSAnYWNjZXB0JyA/IFwiUmVxdWVzdCBBY2NlcHRlZFwiIDogXCJSZXF1ZXN0IFJlamVjdGVkXCIsXG4gICAgICAgIGRlc2NyaXB0aW9uOiBgQ2hhdCByZXF1ZXN0IGhhcyBiZWVuICR7YWN0aW9ufWVkLmAsXG4gICAgICB9KTtcbiAgICB9IGNhdGNoIChlcnJvcikge1xuICAgICAgY29uc29sZS5lcnJvcignRXJyb3IgaGFuZGxpbmcgY2hhdCByZXF1ZXN0OicsIGVycm9yKTtcbiAgICAgIHRvYXN0KHtcbiAgICAgICAgdGl0bGU6IFwiRXJyb3JcIixcbiAgICAgICAgZGVzY3JpcHRpb246IFwiRmFpbGVkIHRvIGhhbmRsZSBjaGF0IHJlcXVlc3QuXCIsXG4gICAgICAgIHZhcmlhbnQ6IFwiZGVzdHJ1Y3RpdmVcIixcbiAgICAgIH0pO1xuICAgIH1cbiAgfTtcblxuICBpZiAoaXNMb2FkaW5nKSB7XG4gICAgcmV0dXJuIChcbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgcHktOFwiPlxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImFuaW1hdGUtc3BpbiByb3VuZGVkLWZ1bGwgaC04IHctOCBib3JkZXItYi0yIGJvcmRlci1vcmFuZ2UtNjAwXCI+PC9kaXY+XG4gICAgICA8L2Rpdj5cbiAgICApO1xuICB9XG5cbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktNlwiPlxuICAgICAgey8qIFNlbmQgTmV3IENoYXQgUmVxdWVzdCAqL31cbiAgICAgIDxDYXJkIGNsYXNzTmFtZT1cImJvcmRlci1vcmFuZ2UtMjAwIHNoYWRvdy1sZ1wiPlxuICAgICAgICA8Q2FyZEhlYWRlciBjbGFzc05hbWU9XCJiZy1ncmFkaWVudC10by1yIGZyb20tb3JhbmdlLTUwMCB0by1vcmFuZ2UtNjAwIHRleHQtd2hpdGUgcm91bmRlZC10LWxnXCI+XG4gICAgICAgICAgPENhcmRUaXRsZSBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlclwiPlxuICAgICAgICAgICAgPE1lc3NhZ2VDaXJjbGUgY2xhc3NOYW1lPVwiaC01IHctNSBtci0yXCIgLz5cbiAgICAgICAgICAgIFNlbmQgQ2hhdCBSZXF1ZXN0XG4gICAgICAgICAgPC9DYXJkVGl0bGU+XG4gICAgICAgIDwvQ2FyZEhlYWRlcj5cbiAgICAgICAgPENhcmRDb250ZW50IGNsYXNzTmFtZT1cInAtNlwiPlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS00XCI+XG4gICAgICAgICAgICA8SW5wdXRcbiAgICAgICAgICAgICAgdmFsdWU9e25ld1JlcXVlc3RFbWFpbH1cbiAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXROZXdSZXF1ZXN0RW1haWwoZS50YXJnZXQudmFsdWUpfVxuICAgICAgICAgICAgICBwbGFjZWhvbGRlcj1cIkVudGVyIHVzZXIgZW1haWxcIlxuICAgICAgICAgICAgICB0eXBlPVwiZW1haWxcIlxuICAgICAgICAgICAgICBjbGFzc05hbWU9XCJib3JkZXItb3JhbmdlLTMwMCBmb2N1czpib3JkZXItb3JhbmdlLTUwMFwiXG4gICAgICAgICAgICAvPlxuICAgICAgICAgICAgPElucHV0XG4gICAgICAgICAgICAgIHZhbHVlPXtuZXdSZXF1ZXN0TWVzc2FnZX1cbiAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXROZXdSZXF1ZXN0TWVzc2FnZShlLnRhcmdldC52YWx1ZSl9XG4gICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwiSW50cm9kdWN0aW9uIG1lc3NhZ2VcIlxuICAgICAgICAgICAgICBjbGFzc05hbWU9XCJib3JkZXItb3JhbmdlLTMwMCBmb2N1czpib3JkZXItb3JhbmdlLTUwMFwiXG4gICAgICAgICAgICAvPlxuICAgICAgICAgICAgPEJ1dHRvbiBcbiAgICAgICAgICAgICAgb25DbGljaz17c2VuZENoYXRSZXF1ZXN0fVxuICAgICAgICAgICAgICBkaXNhYmxlZD17aXNTZW5kaW5nfVxuICAgICAgICAgICAgICBjbGFzc05hbWU9XCJ3LWZ1bGwgYmctZ3JhZGllbnQtdG8tciBmcm9tLW9yYW5nZS01MDAgdG8tb3JhbmdlLTYwMCBob3Zlcjpmcm9tLW9yYW5nZS02MDAgaG92ZXI6dG8tb3JhbmdlLTcwMCB0ZXh0LXdoaXRlXCJcbiAgICAgICAgICAgID5cbiAgICAgICAgICAgICAge2lzU2VuZGluZyA/IFwiU2VuZGluZy4uLlwiIDogXCJTZW5kIENoYXQgUmVxdWVzdFwifVxuICAgICAgICAgICAgPC9CdXR0b24+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvQ2FyZENvbnRlbnQ+XG4gICAgICA8L0NhcmQ+XG5cbiAgICAgIHsvKiBQZW5kaW5nIENoYXQgUmVxdWVzdHMgKi99XG4gICAgICA8Q2FyZCBjbGFzc05hbWU9XCJib3JkZXItb3JhbmdlLTIwMCBzaGFkb3ctbGdcIj5cbiAgICAgICAgPENhcmRIZWFkZXIgY2xhc3NOYW1lPVwiYmctZ3JhZGllbnQtdG8tciBmcm9tLW9yYW5nZS01MDAgdG8tb3JhbmdlLTYwMCB0ZXh0LXdoaXRlIHJvdW5kZWQtdC1sZ1wiPlxuICAgICAgICAgIDxDYXJkVGl0bGUgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXJcIj5cbiAgICAgICAgICAgIDxCZWxsIGNsYXNzTmFtZT1cImgtNSB3LTUgbXItMlwiIC8+XG4gICAgICAgICAgICBQZW5kaW5nIFJlcXVlc3RzICh7cGVuZGluZ1JlcXVlc3RzLmZpbHRlcihyZXEgPT4gcmVxLnN0YXR1cyA9PT0gJ3BlbmRpbmcnKS5sZW5ndGh9KVxuICAgICAgICAgIDwvQ2FyZFRpdGxlPlxuICAgICAgICA8L0NhcmRIZWFkZXI+XG4gICAgICAgIDxDYXJkQ29udGVudCBjbGFzc05hbWU9XCJwLTZcIj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktNFwiPlxuICAgICAgICAgICAge3BlbmRpbmdSZXF1ZXN0cy5maWx0ZXIocmVxID0+IHJlcS5zdGF0dXMgPT09ICdwZW5kaW5nJykubGVuZ3RoID09PSAwID8gKFxuICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LWdyYXktNTAwIHRleHQtY2VudGVyIHB5LTRcIj5ObyBwZW5kaW5nIGNoYXQgcmVxdWVzdHM8L3A+XG4gICAgICAgICAgICApIDogKFxuICAgICAgICAgICAgICBwZW5kaW5nUmVxdWVzdHNcbiAgICAgICAgICAgICAgICAuZmlsdGVyKHJlcSA9PiByZXEuc3RhdHVzID09PSAncGVuZGluZycpXG4gICAgICAgICAgICAgICAgLm1hcCgocmVxdWVzdCkgPT4gKFxuICAgICAgICAgICAgICAgICAgPGRpdiBrZXk9e3JlcXVlc3QuaWR9IGNsYXNzTmFtZT1cInAtNCBib3JkZXIgYm9yZGVyLW9yYW5nZS0yMDAgcm91bmRlZC1sZyBiZy1vcmFuZ2UtNTAvNTBcIj5cbiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGp1c3RpZnktYmV0d2VlbiBpdGVtcy1zdGFydFwiPlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleC0xXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICA8aDQgY2xhc3NOYW1lPVwiZm9udC1zZW1pYm9sZCB0ZXh0LWdyYXktOTAwXCI+e3JlcXVlc3QuZnJvbV9uYW1lfTwvaDQ+XG4gICAgICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXNtIHRleHQtZ3JheS02MDBcIj57cmVxdWVzdC5mcm9tX2VtYWlsfTwvcD5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtZ3JheS03MDAgbXQtMlwiPntyZXF1ZXN0Lm1lc3NhZ2V9PC9wPlxuICAgICAgICAgICAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC14cyB0ZXh0LWdyYXktNTAwIG10LTFcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAge25ldyBEYXRlKHJlcXVlc3QuY3JlYXRlZF9hdCkudG9Mb2NhbGVTdHJpbmcoKX1cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggZ2FwLTIgbWwtNFwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgPEJ1dHRvblxuICAgICAgICAgICAgICAgICAgICAgICAgICBzaXplPVwic21cIlxuICAgICAgICAgICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBoYW5kbGVDaGF0UmVxdWVzdChyZXF1ZXN0LmlkLCAnYWNjZXB0Jyl9XG4gICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cImJnLWdyZWVuLTYwMCBob3ZlcjpiZy1ncmVlbi03MDAgdGV4dC13aGl0ZVwiXG4gICAgICAgICAgICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxDaGVjayBjbGFzc05hbWU9XCJoLTQgdy00XCIgLz5cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvQnV0dG9uPlxuICAgICAgICAgICAgICAgICAgICAgICAgPEJ1dHRvblxuICAgICAgICAgICAgICAgICAgICAgICAgICBzaXplPVwic21cIlxuICAgICAgICAgICAgICAgICAgICAgICAgICB2YXJpYW50PVwib3V0bGluZVwiXG4gICAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IGhhbmRsZUNoYXRSZXF1ZXN0KHJlcXVlc3QuaWQsICdyZWplY3QnKX1cbiAgICAgICAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwiYm9yZGVyLXJlZC0zMDAgdGV4dC1yZWQtNjAwIGhvdmVyOmJnLXJlZC01MFwiXG4gICAgICAgICAgICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxYIGNsYXNzTmFtZT1cImgtNCB3LTRcIiAvPlxuICAgICAgICAgICAgICAgICAgICAgICAgPC9CdXR0b24+XG4gICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgKSlcbiAgICAgICAgICAgICl9XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvQ2FyZENvbnRlbnQ+XG4gICAgICA8L0NhcmQ+XG5cbiAgICAgIHsvKiBBY3RpdmUgQ2hhdHMgKi99XG4gICAgICA8Q2FyZCBjbGFzc05hbWU9XCJib3JkZXItb3JhbmdlLTIwMCBzaGFkb3ctbGdcIj5cbiAgICAgICAgPENhcmRIZWFkZXIgY2xhc3NOYW1lPVwiYmctZ3JhZGllbnQtdG8tciBmcm9tLW9yYW5nZS01MDAgdG8tb3JhbmdlLTYwMCB0ZXh0LXdoaXRlIHJvdW5kZWQtdC1sZ1wiPlxuICAgICAgICAgIDxDYXJkVGl0bGUgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXJcIj5cbiAgICAgICAgICAgIDxVc2VycyBjbGFzc05hbWU9XCJoLTUgdy01IG1yLTJcIiAvPlxuICAgICAgICAgICAgQWN0aXZlIENoYXRzICh7YWN0aXZlQ2hhdHMubGVuZ3RofSlcbiAgICAgICAgICA8L0NhcmRUaXRsZT5cbiAgICAgICAgPC9DYXJkSGVhZGVyPlxuICAgICAgICA8Q2FyZENvbnRlbnQgY2xhc3NOYW1lPVwicC02XCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTRcIj5cbiAgICAgICAgICAgIHthY3RpdmVDaGF0cy5sZW5ndGggPT09IDAgPyAoXG4gICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtZ3JheS01MDAgdGV4dC1jZW50ZXIgcHktNFwiPk5vIGFjdGl2ZSBjaGF0czwvcD5cbiAgICAgICAgICAgICkgOiAoXG4gICAgICAgICAgICAgIGFjdGl2ZUNoYXRzLm1hcCgoY2hhdCkgPT4gKFxuICAgICAgICAgICAgICAgIDxkaXYga2V5PXtjaGF0LmlkfSBjbGFzc05hbWU9XCJwLTQgYm9yZGVyIGJvcmRlci1vcmFuZ2UtMjAwIHJvdW5kZWQtbGcgYmctd2hpdGUgaG92ZXI6Ymctb3JhbmdlLTUwLzUwIGN1cnNvci1wb2ludGVyIHRyYW5zaXRpb24tY29sb3JzXCI+XG4gICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXgganVzdGlmeS1iZXR3ZWVuIGl0ZW1zLWNlbnRlclwiPlxuICAgICAgICAgICAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDxoNCBjbGFzc05hbWU9XCJmb250LXNlbWlib2xkIHRleHQtZ3JheS05MDBcIj5DaGF0ICN7Y2hhdC5pZC5zbGljZSgwLCA4KX08L2g0PlxuICAgICAgICAgICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtc20gdGV4dC1ncmF5LTYwMFwiPntjaGF0Lmxhc3RfbWVzc2FnZX08L3A+XG4gICAgICAgICAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC14cyB0ZXh0LWdyYXktNTAwXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICB7bmV3IERhdGUoY2hhdC5sYXN0X21lc3NhZ2VfdGltZSkudG9Mb2NhbGVTdHJpbmcoKX1cbiAgICAgICAgICAgICAgICAgICAgICA8L3A+XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICA8QmFkZ2UgY2xhc3NOYW1lPVwiYmctb3JhbmdlLTEwMCB0ZXh0LW9yYW5nZS04MDBcIj5cbiAgICAgICAgICAgICAgICAgICAgICBBY3RpdmVcbiAgICAgICAgICAgICAgICAgICAgPC9CYWRnZT5cbiAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICApKVxuICAgICAgICAgICAgKX1cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgPC9DYXJkQ29udGVudD5cbiAgICAgIDwvQ2FyZD5cbiAgICA8L2Rpdj5cbiAgKTtcbn07XG4iXSwiZmlsZSI6IkM6L1VzZXJzL1lpaW9uLTE1L0Rlc2t0b3AvQUkgcHJvamVjdHMvY2F0YWxvZy1jcmFmdC1zaGFyZS1tYWluL2NhdGFsb2ctY3JhZnQtc2hhcmUtbWFpbi9zcmMvY29tcG9uZW50cy9DaGF0U3lzdGVtLnRzeCJ9

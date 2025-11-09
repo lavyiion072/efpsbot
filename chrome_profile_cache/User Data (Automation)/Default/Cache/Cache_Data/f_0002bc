@@ -1,0 +1,1090 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/BusinessSetup.tsx");if (!window.$RefreshReg$) throw new Error("React refresh preamble was not loaded. Something is wrong.");
+const prevRefreshReg = window.$RefreshReg$;
+const prevRefreshSig = window.$RefreshSig$;
+window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx");
+window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+
+import * as RefreshRuntime from "/@react-refresh";
+
+import __vite__cjsImport1_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=eaacd760"; const _jsxDEV = __vite__cjsImport1_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport2_react from "/node_modules/.vite/deps/react.js?v=eaacd760"; const useState = __vite__cjsImport2_react["useState"];
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "/src/components/ui/card.tsx";
+import { Button } from "/src/components/ui/button.tsx";
+import { Input } from "/src/components/ui/input.tsx";
+import { Label } from "/src/components/ui/label.tsx";
+import { Textarea } from "/src/components/ui/textarea.tsx";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "/src/components/ui/select.tsx";
+import { useToast } from "/src/hooks/use-toast.ts";
+import { supabase } from "/src/integrations/supabase/client.ts";
+import { Store } from "/node_modules/.vite/deps/lucide-react.js?v=eaacd760";
+const businessTypes = [
+    "Retail Store",
+    "Restaurant/Food Service",
+    "Clothing & Fashion",
+    "Electronics",
+    "Jewelry",
+    "Grocery Store",
+    "Beauty & Cosmetics",
+    "Home & Garden",
+    "Automobile",
+    "Healthcare",
+    "Education",
+    "Services",
+    "Other"
+];
+const indianStates = [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Puducherry",
+    "Chandigarh",
+    "Andaman and Nicobar Islands",
+    "Dadra and Nagar Haveli",
+    "Lakshadweep"
+];
+export const BusinessSetup = ({ onComplete })=>{
+    _s();
+    const [isLoading, setIsLoading] = useState(false);
+    const [businessData, setBusinessData] = useState({
+        businessName: "",
+        businessType: "",
+        ownerName: "",
+        phone: "",
+        email: "",
+        address: "",
+        city: "",
+        state: "",
+        pincode: "",
+        gstNumber: "",
+        description: "",
+        logoUrl: ""
+    });
+    const { toast } = useToast();
+    const handleSubmit = async (e)=>{
+        e.preventDefault();
+        setIsLoading(true);
+        try {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) throw new Error("User not authenticated");
+            const { error } = await supabase.from("business_details").insert({
+                user_id: user.id,
+                business_name: businessData.businessName,
+                business_type: businessData.businessType,
+                owner_name: businessData.ownerName,
+                phone: businessData.phone,
+                email: businessData.email,
+                address: businessData.address,
+                city: businessData.city,
+                state: businessData.state,
+                pincode: businessData.pincode,
+                gst_number: businessData.gstNumber,
+                description: businessData.description,
+                logo_url: businessData.logoUrl
+            });
+            if (error) throw error;
+            toast({
+                title: "Business details saved!",
+                description: "Your business information has been saved successfully."
+            });
+            onComplete();
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: error.message,
+                variant: "destructive"
+            });
+        } finally{
+            setIsLoading(false);
+        }
+    };
+    return /*#__PURE__*/ _jsxDEV("div", {
+        "data-lov-id": "src\\components\\BusinessSetup.tsx:107:4",
+        "data-lov-name": "div",
+        "data-component-path": "src\\components\\BusinessSetup.tsx",
+        "data-component-line": "107",
+        "data-component-file": "BusinessSetup.tsx",
+        "data-component-name": "div",
+        "data-component-content": "%7B%22className%22%3A%22min-h-screen%20bg-gradient-to-br%20from-orange-50%20to-blue-50%20p-4%22%7D",
+        className: "min-h-screen bg-gradient-to-br from-orange-50 to-blue-50 p-4",
+        children: /*#__PURE__*/ _jsxDEV("div", {
+            "data-lov-id": "src\\components\\BusinessSetup.tsx:108:6",
+            "data-lov-name": "div",
+            "data-component-path": "src\\components\\BusinessSetup.tsx",
+            "data-component-line": "108",
+            "data-component-file": "BusinessSetup.tsx",
+            "data-component-name": "div",
+            "data-component-content": "%7B%22className%22%3A%22max-w-2xl%20mx-auto%22%7D",
+            className: "max-w-2xl mx-auto",
+            children: [
+                /*#__PURE__*/ _jsxDEV("div", {
+                    "data-lov-id": "src\\components\\BusinessSetup.tsx:109:8",
+                    "data-lov-name": "div",
+                    "data-component-path": "src\\components\\BusinessSetup.tsx",
+                    "data-component-line": "109",
+                    "data-component-file": "BusinessSetup.tsx",
+                    "data-component-name": "div",
+                    "data-component-content": "%7B%22className%22%3A%22text-center%20mb-8%22%7D",
+                    className: "text-center mb-8",
+                    children: [
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            "data-lov-id": "src\\components\\BusinessSetup.tsx:110:10",
+                            "data-lov-name": "div",
+                            "data-component-path": "src\\components\\BusinessSetup.tsx",
+                            "data-component-line": "110",
+                            "data-component-file": "BusinessSetup.tsx",
+                            "data-component-name": "div",
+                            "data-component-content": "%7B%22className%22%3A%22flex%20justify-center%20mb-4%22%7D",
+                            className: "flex justify-center mb-4",
+                            children: /*#__PURE__*/ _jsxDEV("div", {
+                                "data-lov-id": "src\\components\\BusinessSetup.tsx:111:12",
+                                "data-lov-name": "div",
+                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                "data-component-line": "111",
+                                "data-component-file": "BusinessSetup.tsx",
+                                "data-component-name": "div",
+                                "data-component-content": "%7B%22className%22%3A%22bg-orange-600%20p-3%20rounded-full%22%7D",
+                                className: "bg-orange-600 p-3 rounded-full",
+                                children: /*#__PURE__*/ _jsxDEV(Store, {
+                                    "data-lov-id": "src\\components\\BusinessSetup.tsx:112:14",
+                                    "data-lov-name": "Store",
+                                    "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                    "data-component-line": "112",
+                                    "data-component-file": "BusinessSetup.tsx",
+                                    "data-component-name": "Store",
+                                    "data-component-content": "%7B%22className%22%3A%22h-8%20w-8%20text-white%22%7D",
+                                    className: "h-8 w-8 text-white"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                    lineNumber: 112,
+                                    columnNumber: 15
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                lineNumber: 111,
+                                columnNumber: 13
+                            }, this)
+                        }, void 0, false, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                            lineNumber: 110,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ _jsxDEV("h1", {
+                            "data-lov-id": "src\\components\\BusinessSetup.tsx:115:10",
+                            "data-lov-name": "h1",
+                            "data-component-path": "src\\components\\BusinessSetup.tsx",
+                            "data-component-line": "115",
+                            "data-component-file": "BusinessSetup.tsx",
+                            "data-component-name": "h1",
+                            "data-component-content": "%7B%22text%22%3A%22Setup%20Your%20Business%22%2C%22className%22%3A%22text-3xl%20font-bold%20text-gray-900%22%7D",
+                            className: "text-3xl font-bold text-gray-900",
+                            children: "Setup Your Business"
+                        }, void 0, false, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                            lineNumber: 115,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ _jsxDEV("p", {
+                            "data-lov-id": "src\\components\\BusinessSetup.tsx:116:10",
+                            "data-lov-name": "p",
+                            "data-component-path": "src\\components\\BusinessSetup.tsx",
+                            "data-component-line": "116",
+                            "data-component-file": "BusinessSetup.tsx",
+                            "data-component-name": "p",
+                            "data-component-content": "%7B%22text%22%3A%22Tell%20us%20about%20your%20business%20to%20get%20started%22%2C%22className%22%3A%22text-gray-600%20mt-2%22%7D",
+                            className: "text-gray-600 mt-2",
+                            children: "Tell us about your business to get started"
+                        }, void 0, false, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                            lineNumber: 116,
+                            columnNumber: 11
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                    lineNumber: 109,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ _jsxDEV(Card, {
+                    "data-lov-id": "src\\components\\BusinessSetup.tsx:119:8",
+                    "data-lov-name": "Card",
+                    "data-component-path": "src\\components\\BusinessSetup.tsx",
+                    "data-component-line": "119",
+                    "data-component-file": "BusinessSetup.tsx",
+                    "data-component-name": "Card",
+                    "data-component-content": "%7B%22className%22%3A%22shadow-lg%20border-0%22%7D",
+                    className: "shadow-lg border-0",
+                    children: [
+                        /*#__PURE__*/ _jsxDEV(CardHeader, {
+                            "data-lov-id": "src\\components\\BusinessSetup.tsx:120:10",
+                            "data-lov-name": "CardHeader",
+                            "data-component-path": "src\\components\\BusinessSetup.tsx",
+                            "data-component-line": "120",
+                            "data-component-file": "BusinessSetup.tsx",
+                            "data-component-name": "CardHeader",
+                            "data-component-content": "%7B%7D",
+                            children: [
+                                /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                    "data-lov-id": "src\\components\\BusinessSetup.tsx:121:12",
+                                    "data-lov-name": "CardTitle",
+                                    "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                    "data-component-line": "121",
+                                    "data-component-file": "BusinessSetup.tsx",
+                                    "data-component-name": "CardTitle",
+                                    "data-component-content": "%7B%22text%22%3A%22Business%20Information%22%7D",
+                                    children: "Business Information"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                    lineNumber: 121,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV(CardDescription, {
+                                    "data-lov-id": "src\\components\\BusinessSetup.tsx:122:12",
+                                    "data-lov-name": "CardDescription",
+                                    "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                    "data-component-line": "122",
+                                    "data-component-file": "BusinessSetup.tsx",
+                                    "data-component-name": "CardDescription",
+                                    "data-component-content": "%7B%22text%22%3A%22This%20information%20will%20be%20displayed%20on%20your%20digital%20catalog%22%7D",
+                                    children: "This information will be displayed on your digital catalog"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                    lineNumber: 122,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                            lineNumber: 120,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ _jsxDEV(CardContent, {
+                            "data-lov-id": "src\\components\\BusinessSetup.tsx:127:10",
+                            "data-lov-name": "CardContent",
+                            "data-component-path": "src\\components\\BusinessSetup.tsx",
+                            "data-component-line": "127",
+                            "data-component-file": "BusinessSetup.tsx",
+                            "data-component-name": "CardContent",
+                            "data-component-content": "%7B%7D",
+                            children: /*#__PURE__*/ _jsxDEV("form", {
+                                "data-lov-id": "src\\components\\BusinessSetup.tsx:128:12",
+                                "data-lov-name": "form",
+                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                "data-component-line": "128",
+                                "data-component-file": "BusinessSetup.tsx",
+                                "data-component-name": "form",
+                                "data-component-content": "%7B%22className%22%3A%22space-y-6%22%7D",
+                                onSubmit: handleSubmit,
+                                className: "space-y-6",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:129:14",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                        "data-component-line": "129",
+                                        "data-component-file": "BusinessSetup.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22grid%20grid-cols-1%20md%3Agrid-cols-2%20gap-4%22%7D",
+                                        className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:130:16",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "130",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                                className: "space-y-2",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(Label, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:131:18",
+                                                        "data-lov-name": "Label",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "131",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Label",
+                                                        "data-component-content": "%7B%22text%22%3A%22Business%20Name%20*%22%7D",
+                                                        htmlFor: "businessName",
+                                                        children: "Business Name *"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 131,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(Input, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:132:18",
+                                                        "data-lov-name": "Input",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "132",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Input",
+                                                        "data-component-content": "%7B%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                        id: "businessName",
+                                                        value: businessData.businessName,
+                                                        onChange: (e)=>setBusinessData({
+                                                                ...businessData,
+                                                                businessName: e.target.value
+                                                            }),
+                                                        required: true,
+                                                        className: "border-gray-300 focus:border-orange-500"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 132,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 130,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:140:16",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "140",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                                className: "space-y-2",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(Label, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:141:18",
+                                                        "data-lov-name": "Label",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "141",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Label",
+                                                        "data-component-content": "%7B%22text%22%3A%22Business%20Type%20*%22%7D",
+                                                        htmlFor: "businessType",
+                                                        children: "Business Type *"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 141,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(Select, {
+                                                        onValueChange: (value)=>setBusinessData({
+                                                                ...businessData,
+                                                                businessType: value
+                                                            }),
+                                                        children: [
+                                                            /*#__PURE__*/ _jsxDEV(SelectTrigger, {
+                                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:143:20",
+                                                                "data-lov-name": "SelectTrigger",
+                                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                                "data-component-line": "143",
+                                                                "data-component-file": "BusinessSetup.tsx",
+                                                                "data-component-name": "SelectTrigger",
+                                                                "data-component-content": "%7B%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                                className: "border-gray-300 focus:border-orange-500",
+                                                                children: /*#__PURE__*/ _jsxDEV(SelectValue, {
+                                                                    "data-lov-id": "src\\components\\BusinessSetup.tsx:144:22",
+                                                                    "data-lov-name": "SelectValue",
+                                                                    "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                                    "data-component-line": "144",
+                                                                    "data-component-file": "BusinessSetup.tsx",
+                                                                    "data-component-name": "SelectValue",
+                                                                    "data-component-content": "%7B%22placeholder%22%3A%22Select%20business%20type%22%7D",
+                                                                    placeholder: "Select business type"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                                    lineNumber: 144,
+                                                                    columnNumber: 23
+                                                                }, this)
+                                                            }, void 0, false, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                                lineNumber: 143,
+                                                                columnNumber: 21
+                                                            }, this),
+                                                            /*#__PURE__*/ _jsxDEV(SelectContent, {
+                                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:146:20",
+                                                                "data-lov-name": "SelectContent",
+                                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                                "data-component-line": "146",
+                                                                "data-component-file": "BusinessSetup.tsx",
+                                                                "data-component-name": "SelectContent",
+                                                                "data-component-content": "%7B%7D",
+                                                                children: businessTypes.map((type)=>/*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:148:24",
+                                                                        "data-lov-name": "SelectItem",
+                                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                                        "data-component-line": "148",
+                                                                        "data-component-file": "BusinessSetup.tsx",
+                                                                        "data-component-name": "SelectItem",
+                                                                        "data-component-content": "%7B%7D",
+                                                                        value: type,
+                                                                        children: type
+                                                                    }, type, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                                        lineNumber: 148,
+                                                                        columnNumber: 25
+                                                                    }, this))
+                                                            }, void 0, false, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                                lineNumber: 146,
+                                                                columnNumber: 21
+                                                            }, this)
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 142,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 140,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                        lineNumber: 129,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:155:14",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                        "data-component-line": "155",
+                                        "data-component-file": "BusinessSetup.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22grid%20grid-cols-1%20md%3Agrid-cols-2%20gap-4%22%7D",
+                                        className: "grid grid-cols-1 md:grid-cols-2 gap-4",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:156:16",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "156",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                                className: "space-y-2",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(Label, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:157:18",
+                                                        "data-lov-name": "Label",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "157",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Label",
+                                                        "data-component-content": "%7B%22text%22%3A%22Owner%20Name%22%7D",
+                                                        htmlFor: "ownerName",
+                                                        children: "Owner Name"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 157,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(Input, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:158:18",
+                                                        "data-lov-name": "Input",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "158",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Input",
+                                                        "data-component-content": "%7B%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                        id: "ownerName",
+                                                        value: businessData.ownerName,
+                                                        onChange: (e)=>setBusinessData({
+                                                                ...businessData,
+                                                                ownerName: e.target.value
+                                                            }),
+                                                        className: "border-gray-300 focus:border-orange-500"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 158,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 156,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:165:16",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "165",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                                className: "space-y-2",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(Label, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:166:18",
+                                                        "data-lov-name": "Label",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "166",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Label",
+                                                        "data-component-content": "%7B%22text%22%3A%22Phone%20Number%22%7D",
+                                                        htmlFor: "phone",
+                                                        children: "Phone Number"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 166,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(Input, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:167:18",
+                                                        "data-lov-name": "Input",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "167",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Input",
+                                                        "data-component-content": "%7B%22placeholder%22%3A%22%2B91%2098765%2043210%22%2C%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                        id: "phone",
+                                                        type: "tel",
+                                                        value: businessData.phone,
+                                                        onChange: (e)=>setBusinessData({
+                                                                ...businessData,
+                                                                phone: e.target.value
+                                                            }),
+                                                        placeholder: "+91 98765 43210",
+                                                        className: "border-gray-300 focus:border-orange-500"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 167,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 165,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                        lineNumber: 155,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:178:14",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                        "data-component-line": "178",
+                                        "data-component-file": "BusinessSetup.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                        className: "space-y-2",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(Label, {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:179:16",
+                                                "data-lov-name": "Label",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "179",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "Label",
+                                                "data-component-content": "%7B%22text%22%3A%22Business%20Email%22%7D",
+                                                htmlFor: "email",
+                                                children: "Business Email"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 179,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(Input, {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:180:16",
+                                                "data-lov-name": "Input",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "180",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "Input",
+                                                "data-component-content": "%7B%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                id: "email",
+                                                type: "email",
+                                                value: businessData.email,
+                                                onChange: (e)=>setBusinessData({
+                                                        ...businessData,
+                                                        email: e.target.value
+                                                    }),
+                                                className: "border-gray-300 focus:border-orange-500"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 180,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                        lineNumber: 178,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:189:14",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                        "data-component-line": "189",
+                                        "data-component-file": "BusinessSetup.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                        className: "space-y-2",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(Label, {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:190:16",
+                                                "data-lov-name": "Label",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "190",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "Label",
+                                                "data-component-content": "%7B%22text%22%3A%22Address%22%7D",
+                                                htmlFor: "address",
+                                                children: "Address"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 190,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(Textarea, {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:191:16",
+                                                "data-lov-name": "Textarea",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "191",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "Textarea",
+                                                "data-component-content": "%7B%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                id: "address",
+                                                value: businessData.address,
+                                                onChange: (e)=>setBusinessData({
+                                                        ...businessData,
+                                                        address: e.target.value
+                                                    }),
+                                                rows: 2,
+                                                className: "border-gray-300 focus:border-orange-500"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 191,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                        lineNumber: 189,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:200:14",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                        "data-component-line": "200",
+                                        "data-component-file": "BusinessSetup.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22grid%20grid-cols-1%20md%3Agrid-cols-3%20gap-4%22%7D",
+                                        className: "grid grid-cols-1 md:grid-cols-3 gap-4",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:201:16",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "201",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                                className: "space-y-2",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(Label, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:202:18",
+                                                        "data-lov-name": "Label",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "202",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Label",
+                                                        "data-component-content": "%7B%22text%22%3A%22City%22%7D",
+                                                        htmlFor: "city",
+                                                        children: "City"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 202,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(Input, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:203:18",
+                                                        "data-lov-name": "Input",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "203",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Input",
+                                                        "data-component-content": "%7B%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                        id: "city",
+                                                        value: businessData.city,
+                                                        onChange: (e)=>setBusinessData({
+                                                                ...businessData,
+                                                                city: e.target.value
+                                                            }),
+                                                        className: "border-gray-300 focus:border-orange-500"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 203,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 201,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:210:16",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "210",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                                className: "space-y-2",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(Label, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:211:18",
+                                                        "data-lov-name": "Label",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "211",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Label",
+                                                        "data-component-content": "%7B%22text%22%3A%22State%22%7D",
+                                                        htmlFor: "state",
+                                                        children: "State"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 211,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(Select, {
+                                                        onValueChange: (value)=>setBusinessData({
+                                                                ...businessData,
+                                                                state: value
+                                                            }),
+                                                        children: [
+                                                            /*#__PURE__*/ _jsxDEV(SelectTrigger, {
+                                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:213:20",
+                                                                "data-lov-name": "SelectTrigger",
+                                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                                "data-component-line": "213",
+                                                                "data-component-file": "BusinessSetup.tsx",
+                                                                "data-component-name": "SelectTrigger",
+                                                                "data-component-content": "%7B%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                                className: "border-gray-300 focus:border-orange-500",
+                                                                children: /*#__PURE__*/ _jsxDEV(SelectValue, {
+                                                                    "data-lov-id": "src\\components\\BusinessSetup.tsx:214:22",
+                                                                    "data-lov-name": "SelectValue",
+                                                                    "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                                    "data-component-line": "214",
+                                                                    "data-component-file": "BusinessSetup.tsx",
+                                                                    "data-component-name": "SelectValue",
+                                                                    "data-component-content": "%7B%22placeholder%22%3A%22Select%20state%22%7D",
+                                                                    placeholder: "Select state"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                                    lineNumber: 214,
+                                                                    columnNumber: 23
+                                                                }, this)
+                                                            }, void 0, false, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                                lineNumber: 213,
+                                                                columnNumber: 21
+                                                            }, this),
+                                                            /*#__PURE__*/ _jsxDEV(SelectContent, {
+                                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:216:20",
+                                                                "data-lov-name": "SelectContent",
+                                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                                "data-component-line": "216",
+                                                                "data-component-file": "BusinessSetup.tsx",
+                                                                "data-component-name": "SelectContent",
+                                                                "data-component-content": "%7B%7D",
+                                                                children: indianStates.map((state)=>/*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:218:24",
+                                                                        "data-lov-name": "SelectItem",
+                                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                                        "data-component-line": "218",
+                                                                        "data-component-file": "BusinessSetup.tsx",
+                                                                        "data-component-name": "SelectItem",
+                                                                        "data-component-content": "%7B%7D",
+                                                                        value: state,
+                                                                        children: state
+                                                                    }, state, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                                        lineNumber: 218,
+                                                                        columnNumber: 25
+                                                                    }, this))
+                                                            }, void 0, false, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                                lineNumber: 216,
+                                                                columnNumber: 21
+                                                            }, this)
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 212,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 210,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:223:16",
+                                                "data-lov-name": "div",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "223",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "div",
+                                                "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                                className: "space-y-2",
+                                                children: [
+                                                    /*#__PURE__*/ _jsxDEV(Label, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:224:18",
+                                                        "data-lov-name": "Label",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "224",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Label",
+                                                        "data-component-content": "%7B%22text%22%3A%22Pincode%22%7D",
+                                                        htmlFor: "pincode",
+                                                        children: "Pincode"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 224,
+                                                        columnNumber: 19
+                                                    }, this),
+                                                    /*#__PURE__*/ _jsxDEV(Input, {
+                                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:225:18",
+                                                        "data-lov-name": "Input",
+                                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                        "data-component-line": "225",
+                                                        "data-component-file": "BusinessSetup.tsx",
+                                                        "data-component-name": "Input",
+                                                        "data-component-content": "%7B%22placeholder%22%3A%22400001%22%2C%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                        id: "pincode",
+                                                        value: businessData.pincode,
+                                                        onChange: (e)=>setBusinessData({
+                                                                ...businessData,
+                                                                pincode: e.target.value
+                                                            }),
+                                                        placeholder: "400001",
+                                                        className: "border-gray-300 focus:border-orange-500"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                        lineNumber: 225,
+                                                        columnNumber: 19
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 223,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                        lineNumber: 200,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:235:14",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                        "data-component-line": "235",
+                                        "data-component-file": "BusinessSetup.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                        className: "space-y-2",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(Label, {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:236:16",
+                                                "data-lov-name": "Label",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "236",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "Label",
+                                                "data-component-content": "%7B%22text%22%3A%22GST%20Number%20(Optional)%22%7D",
+                                                htmlFor: "gstNumber",
+                                                children: "GST Number (Optional)"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 236,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(Input, {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:237:16",
+                                                "data-lov-name": "Input",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "237",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "Input",
+                                                "data-component-content": "%7B%22placeholder%22%3A%2222AAAAA0000A1Z5%22%2C%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                id: "gstNumber",
+                                                value: businessData.gstNumber,
+                                                onChange: (e)=>setBusinessData({
+                                                        ...businessData,
+                                                        gstNumber: e.target.value
+                                                    }),
+                                                placeholder: "22AAAAA0000A1Z5",
+                                                className: "border-gray-300 focus:border-orange-500"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 237,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                        lineNumber: 235,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:246:14",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                        "data-component-line": "246",
+                                        "data-component-file": "BusinessSetup.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                        className: "space-y-2",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(Label, {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:247:16",
+                                                "data-lov-name": "Label",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "247",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "Label",
+                                                "data-component-content": "%7B%22text%22%3A%22Business%20Description%22%7D",
+                                                htmlFor: "description",
+                                                children: "Business Description"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 247,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(Textarea, {
+                                                "data-lov-id": "src\\components\\BusinessSetup.tsx:248:16",
+                                                "data-lov-name": "Textarea",
+                                                "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                                "data-component-line": "248",
+                                                "data-component-file": "BusinessSetup.tsx",
+                                                "data-component-name": "Textarea",
+                                                "data-component-content": "%7B%22placeholder%22%3A%22Tell%20customers%20about%20your%20business...%22%2C%22className%22%3A%22border-gray-300%20focus%3Aborder-orange-500%22%7D",
+                                                id: "description",
+                                                value: businessData.description,
+                                                onChange: (e)=>setBusinessData({
+                                                        ...businessData,
+                                                        description: e.target.value
+                                                    }),
+                                                rows: 3,
+                                                placeholder: "Tell customers about your business...",
+                                                className: "border-gray-300 focus:border-orange-500"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                                lineNumber: 248,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                        lineNumber: 246,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV(Button, {
+                                        "data-lov-id": "src\\components\\BusinessSetup.tsx:258:14",
+                                        "data-lov-name": "Button",
+                                        "data-component-path": "src\\components\\BusinessSetup.tsx",
+                                        "data-component-line": "258",
+                                        "data-component-file": "BusinessSetup.tsx",
+                                        "data-component-name": "Button",
+                                        "data-component-content": "%7B%22className%22%3A%22w-full%20bg-orange-600%20hover%3Abg-orange-700%22%7D",
+                                        type: "submit",
+                                        className: "w-full bg-orange-600 hover:bg-orange-700",
+                                        disabled: isLoading,
+                                        children: isLoading ? "Saving..." : "Complete Setup"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                        lineNumber: 258,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                                lineNumber: 128,
+                                columnNumber: 13
+                            }, this)
+                        }, void 0, false, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                            lineNumber: 127,
+                            columnNumber: 11
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+                    lineNumber: 119,
+                    columnNumber: 9
+                }, this)
+            ]
+        }, void 0, true, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+            lineNumber: 108,
+            columnNumber: 7
+        }, this)
+    }, void 0, false, {
+        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx",
+        lineNumber: 107,
+        columnNumber: 5
+    }, this);
+};
+_s(BusinessSetup, "XEMxU2L5GeGRirTG2wGj3mYFS1k=", false, function() {
+    return [
+        useToast
+    ];
+});
+_c = BusinessSetup;
+var _c;
+$RefreshReg$(_c, "BusinessSetup");
+
+
+window.$RefreshReg$ = prevRefreshReg;
+window.$RefreshSig$ = prevRefreshSig;
+
+RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+  RefreshRuntime.registerExportsForReactRefresh("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx", currentExports);
+  import.meta.hot.accept((nextExports) => {
+    if (!nextExports) return;
+    const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/BusinessSetup.tsx", currentExports, nextExports);
+    if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+  });
+});
+
+//# sourceMappingURL=data:application/json;base64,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OzswREFDN0IsUUFBQ2hFO2dEQUFPb0QsZUFBQTtnREFBQUMsaUJBQUE7Z0RBQUFDLHVCQUFBO2dEQUFBQyx1QkFBQTtnREFBQUMsdUJBQUE7Z0RBQUFDLHVCQUFBO2dEQUFBQywwQkFBQTtnREFDTmhCLElBQUc7Z0RBQ0h1QixPQUFPbEQsYUFBYVksV0FBVztnREFDL0J1QyxVQUFVLENBQUNuQyxJQUFNZixnQkFBZ0I7d0RBQUMsR0FBR0QsWUFBWTt3REFBRVksYUFBYUksRUFBRW9DLE1BQU0sQ0FBQ0YsS0FBSztvREFBQTtnREFDOUVRLE1BQU07Z0RBQ05ILGFBQVk7Z0RBQ1pYLFdBQVU7Ozs7Ozs7Ozs7OztrREFJZCxRQUFDOUQ7d0NBQUt1RCxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUNKYyxNQUFLO3dDQUNMYixXQUFVO3dDQUNWZSxVQUFVN0Q7a0RBRVRBLFlBQVksY0FBYzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztBQVEzQyxFQUFDO0dBcE9ZRjs7UUFnQk9MOzs7S0FoQlBLIiwibmFtZXMiOlsidXNlU3RhdGUiLCJDYXJkIiwiQ2FyZENvbnRlbnQiLCJDYXJkRGVzY3JpcHRpb24iLCJDYXJkSGVhZGVyIiwiQ2FyZFRpdGxlIiwiQnV0dG9uIiwiSW5wdXQiLCJMYWJlbCIsIlRleHRhcmVhIiwiU2VsZWN0IiwiU2VsZWN0Q29udGVudCIsIlNlbGVjdEl0ZW0iLCJTZWxlY3RUcmlnZ2VyIiwiU2VsZWN0VmFsdWUiLCJ1c2VUb2FzdCIsInN1cGFiYXNlIiwiU3RvcmUiLCJidXNpbmVzc1R5cGVzIiwiaW5kaWFuU3RhdGVzIiwiQnVzaW5lc3NTZXR1cCIsIm9uQ29tcGxldGUiLCJpc0xvYWRpbmciLCJzZXRJc0xvYWRpbmciLCJidXNpbmVzc0RhdGEiLCJzZXRCdXNpbmVzc0RhdGEiLCJidXNpbmVzc05hbWUiLCJidXNpbmVzc1R5cGUiLCJvd25lck5hbWUiLCJwaG9uZSIsImVtYWlsIiwiYWRkcmVzcyIsImNpdHkiLCJzdGF0ZSIsInBpbmNvZGUiLCJnc3ROdW1iZXIiLCJkZXNjcmlwdGlvbiIsImxvZ29VcmwiLCJ0b2FzdCIsImhhbmRsZVN1Ym1pdCIsImUiLCJwcmV2ZW50RGVmYXVsdCIsImRhdGEiLCJ1c2VyIiwiYXV0aCIsImdldFVzZXIiLCJFcnJvciIsImVycm9yIiwiZnJvbSIsImluc2VydCIsInVzZXJfaWQiLCJpZCIsImJ1c2luZXNzX25hbWUiLCJidXNpbmVzc190eXBlIiwib3duZXJfbmFtZSIsImdzdF9udW1iZXIiLCJsb2dvX3VybCIsInRpdGxlIiwibWVzc2FnZSIsInZhcmlhbnQiLCJkaXYiLCJkYXRhLWxvdi1pZCIsImRhdGEtbG92LW5hbWUiLCJkYXRhLWNvbXBvbmVudC1wYXRoIiwiZGF0YS1jb21wb25lbnQtbGluZSIsImRhdGEtY29tcG9uZW50LWZpbGUiLCJkYXRhLWNvbXBvbmVudC1uYW1lIiwiZGF0YS1jb21wb25lbnQtY29udGVudCIsImNsYXNzTmFtZSIsImgxIiwicCIsImZvcm0iLCJvblN1Ym1pdCIsImh0bWxGb3IiLCJ2YWx1ZSIsIm9uQ2hhbmdlIiwidGFyZ2V0IiwicmVxdWlyZWQiLCJvblZhbHVlQ2hhbmdlIiwicGxhY2Vob2xkZXIiLCJtYXAiLCJ0eXBlIiwicm93cyIsImRpc2FibGVkIl0sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkJ1c2luZXNzU2V0dXAudHN4Il0sInNvdXJjZXNDb250ZW50IjpbIlxuaW1wb3J0IHsgdXNlU3RhdGUsIHVzZUVmZmVjdCB9IGZyb20gXCJyZWFjdFwiO1xuaW1wb3J0IHsgQ2FyZCwgQ2FyZENvbnRlbnQsIENhcmREZXNjcmlwdGlvbiwgQ2FyZEhlYWRlciwgQ2FyZFRpdGxlIH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS9jYXJkXCI7XG5pbXBvcnQgeyBCdXR0b24gfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2J1dHRvblwiO1xuaW1wb3J0IHsgSW5wdXQgfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2lucHV0XCI7XG5pbXBvcnQgeyBMYWJlbCB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvbGFiZWxcIjtcbmltcG9ydCB7IFRleHRhcmVhIH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS90ZXh0YXJlYVwiO1xuaW1wb3J0IHsgU2VsZWN0LCBTZWxlY3RDb250ZW50LCBTZWxlY3RJdGVtLCBTZWxlY3RUcmlnZ2VyLCBTZWxlY3RWYWx1ZSB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvc2VsZWN0XCI7XG5pbXBvcnQgeyB1c2VUb2FzdCB9IGZyb20gXCJAL2hvb2tzL3VzZS10b2FzdFwiO1xuaW1wb3J0IHsgc3VwYWJhc2UgfSBmcm9tIFwiQC9pbnRlZ3JhdGlvbnMvc3VwYWJhc2UvY2xpZW50XCI7XG5pbXBvcnQgeyBTdG9yZSwgVXBsb2FkIH0gZnJvbSBcImx1Y2lkZS1yZWFjdFwiO1xuXG5pbnRlcmZhY2UgQnVzaW5lc3NTZXR1cFByb3BzIHtcbiAgb25Db21wbGV0ZTogKCkgPT4gdm9pZDtcbn1cblxuY29uc3QgYnVzaW5lc3NUeXBlcyA9IFtcbiAgXCJSZXRhaWwgU3RvcmVcIixcbiAgXCJSZXN0YXVyYW50L0Zvb2QgU2VydmljZVwiLFxuICBcIkNsb3RoaW5nICYgRmFzaGlvblwiLFxuICBcIkVsZWN0cm9uaWNzXCIsXG4gIFwiSmV3ZWxyeVwiLFxuICBcIkdyb2NlcnkgU3RvcmVcIixcbiAgXCJCZWF1dHkgJiBDb3NtZXRpY3NcIixcbiAgXCJIb21lICYgR2FyZGVuXCIsXG4gIFwiQXV0b21vYmlsZVwiLFxuICBcIkhlYWx0aGNhcmVcIixcbiAgXCJFZHVjYXRpb25cIixcbiAgXCJTZXJ2aWNlc1wiLFxuICBcIk90aGVyXCJcbl07XG5cbmNvbnN0IGluZGlhblN0YXRlcyA9IFtcbiAgXCJBbmRocmEgUHJhZGVzaFwiLCBcIkFydW5hY2hhbCBQcmFkZXNoXCIsIFwiQXNzYW1cIiwgXCJCaWhhclwiLCBcIkNoaGF0dGlzZ2FyaFwiLFxuICBcIkdvYVwiLCBcIkd1amFyYXRcIiwgXCJIYXJ5YW5hXCIsIFwiSGltYWNoYWwgUHJhZGVzaFwiLCBcIkpoYXJraGFuZFwiLCBcIkthcm5hdGFrYVwiLFxuICBcIktlcmFsYVwiLCBcIk1hZGh5YSBQcmFkZXNoXCIsIFwiTWFoYXJhc2h0cmFcIiwgXCJNYW5pcHVyXCIsIFwiTWVnaGFsYXlhXCIsIFwiTWl6b3JhbVwiLFxuICBcIk5hZ2FsYW5kXCIsIFwiT2Rpc2hhXCIsIFwiUHVuamFiXCIsIFwiUmFqYXN0aGFuXCIsIFwiU2lra2ltXCIsIFwiVGFtaWwgTmFkdVwiLFxuICBcIlRlbGFuZ2FuYVwiLCBcIlRyaXB1cmFcIiwgXCJVdHRhciBQcmFkZXNoXCIsIFwiVXR0YXJha2hhbmRcIiwgXCJXZXN0IEJlbmdhbFwiLFxuICBcIkRlbGhpXCIsIFwiSmFtbXUgYW5kIEthc2htaXJcIiwgXCJMYWRha2hcIiwgXCJQdWR1Y2hlcnJ5XCIsIFwiQ2hhbmRpZ2FyaFwiLFxuICBcIkFuZGFtYW4gYW5kIE5pY29iYXIgSXNsYW5kc1wiLCBcIkRhZHJhIGFuZCBOYWdhciBIYXZlbGlcIiwgXCJMYWtzaGFkd2VlcFwiXG5dO1xuXG5leHBvcnQgY29uc3QgQnVzaW5lc3NTZXR1cCA9ICh7IG9uQ29tcGxldGUgfTogQnVzaW5lc3NTZXR1cFByb3BzKSA9PiB7XG4gIGNvbnN0IFtpc0xvYWRpbmcsIHNldElzTG9hZGluZ10gPSB1c2VTdGF0ZShmYWxzZSk7XG4gIGNvbnN0IFtidXNpbmVzc0RhdGEsIHNldEJ1c2luZXNzRGF0YV0gPSB1c2VTdGF0ZSh7XG4gICAgYnVzaW5lc3NOYW1lOiBcIlwiLFxuICAgIGJ1c2luZXNzVHlwZTogXCJcIixcbiAgICBvd25lck5hbWU6IFwiXCIsXG4gICAgcGhvbmU6IFwiXCIsXG4gICAgZW1haWw6IFwiXCIsXG4gICAgYWRkcmVzczogXCJcIixcbiAgICBjaXR5OiBcIlwiLFxuICAgIHN0YXRlOiBcIlwiLFxuICAgIHBpbmNvZGU6IFwiXCIsXG4gICAgZ3N0TnVtYmVyOiBcIlwiLFxuICAgIGRlc2NyaXB0aW9uOiBcIlwiLFxuICAgIGxvZ29Vcmw6IFwiXCJcbiAgfSk7XG4gIGNvbnN0IHsgdG9hc3QgfSA9IHVzZVRvYXN0KCk7XG5cbiAgY29uc3QgaGFuZGxlU3VibWl0ID0gYXN5bmMgKGU6IFJlYWN0LkZvcm1FdmVudCkgPT4ge1xuICAgIGUucHJldmVudERlZmF1bHQoKTtcbiAgICBzZXRJc0xvYWRpbmcodHJ1ZSk7XG5cbiAgICB0cnkge1xuICAgICAgY29uc3QgeyBkYXRhOiB7IHVzZXIgfSB9ID0gYXdhaXQgc3VwYWJhc2UuYXV0aC5nZXRVc2VyKCk7XG4gICAgICBpZiAoIXVzZXIpIHRocm93IG5ldyBFcnJvcihcIlVzZXIgbm90IGF1dGhlbnRpY2F0ZWRcIik7XG5cbiAgICAgIGNvbnN0IHsgZXJyb3IgfSA9IGF3YWl0IHN1cGFiYXNlXG4gICAgICAgIC5mcm9tKFwiYnVzaW5lc3NfZGV0YWlsc1wiKVxuICAgICAgICAuaW5zZXJ0KHtcbiAgICAgICAgICB1c2VyX2lkOiB1c2VyLmlkLFxuICAgICAgICAgIGJ1c2luZXNzX25hbWU6IGJ1c2luZXNzRGF0YS5idXNpbmVzc05hbWUsXG4gICAgICAgICAgYnVzaW5lc3NfdHlwZTogYnVzaW5lc3NEYXRhLmJ1c2luZXNzVHlwZSxcbiAgICAgICAgICBvd25lcl9uYW1lOiBidXNpbmVzc0RhdGEub3duZXJOYW1lLFxuICAgICAgICAgIHBob25lOiBidXNpbmVzc0RhdGEucGhvbmUsXG4gICAgICAgICAgZW1haWw6IGJ1c2luZXNzRGF0YS5lbWFpbCxcbiAgICAgICAgICBhZGRyZXNzOiBidXNpbmVzc0RhdGEuYWRkcmVzcyxcbiAgICAgICAgICBjaXR5OiBidXNpbmVzc0RhdGEuY2l0eSxcbiAgICAgICAgICBzdGF0ZTogYnVzaW5lc3NEYXRhLnN0YXRlLFxuICAgICAgICAgIHBpbmNvZGU6IGJ1c2luZXNzRGF0YS5waW5jb2RlLFxuICAgICAgICAgIGdzdF9udW1iZXI6IGJ1c2luZXNzRGF0YS5nc3ROdW1iZXIsXG4gICAgICAgICAgZGVzY3JpcHRpb246IGJ1c2luZXNzRGF0YS5kZXNjcmlwdGlvbixcbiAgICAgICAgICBsb2dvX3VybDogYnVzaW5lc3NEYXRhLmxvZ29VcmxcbiAgICAgICAgfSk7XG5cbiAgICAgIGlmIChlcnJvcikgdGhyb3cgZXJyb3I7XG5cbiAgICAgIHRvYXN0KHtcbiAgICAgICAgdGl0bGU6IFwiQnVzaW5lc3MgZGV0YWlscyBzYXZlZCFcIixcbiAgICAgICAgZGVzY3JpcHRpb246IFwiWW91ciBidXNpbmVzcyBpbmZvcm1hdGlvbiBoYXMgYmVlbiBzYXZlZCBzdWNjZXNzZnVsbHkuXCIsXG4gICAgICB9KTtcblxuICAgICAgb25Db21wbGV0ZSgpO1xuICAgIH0gY2F0Y2ggKGVycm9yOiBhbnkpIHtcbiAgICAgIHRvYXN0KHtcbiAgICAgICAgdGl0bGU6IFwiRXJyb3JcIixcbiAgICAgICAgZGVzY3JpcHRpb246IGVycm9yLm1lc3NhZ2UsXG4gICAgICAgIHZhcmlhbnQ6IFwiZGVzdHJ1Y3RpdmVcIixcbiAgICAgIH0pO1xuICAgIH0gZmluYWxseSB7XG4gICAgICBzZXRJc0xvYWRpbmcoZmFsc2UpO1xuICAgIH1cbiAgfTtcblxuICByZXR1cm4gKFxuICAgIDxkaXYgY2xhc3NOYW1lPVwibWluLWgtc2NyZWVuIGJnLWdyYWRpZW50LXRvLWJyIGZyb20tb3JhbmdlLTUwIHRvLWJsdWUtNTAgcC00XCI+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1heC13LTJ4bCBteC1hdXRvXCI+XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC1jZW50ZXIgbWItOFwiPlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBqdXN0aWZ5LWNlbnRlciBtYi00XCI+XG4gICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImJnLW9yYW5nZS02MDAgcC0zIHJvdW5kZWQtZnVsbFwiPlxuICAgICAgICAgICAgICA8U3RvcmUgY2xhc3NOYW1lPVwiaC04IHctOCB0ZXh0LXdoaXRlXCIgLz5cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDxoMSBjbGFzc05hbWU9XCJ0ZXh0LTN4bCBmb250LWJvbGQgdGV4dC1ncmF5LTkwMFwiPlNldHVwIFlvdXIgQnVzaW5lc3M8L2gxPlxuICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtZ3JheS02MDAgbXQtMlwiPlRlbGwgdXMgYWJvdXQgeW91ciBidXNpbmVzcyB0byBnZXQgc3RhcnRlZDwvcD5cbiAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgPENhcmQgY2xhc3NOYW1lPVwic2hhZG93LWxnIGJvcmRlci0wXCI+XG4gICAgICAgICAgPENhcmRIZWFkZXI+XG4gICAgICAgICAgICA8Q2FyZFRpdGxlPkJ1c2luZXNzIEluZm9ybWF0aW9uPC9DYXJkVGl0bGU+XG4gICAgICAgICAgICA8Q2FyZERlc2NyaXB0aW9uPlxuICAgICAgICAgICAgICBUaGlzIGluZm9ybWF0aW9uIHdpbGwgYmUgZGlzcGxheWVkIG9uIHlvdXIgZGlnaXRhbCBjYXRhbG9nXG4gICAgICAgICAgICA8L0NhcmREZXNjcmlwdGlvbj5cbiAgICAgICAgICA8L0NhcmRIZWFkZXI+XG5cbiAgICAgICAgICA8Q2FyZENvbnRlbnQ+XG4gICAgICAgICAgICA8Zm9ybSBvblN1Ym1pdD17aGFuZGxlU3VibWl0fSBjbGFzc05hbWU9XCJzcGFjZS15LTZcIj5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJncmlkIGdyaWQtY29scy0xIG1kOmdyaWQtY29scy0yIGdhcC00XCI+XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTJcIj5cbiAgICAgICAgICAgICAgICAgIDxMYWJlbCBodG1sRm9yPVwiYnVzaW5lc3NOYW1lXCI+QnVzaW5lc3MgTmFtZSAqPC9MYWJlbD5cbiAgICAgICAgICAgICAgICAgIDxJbnB1dFxuICAgICAgICAgICAgICAgICAgICBpZD1cImJ1c2luZXNzTmFtZVwiXG4gICAgICAgICAgICAgICAgICAgIHZhbHVlPXtidXNpbmVzc0RhdGEuYnVzaW5lc3NOYW1lfVxuICAgICAgICAgICAgICAgICAgICBvbkNoYW5nZT17KGUpID0+IHNldEJ1c2luZXNzRGF0YSh7Li4uYnVzaW5lc3NEYXRhLCBidXNpbmVzc05hbWU6IGUudGFyZ2V0LnZhbHVlfSl9XG4gICAgICAgICAgICAgICAgICAgIHJlcXVpcmVkXG4gICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cImJvcmRlci1ncmF5LTMwMCBmb2N1czpib3JkZXItb3JhbmdlLTUwMFwiXG4gICAgICAgICAgICAgICAgICAvPlxuICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS0yXCI+XG4gICAgICAgICAgICAgICAgICA8TGFiZWwgaHRtbEZvcj1cImJ1c2luZXNzVHlwZVwiPkJ1c2luZXNzIFR5cGUgKjwvTGFiZWw+XG4gICAgICAgICAgICAgICAgICA8U2VsZWN0IG9uVmFsdWVDaGFuZ2U9eyh2YWx1ZSkgPT4gc2V0QnVzaW5lc3NEYXRhKHsuLi5idXNpbmVzc0RhdGEsIGJ1c2luZXNzVHlwZTogdmFsdWV9KX0+XG4gICAgICAgICAgICAgICAgICAgIDxTZWxlY3RUcmlnZ2VyIGNsYXNzTmFtZT1cImJvcmRlci1ncmF5LTMwMCBmb2N1czpib3JkZXItb3JhbmdlLTUwMFwiPlxuICAgICAgICAgICAgICAgICAgICAgIDxTZWxlY3RWYWx1ZSBwbGFjZWhvbGRlcj1cIlNlbGVjdCBidXNpbmVzcyB0eXBlXCIgLz5cbiAgICAgICAgICAgICAgICAgICAgPC9TZWxlY3RUcmlnZ2VyPlxuICAgICAgICAgICAgICAgICAgICA8U2VsZWN0Q29udGVudD5cbiAgICAgICAgICAgICAgICAgICAgICB7YnVzaW5lc3NUeXBlcy5tYXAoKHR5cGUpID0+IChcbiAgICAgICAgICAgICAgICAgICAgICAgIDxTZWxlY3RJdGVtIGtleT17dHlwZX0gdmFsdWU9e3R5cGV9Pnt0eXBlfTwvU2VsZWN0SXRlbT5cbiAgICAgICAgICAgICAgICAgICAgICApKX1cbiAgICAgICAgICAgICAgICAgICAgPC9TZWxlY3RDb250ZW50PlxuICAgICAgICAgICAgICAgICAgPC9TZWxlY3Q+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZ3JpZCBncmlkLWNvbHMtMSBtZDpncmlkLWNvbHMtMiBnYXAtNFwiPlxuICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS0yXCI+XG4gICAgICAgICAgICAgICAgICA8TGFiZWwgaHRtbEZvcj1cIm93bmVyTmFtZVwiPk93bmVyIE5hbWU8L0xhYmVsPlxuICAgICAgICAgICAgICAgICAgPElucHV0XG4gICAgICAgICAgICAgICAgICAgIGlkPVwib3duZXJOYW1lXCJcbiAgICAgICAgICAgICAgICAgICAgdmFsdWU9e2J1c2luZXNzRGF0YS5vd25lck5hbWV9XG4gICAgICAgICAgICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gc2V0QnVzaW5lc3NEYXRhKHsuLi5idXNpbmVzc0RhdGEsIG93bmVyTmFtZTogZS50YXJnZXQudmFsdWV9KX1cbiAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwiYm9yZGVyLWdyYXktMzAwIGZvY3VzOmJvcmRlci1vcmFuZ2UtNTAwXCJcbiAgICAgICAgICAgICAgICAgIC8+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTJcIj5cbiAgICAgICAgICAgICAgICAgIDxMYWJlbCBodG1sRm9yPVwicGhvbmVcIj5QaG9uZSBOdW1iZXI8L0xhYmVsPlxuICAgICAgICAgICAgICAgICAgPElucHV0XG4gICAgICAgICAgICAgICAgICAgIGlkPVwicGhvbmVcIlxuICAgICAgICAgICAgICAgICAgICB0eXBlPVwidGVsXCJcbiAgICAgICAgICAgICAgICAgICAgdmFsdWU9e2J1c2luZXNzRGF0YS5waG9uZX1cbiAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRCdXNpbmVzc0RhdGEoey4uLmJ1c2luZXNzRGF0YSwgcGhvbmU6IGUudGFyZ2V0LnZhbHVlfSl9XG4gICAgICAgICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwiKzkxIDk4NzY1IDQzMjEwXCJcbiAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwiYm9yZGVyLWdyYXktMzAwIGZvY3VzOmJvcmRlci1vcmFuZ2UtNTAwXCJcbiAgICAgICAgICAgICAgICAgIC8+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS0yXCI+XG4gICAgICAgICAgICAgICAgPExhYmVsIGh0bWxGb3I9XCJlbWFpbFwiPkJ1c2luZXNzIEVtYWlsPC9MYWJlbD5cbiAgICAgICAgICAgICAgICA8SW5wdXRcbiAgICAgICAgICAgICAgICAgIGlkPVwiZW1haWxcIlxuICAgICAgICAgICAgICAgICAgdHlwZT1cImVtYWlsXCJcbiAgICAgICAgICAgICAgICAgIHZhbHVlPXtidXNpbmVzc0RhdGEuZW1haWx9XG4gICAgICAgICAgICAgICAgICBvbkNoYW5nZT17KGUpID0+IHNldEJ1c2luZXNzRGF0YSh7Li4uYnVzaW5lc3NEYXRhLCBlbWFpbDogZS50YXJnZXQudmFsdWV9KX1cbiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cImJvcmRlci1ncmF5LTMwMCBmb2N1czpib3JkZXItb3JhbmdlLTUwMFwiXG4gICAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTJcIj5cbiAgICAgICAgICAgICAgICA8TGFiZWwgaHRtbEZvcj1cImFkZHJlc3NcIj5BZGRyZXNzPC9MYWJlbD5cbiAgICAgICAgICAgICAgICA8VGV4dGFyZWFcbiAgICAgICAgICAgICAgICAgIGlkPVwiYWRkcmVzc1wiXG4gICAgICAgICAgICAgICAgICB2YWx1ZT17YnVzaW5lc3NEYXRhLmFkZHJlc3N9XG4gICAgICAgICAgICAgICAgICBvbkNoYW5nZT17KGUpID0+IHNldEJ1c2luZXNzRGF0YSh7Li4uYnVzaW5lc3NEYXRhLCBhZGRyZXNzOiBlLnRhcmdldC52YWx1ZX0pfVxuICAgICAgICAgICAgICAgICAgcm93cz17Mn1cbiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cImJvcmRlci1ncmF5LTMwMCBmb2N1czpib3JkZXItb3JhbmdlLTUwMFwiXG4gICAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJncmlkIGdyaWQtY29scy0xIG1kOmdyaWQtY29scy0zIGdhcC00XCI+XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTJcIj5cbiAgICAgICAgICAgICAgICAgIDxMYWJlbCBodG1sRm9yPVwiY2l0eVwiPkNpdHk8L0xhYmVsPlxuICAgICAgICAgICAgICAgICAgPElucHV0XG4gICAgICAgICAgICAgICAgICAgIGlkPVwiY2l0eVwiXG4gICAgICAgICAgICAgICAgICAgIHZhbHVlPXtidXNpbmVzc0RhdGEuY2l0eX1cbiAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRCdXNpbmVzc0RhdGEoey4uLmJ1c2luZXNzRGF0YSwgY2l0eTogZS50YXJnZXQudmFsdWV9KX1cbiAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwiYm9yZGVyLWdyYXktMzAwIGZvY3VzOmJvcmRlci1vcmFuZ2UtNTAwXCJcbiAgICAgICAgICAgICAgICAgIC8+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTJcIj5cbiAgICAgICAgICAgICAgICAgIDxMYWJlbCBodG1sRm9yPVwic3RhdGVcIj5TdGF0ZTwvTGFiZWw+XG4gICAgICAgICAgICAgICAgICA8U2VsZWN0IG9uVmFsdWVDaGFuZ2U9eyh2YWx1ZSkgPT4gc2V0QnVzaW5lc3NEYXRhKHsuLi5idXNpbmVzc0RhdGEsIHN0YXRlOiB2YWx1ZX0pfT5cbiAgICAgICAgICAgICAgICAgICAgPFNlbGVjdFRyaWdnZXIgY2xhc3NOYW1lPVwiYm9yZGVyLWdyYXktMzAwIGZvY3VzOmJvcmRlci1vcmFuZ2UtNTAwXCI+XG4gICAgICAgICAgICAgICAgICAgICAgPFNlbGVjdFZhbHVlIHBsYWNlaG9sZGVyPVwiU2VsZWN0IHN0YXRlXCIgLz5cbiAgICAgICAgICAgICAgICAgICAgPC9TZWxlY3RUcmlnZ2VyPlxuICAgICAgICAgICAgICAgICAgICA8U2VsZWN0Q29udGVudD5cbiAgICAgICAgICAgICAgICAgICAgICB7aW5kaWFuU3RhdGVzLm1hcCgoc3RhdGUpID0+IChcbiAgICAgICAgICAgICAgICAgICAgICAgIDxTZWxlY3RJdGVtIGtleT17c3RhdGV9IHZhbHVlPXtzdGF0ZX0+e3N0YXRlfTwvU2VsZWN0SXRlbT5cbiAgICAgICAgICAgICAgICAgICAgICApKX1cbiAgICAgICAgICAgICAgICAgICAgPC9TZWxlY3RDb250ZW50PlxuICAgICAgICAgICAgICAgICAgPC9TZWxlY3Q+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTJcIj5cbiAgICAgICAgICAgICAgICAgIDxMYWJlbCBodG1sRm9yPVwicGluY29kZVwiPlBpbmNvZGU8L0xhYmVsPlxuICAgICAgICAgICAgICAgICAgPElucHV0XG4gICAgICAgICAgICAgICAgICAgIGlkPVwicGluY29kZVwiXG4gICAgICAgICAgICAgICAgICAgIHZhbHVlPXtidXNpbmVzc0RhdGEucGluY29kZX1cbiAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRCdXNpbmVzc0RhdGEoey4uLmJ1c2luZXNzRGF0YSwgcGluY29kZTogZS50YXJnZXQudmFsdWV9KX1cbiAgICAgICAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9XCI0MDAwMDFcIlxuICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJib3JkZXItZ3JheS0zMDAgZm9jdXM6Ym9yZGVyLW9yYW5nZS01MDBcIlxuICAgICAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTJcIj5cbiAgICAgICAgICAgICAgICA8TGFiZWwgaHRtbEZvcj1cImdzdE51bWJlclwiPkdTVCBOdW1iZXIgKE9wdGlvbmFsKTwvTGFiZWw+XG4gICAgICAgICAgICAgICAgPElucHV0XG4gICAgICAgICAgICAgICAgICBpZD1cImdzdE51bWJlclwiXG4gICAgICAgICAgICAgICAgICB2YWx1ZT17YnVzaW5lc3NEYXRhLmdzdE51bWJlcn1cbiAgICAgICAgICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gc2V0QnVzaW5lc3NEYXRhKHsuLi5idXNpbmVzc0RhdGEsIGdzdE51bWJlcjogZS50YXJnZXQudmFsdWV9KX1cbiAgICAgICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwiMjJBQUFBQTAwMDBBMVo1XCJcbiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cImJvcmRlci1ncmF5LTMwMCBmb2N1czpib3JkZXItb3JhbmdlLTUwMFwiXG4gICAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTJcIj5cbiAgICAgICAgICAgICAgICA8TGFiZWwgaHRtbEZvcj1cImRlc2NyaXB0aW9uXCI+QnVzaW5lc3MgRGVzY3JpcHRpb248L0xhYmVsPlxuICAgICAgICAgICAgICAgIDxUZXh0YXJlYVxuICAgICAgICAgICAgICAgICAgaWQ9XCJkZXNjcmlwdGlvblwiXG4gICAgICAgICAgICAgICAgICB2YWx1ZT17YnVzaW5lc3NEYXRhLmRlc2NyaXB0aW9ufVxuICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRCdXNpbmVzc0RhdGEoey4uLmJ1c2luZXNzRGF0YSwgZGVzY3JpcHRpb246IGUudGFyZ2V0LnZhbHVlfSl9XG4gICAgICAgICAgICAgICAgICByb3dzPXszfVxuICAgICAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9XCJUZWxsIGN1c3RvbWVycyBhYm91dCB5b3VyIGJ1c2luZXNzLi4uXCJcbiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cImJvcmRlci1ncmF5LTMwMCBmb2N1czpib3JkZXItb3JhbmdlLTUwMFwiXG4gICAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgPEJ1dHRvbiBcbiAgICAgICAgICAgICAgICB0eXBlPVwic3VibWl0XCIgXG4gICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwidy1mdWxsIGJnLW9yYW5nZS02MDAgaG92ZXI6Ymctb3JhbmdlLTcwMFwiIFxuICAgICAgICAgICAgICAgIGRpc2FibGVkPXtpc0xvYWRpbmd9XG4gICAgICAgICAgICAgID5cbiAgICAgICAgICAgICAgICB7aXNMb2FkaW5nID8gXCJTYXZpbmcuLi5cIiA6IFwiQ29tcGxldGUgU2V0dXBcIn1cbiAgICAgICAgICAgICAgPC9CdXR0b24+XG4gICAgICAgICAgICA8L2Zvcm0+XG4gICAgICAgICAgPC9DYXJkQ29udGVudD5cbiAgICAgICAgPC9DYXJkPlxuICAgICAgPC9kaXY+XG4gICAgPC9kaXY+XG4gICk7XG59O1xuIl0sImZpbGUiOiJDOi9Vc2Vycy9ZaWlvbi0xNS9EZXNrdG9wL0FJIHByb2plY3RzL2NhdGFsb2ctY3JhZnQtc2hhcmUtbWFpbi9jYXRhbG9nLWNyYWZ0LXNoYXJlLW1haW4vc3JjL2NvbXBvbmVudHMvQnVzaW5lc3NTZXR1cC50c3gifQ==

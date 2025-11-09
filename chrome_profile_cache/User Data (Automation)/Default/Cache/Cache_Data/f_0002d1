@@ -1,0 +1,1609 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/OrderManager.tsx");if (!window.$RefreshReg$) throw new Error("React refresh preamble was not loaded. Something is wrong.");
+const prevRefreshReg = window.$RefreshReg$;
+const prevRefreshSig = window.$RefreshSig$;
+window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx");
+window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+
+import * as RefreshRuntime from "/@react-refresh";
+
+import __vite__cjsImport1_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=eaacd760"; const _jsxDEV = __vite__cjsImport1_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport2_react from "/node_modules/.vite/deps/react.js?v=eaacd760"; const useState = __vite__cjsImport2_react["useState"]; const useEffect = __vite__cjsImport2_react["useEffect"];
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "/src/components/ui/card.tsx";
+import { Button } from "/src/components/ui/button.tsx";
+import { Badge } from "/src/components/ui/badge.tsx";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "/src/components/ui/select.tsx";
+import { useToast } from "/src/hooks/use-toast.ts";
+import { supabase } from "/src/integrations/supabase/client.ts";
+import { Package, Phone, Mail, MapPin, Calendar, User, Eye, Filter, RefreshCw } from "/node_modules/.vite/deps/lucide-react.js?v=eaacd760";
+export const OrderManager = ()=>{
+    _s();
+    const [orders, setOrders] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [selectedStatus, setSelectedStatus] = useState("all");
+    const [expandedOrder, setExpandedOrder] = useState(null);
+    const { toast } = useToast();
+    useEffect(()=>{
+        fetchOrders();
+    }, []);
+    const fetchOrders = async ()=>{
+        try {
+            setIsLoading(true);
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+            console.log('Fetching orders for user:', user.id);
+            const { data: ordersData, error } = await supabase.from("orders").select(`
+          id,
+          catalog_id,
+          customer_name,
+          customer_phone,
+          customer_email,
+          customer_address,
+          notes,
+          total_amount,
+          points_used,
+          status,
+          order_items,
+          created_at,
+          updated_at,
+          catalogs!inner(title, user_id)
+        `).eq("catalogs.user_id", user.id).order("created_at", {
+                ascending: false
+            });
+            if (error) {
+                console.error('Error fetching orders:', error);
+                throw error;
+            }
+            console.log('Fetched orders:', ordersData);
+            setOrders(ordersData || []);
+        } catch (error) {
+            console.error("Error fetching orders:", error);
+            toast({
+                title: "Error",
+                description: "Failed to load orders.",
+                variant: "destructive"
+            });
+        } finally{
+            setIsLoading(false);
+        }
+    };
+    const updateOrderStatus = async (orderId, newStatus)=>{
+        try {
+            const { error } = await supabase.from("orders").update({
+                status: newStatus,
+                updated_at: new Date().toISOString()
+            }).eq("id", orderId);
+            if (error) throw error;
+            setOrders((prev)=>prev.map((order)=>order.id === orderId ? {
+                        ...order,
+                        status: newStatus
+                    } : order));
+            toast({
+                title: "Status Updated",
+                description: `Order status has been updated to ${newStatus}.`
+            });
+        } catch (error) {
+            console.error("Error updating order status:", error);
+            toast({
+                title: "Error",
+                description: "Failed to update order status.",
+                variant: "destructive"
+            });
+        }
+    };
+    const getStatusColor = (status)=>{
+        switch(status){
+            case 'pending':
+                return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+            case 'confirmed':
+                return 'bg-blue-100 text-blue-800 border-blue-300';
+            case 'preparing':
+                return 'bg-orange-100 text-orange-800 border-orange-300';
+            case 'ready':
+                return 'bg-purple-100 text-purple-800 border-purple-300';
+            case 'delivered':
+                return 'bg-green-100 text-green-800 border-green-300';
+            case 'cancelled':
+                return 'bg-red-100 text-red-800 border-red-300';
+            default:
+                return 'bg-gray-100 text-gray-800 border-gray-300';
+        }
+    };
+    const parseOrderItems = (orderItems)=>{
+        try {
+            if (Array.isArray(orderItems)) {
+                return orderItems;
+            }
+            return [];
+        } catch  {
+            return [];
+        }
+    };
+    const getVariantDisplayText = (variants)=>{
+        if (!variants || Object.keys(variants).length === 0) return null;
+        return Object.entries(variants).map(([key, value])=>`${key}: ${value}`).join(", ");
+    };
+    const filteredOrders = orders.filter((order)=>selectedStatus === "all" || order.status === selectedStatus);
+    if (isLoading) {
+        return /*#__PURE__*/ _jsxDEV("div", {
+            "data-lov-id": "src\\components\\OrderManager.tsx:167:6",
+            "data-lov-name": "div",
+            "data-component-path": "src\\components\\OrderManager.tsx",
+            "data-component-line": "167",
+            "data-component-file": "OrderManager.tsx",
+            "data-component-name": "div",
+            "data-component-content": "%7B%22className%22%3A%22min-h-screen%20bg-gradient-to-br%20from-orange-50%20via-white%20to-orange-100%20flex%20items-center%20justify-center%22%7D",
+            className: "min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-100 flex items-center justify-center",
+            children: /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\OrderManager.tsx:168:8",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\OrderManager.tsx",
+                "data-component-line": "168",
+                "data-component-file": "OrderManager.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20items-center%20space-y-4%22%7D",
+                className: "flex flex-col items-center space-y-4",
+                children: [
+                    /*#__PURE__*/ _jsxDEV("div", {
+                        "data-lov-id": "src\\components\\OrderManager.tsx:169:10",
+                        "data-lov-name": "div",
+                        "data-component-path": "src\\components\\OrderManager.tsx",
+                        "data-component-line": "169",
+                        "data-component-file": "OrderManager.tsx",
+                        "data-component-name": "div",
+                        "data-component-content": "%7B%22className%22%3A%22animate-spin%20rounded-full%20h-8%20w-8%20border-b-2%20border-orange-600%22%7D",
+                        className: "animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                        lineNumber: 169,
+                        columnNumber: 11
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV("p", {
+                        "data-lov-id": "src\\components\\OrderManager.tsx:170:10",
+                        "data-lov-name": "p",
+                        "data-component-path": "src\\components\\OrderManager.tsx",
+                        "data-component-line": "170",
+                        "data-component-file": "OrderManager.tsx",
+                        "data-component-name": "p",
+                        "data-component-content": "%7B%22text%22%3A%22Loading%20orders...%22%2C%22className%22%3A%22text-gray-600%22%7D",
+                        className: "text-gray-600",
+                        children: "Loading orders..."
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                        lineNumber: 170,
+                        columnNumber: 11
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                lineNumber: 168,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+            lineNumber: 167,
+            columnNumber: 7
+        }, this);
+    }
+    return /*#__PURE__*/ _jsxDEV("div", {
+        "data-lov-id": "src\\components\\OrderManager.tsx:177:4",
+        "data-lov-name": "div",
+        "data-component-path": "src\\components\\OrderManager.tsx",
+        "data-component-line": "177",
+        "data-component-file": "OrderManager.tsx",
+        "data-component-name": "div",
+        "data-component-content": "%7B%22className%22%3A%22space-y-6%22%7D",
+        className: "space-y-6",
+        children: [
+            /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\OrderManager.tsx:179:6",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\OrderManager.tsx",
+                "data-component-line": "179",
+                "data-component-file": "OrderManager.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20space-y-4%22%7D",
+                className: "flex flex-col space-y-4",
+                children: [
+                    /*#__PURE__*/ _jsxDEV("div", {
+                        "data-lov-id": "src\\components\\OrderManager.tsx:180:8",
+                        "data-lov-name": "div",
+                        "data-component-path": "src\\components\\OrderManager.tsx",
+                        "data-component-line": "180",
+                        "data-component-file": "OrderManager.tsx",
+                        "data-component-name": "div",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV("h1", {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:181:10",
+                                "data-lov-name": "h1",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "181",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "h1",
+                                "data-component-content": "%7B%22text%22%3A%22Order%20Management%22%2C%22className%22%3A%22text-2xl%20lg%3Atext-4xl%20font-bold%20bg-gradient-to-r%20from-orange-600%20to-orange-800%20bg-clip-text%20text-transparent%22%7D",
+                                className: "text-2xl lg:text-4xl font-bold bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent",
+                                children: "Order Management"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 181,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV("p", {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:184:10",
+                                "data-lov-name": "p",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "184",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "p",
+                                "data-component-content": "%7B%22text%22%3A%22Manage%20orders%20placed%20on%20your%20catalogs%22%2C%22className%22%3A%22text-gray-600%20mt-2%22%7D",
+                                className: "text-gray-600 mt-2",
+                                children: "Manage orders placed on your catalogs"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 184,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                        lineNumber: 180,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV("div", {
+                        "data-lov-id": "src\\components\\OrderManager.tsx:188:8",
+                        "data-lov-name": "div",
+                        "data-component-path": "src\\components\\OrderManager.tsx",
+                        "data-component-line": "188",
+                        "data-component-file": "OrderManager.tsx",
+                        "data-component-name": "div",
+                        "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20sm%3Aflex-row%20gap-3%22%7D",
+                        className: "flex flex-col sm:flex-row gap-3",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV("div", {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:189:10",
+                                "data-lov-name": "div",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "189",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "div",
+                                "data-component-content": "%7B%22className%22%3A%22flex-1%22%7D",
+                                className: "flex-1",
+                                children: /*#__PURE__*/ _jsxDEV(Select, {
+                                    value: selectedStatus,
+                                    onValueChange: setSelectedStatus,
+                                    children: [
+                                        /*#__PURE__*/ _jsxDEV(SelectTrigger, {
+                                            "data-lov-id": "src\\components\\OrderManager.tsx:191:14",
+                                            "data-lov-name": "SelectTrigger",
+                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                            "data-component-line": "191",
+                                            "data-component-file": "OrderManager.tsx",
+                                            "data-component-name": "SelectTrigger",
+                                            "data-component-content": "%7B%22className%22%3A%22w-full%20border-orange-300%20focus%3Aborder-orange-500%22%7D",
+                                            className: "w-full border-orange-300 focus:border-orange-500",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV(Filter, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:192:16",
+                                                    "data-lov-name": "Filter",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "192",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "Filter",
+                                                    "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%20mr-2%22%7D",
+                                                    className: "h-4 w-4 mr-2"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 192,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(SelectValue, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:193:16",
+                                                    "data-lov-name": "SelectValue",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "193",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "SelectValue",
+                                                    "data-component-content": "%7B%22placeholder%22%3A%22Filter%20by%20status%22%7D",
+                                                    placeholder: "Filter by status"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 193,
+                                                    columnNumber: 17
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                            lineNumber: 191,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV(SelectContent, {
+                                            "data-lov-id": "src\\components\\OrderManager.tsx:195:14",
+                                            "data-lov-name": "SelectContent",
+                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                            "data-component-line": "195",
+                                            "data-component-file": "OrderManager.tsx",
+                                            "data-component-name": "SelectContent",
+                                            "data-component-content": "%7B%7D",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:196:16",
+                                                    "data-lov-name": "SelectItem",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "196",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "SelectItem",
+                                                    "data-component-content": "%7B%22text%22%3A%22All%20Orders%22%7D",
+                                                    value: "all",
+                                                    children: "All Orders"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 196,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:197:16",
+                                                    "data-lov-name": "SelectItem",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "197",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "SelectItem",
+                                                    "data-component-content": "%7B%22text%22%3A%22Pending%22%7D",
+                                                    value: "pending",
+                                                    children: "Pending"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 197,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:198:16",
+                                                    "data-lov-name": "SelectItem",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "198",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "SelectItem",
+                                                    "data-component-content": "%7B%22text%22%3A%22Confirmed%22%7D",
+                                                    value: "confirmed",
+                                                    children: "Confirmed"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 198,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:199:16",
+                                                    "data-lov-name": "SelectItem",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "199",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "SelectItem",
+                                                    "data-component-content": "%7B%22text%22%3A%22Preparing%22%7D",
+                                                    value: "preparing",
+                                                    children: "Preparing"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 199,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:200:16",
+                                                    "data-lov-name": "SelectItem",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "200",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "SelectItem",
+                                                    "data-component-content": "%7B%22text%22%3A%22Ready%22%7D",
+                                                    value: "ready",
+                                                    children: "Ready"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 200,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:201:16",
+                                                    "data-lov-name": "SelectItem",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "201",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "SelectItem",
+                                                    "data-component-content": "%7B%22text%22%3A%22Delivered%22%7D",
+                                                    value: "delivered",
+                                                    children: "Delivered"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 201,
+                                                    columnNumber: 17
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:202:16",
+                                                    "data-lov-name": "SelectItem",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "202",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "SelectItem",
+                                                    "data-component-content": "%7B%22text%22%3A%22Cancelled%22%7D",
+                                                    value: "cancelled",
+                                                    children: "Cancelled"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 202,
+                                                    columnNumber: 17
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                            lineNumber: 195,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                    lineNumber: 190,
+                                    columnNumber: 13
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 189,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(Button, {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:207:10",
+                                "data-lov-name": "Button",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "207",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "Button",
+                                "data-component-content": "%7B%22text%22%3A%22Refresh%22%2C%22className%22%3A%22border-orange-300%20text-orange-600%20hover%3Abg-orange-50%20w-full%20sm%3Aw-auto%22%7D",
+                                onClick: fetchOrders,
+                                variant: "outline",
+                                className: "border-orange-300 text-orange-600 hover:bg-orange-50 w-full sm:w-auto",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(RefreshCw, {
+                                        "data-lov-id": "src\\components\\OrderManager.tsx:212:12",
+                                        "data-lov-name": "RefreshCw",
+                                        "data-component-path": "src\\components\\OrderManager.tsx",
+                                        "data-component-line": "212",
+                                        "data-component-file": "OrderManager.tsx",
+                                        "data-component-name": "RefreshCw",
+                                        "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%20mr-2%22%7D",
+                                        className: "h-4 w-4 mr-2"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                        lineNumber: 212,
+                                        columnNumber: 13
+                                    }, this),
+                                    "Refresh"
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 207,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                        lineNumber: 188,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                lineNumber: 179,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\OrderManager.tsx:219:6",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\OrderManager.tsx",
+                "data-component-line": "219",
+                "data-component-file": "OrderManager.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22space-y-4%22%7D",
+                className: "space-y-4",
+                children: filteredOrders.length === 0 ? /*#__PURE__*/ _jsxDEV(Card, {
+                    "data-lov-id": "src\\components\\OrderManager.tsx:221:10",
+                    "data-lov-name": "Card",
+                    "data-component-path": "src\\components\\OrderManager.tsx",
+                    "data-component-line": "221",
+                    "data-component-file": "OrderManager.tsx",
+                    "data-component-name": "Card",
+                    "data-component-content": "%7B%22className%22%3A%22border-orange-200%20shadow-lg%20bg-white%2F90%20backdrop-blur-sm%22%7D",
+                    className: "border-orange-200 shadow-lg bg-white/90 backdrop-blur-sm",
+                    children: /*#__PURE__*/ _jsxDEV(CardContent, {
+                        "data-lov-id": "src\\components\\OrderManager.tsx:222:12",
+                        "data-lov-name": "CardContent",
+                        "data-component-path": "src\\components\\OrderManager.tsx",
+                        "data-component-line": "222",
+                        "data-component-file": "OrderManager.tsx",
+                        "data-component-name": "CardContent",
+                        "data-component-content": "%7B%22className%22%3A%22text-center%20py-12%22%7D",
+                        className: "text-center py-12",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(Package, {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:223:14",
+                                "data-lov-name": "Package",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "223",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "Package",
+                                "data-component-content": "%7B%22className%22%3A%22h-16%20w-16%20text-orange-400%20mx-auto%20mb-4%22%7D",
+                                className: "h-16 w-16 text-orange-400 mx-auto mb-4"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 223,
+                                columnNumber: 15
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV("h3", {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:224:14",
+                                "data-lov-name": "h3",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "224",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "h3",
+                                "data-component-content": "%7B%22text%22%3A%22No%20orders%20found%22%2C%22className%22%3A%22text-xl%20font-semibold%20text-gray-700%20mb-2%22%7D",
+                                className: "text-xl font-semibold text-gray-700 mb-2",
+                                children: "No orders found"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 224,
+                                columnNumber: 15
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV("p", {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:225:14",
+                                "data-lov-name": "p",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "225",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "p",
+                                "data-component-content": "%7B%22className%22%3A%22text-gray-500%22%7D",
+                                className: "text-gray-500",
+                                children: selectedStatus === "all" ? "You haven't received any orders yet." : `No orders with status "${selectedStatus}".`
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 225,
+                                columnNumber: 15
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                        lineNumber: 222,
+                        columnNumber: 13
+                    }, this)
+                }, void 0, false, {
+                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                    lineNumber: 221,
+                    columnNumber: 11
+                }, this) : filteredOrders.map((order)=>{
+                    const orderItems = parseOrderItems(order.order_items);
+                    return /*#__PURE__*/ _jsxDEV(Card, {
+                        "data-lov-id": "src\\components\\OrderManager.tsx:236:14",
+                        "data-lov-name": "Card",
+                        "data-component-path": "src\\components\\OrderManager.tsx",
+                        "data-component-line": "236",
+                        "data-component-file": "OrderManager.tsx",
+                        "data-component-name": "Card",
+                        "data-component-content": "%7B%22className%22%3A%22border-orange-200%20shadow-lg%20bg-white%2F95%20backdrop-blur-sm%20hover%3Ashadow-xl%20transition-shadow%22%7D",
+                        className: "border-orange-200 shadow-lg bg-white/95 backdrop-blur-sm hover:shadow-xl transition-shadow",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:237:16",
+                                "data-lov-name": "CardHeader",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "237",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "CardHeader",
+                                "data-component-content": "%7B%22className%22%3A%22bg-gradient-to-r%20from-orange-500%20to-orange-600%20text-white%20rounded-t-lg%22%7D",
+                                className: "bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-t-lg",
+                                children: /*#__PURE__*/ _jsxDEV("div", {
+                                    "data-lov-id": "src\\components\\OrderManager.tsx:238:18",
+                                    "data-lov-name": "div",
+                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                    "data-component-line": "238",
+                                    "data-component-file": "OrderManager.tsx",
+                                    "data-component-name": "div",
+                                    "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20sm%3Aflex-row%20justify-between%20items-start%20gap-3%22%7D",
+                                    className: "flex flex-col sm:flex-row justify-between items-start gap-3",
+                                    children: [
+                                        /*#__PURE__*/ _jsxDEV("div", {
+                                            "data-lov-id": "src\\components\\OrderManager.tsx:239:20",
+                                            "data-lov-name": "div",
+                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                            "data-component-line": "239",
+                                            "data-component-file": "OrderManager.tsx",
+                                            "data-component-name": "div",
+                                            "data-component-content": "%7B%22className%22%3A%22flex-1%22%7D",
+                                            className: "flex-1",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:240:22",
+                                                    "data-lov-name": "CardTitle",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "240",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "CardTitle",
+                                                    "data-component-content": "%7B%22text%22%3A%22Order%20%23%22%2C%22className%22%3A%22text-lg%20lg%3Atext-xl%20flex%20items-center%20gap-2%22%7D",
+                                                    className: "text-lg lg:text-xl flex items-center gap-2",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV(Package, {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:241:24",
+                                                            "data-lov-name": "Package",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "241",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "Package",
+                                                            "data-component-content": "%7B%22className%22%3A%22h-5%20w-5%22%7D",
+                                                            className: "h-5 w-5"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 241,
+                                                            columnNumber: 25
+                                                        }, this),
+                                                        "Order #",
+                                                        order.id.slice(0, 8)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 240,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(CardDescription, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:244:22",
+                                                    "data-lov-name": "CardDescription",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "244",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "CardDescription",
+                                                    "data-component-content": "%7B%22className%22%3A%22text-white%2F90%22%7D",
+                                                    className: "text-white/90",
+                                                    children: order.catalogs?.title || 'Unknown Catalog'
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 244,
+                                                    columnNumber: 23
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                            lineNumber: 239,
+                                            columnNumber: 21
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV("div", {
+                                            "data-lov-id": "src\\components\\OrderManager.tsx:248:20",
+                                            "data-lov-name": "div",
+                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                            "data-component-line": "248",
+                                            "data-component-file": "OrderManager.tsx",
+                                            "data-component-name": "div",
+                                            "data-component-content": "%7B%22className%22%3A%22text-right%20w-full%20sm%3Aw-auto%22%7D",
+                                            className: "text-right w-full sm:w-auto",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:249:22",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "249",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22text%22%3A%22%E2%82%B9%22%2C%22className%22%3A%22text-xl%20lg%3Atext-2xl%20font-bold%22%7D",
+                                                    className: "text-xl lg:text-2xl font-bold",
+                                                    children: [
+                                                        "₹",
+                                                        order.total_amount.toFixed(2)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 249,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:250:22",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "250",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22text-sm%20opacity-90%22%7D",
+                                                    className: "text-sm opacity-90",
+                                                    children: new Date(order.created_at).toLocaleDateString()
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 250,
+                                                    columnNumber: 23
+                                                }, this),
+                                                order.points_used && order.points_used > 0 && /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:254:24",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "254",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22text%22%3A%22Points%20Used%3A%22%2C%22className%22%3A%22text-sm%20opacity-90%22%7D",
+                                                    className: "text-sm opacity-90",
+                                                    children: [
+                                                        "Points Used: ",
+                                                        order.points_used
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 254,
+                                                    columnNumber: 25
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                            lineNumber: 248,
+                                            columnNumber: 21
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                    lineNumber: 238,
+                                    columnNumber: 19
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 237,
+                                columnNumber: 17
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardContent, {
+                                "data-lov-id": "src\\components\\OrderManager.tsx:262:16",
+                                "data-lov-name": "CardContent",
+                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                "data-component-line": "262",
+                                "data-component-file": "OrderManager.tsx",
+                                "data-component-name": "CardContent",
+                                "data-component-content": "%7B%22className%22%3A%22p-4%20lg%3Ap-6%22%7D",
+                                className: "p-4 lg:p-6",
+                                children: /*#__PURE__*/ _jsxDEV("div", {
+                                    "data-lov-id": "src\\components\\OrderManager.tsx:263:18",
+                                    "data-lov-name": "div",
+                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                    "data-component-line": "263",
+                                    "data-component-file": "OrderManager.tsx",
+                                    "data-component-name": "div",
+                                    "data-component-content": "%7B%22className%22%3A%22space-y-4%22%7D",
+                                    className: "space-y-4",
+                                    children: [
+                                        /*#__PURE__*/ _jsxDEV("div", {
+                                            "data-lov-id": "src\\components\\OrderManager.tsx:265:20",
+                                            "data-lov-name": "div",
+                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                            "data-component-line": "265",
+                                            "data-component-file": "OrderManager.tsx",
+                                            "data-component-name": "div",
+                                            "data-component-content": "%7B%22className%22%3A%22space-y-3%22%7D",
+                                            className: "space-y-3",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:266:22",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "266",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20gap-2%20text-gray-700%22%7D",
+                                                    className: "flex items-center gap-2 text-gray-700",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV(User, {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:267:24",
+                                                            "data-lov-name": "User",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "267",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "User",
+                                                            "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%20text-orange-600%22%7D",
+                                                            className: "h-4 w-4 text-orange-600"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 267,
+                                                            columnNumber: 25
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV("span", {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:268:24",
+                                                            "data-lov-name": "span",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "268",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "span",
+                                                            "data-component-content": "%7B%22className%22%3A%22font-medium%20break-all%22%7D",
+                                                            className: "font-medium break-all",
+                                                            children: order.customer_name
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 268,
+                                                            columnNumber: 25
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 266,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:270:22",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "270",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20gap-2%20text-gray-700%22%7D",
+                                                    className: "flex items-center gap-2 text-gray-700",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV(Phone, {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:271:24",
+                                                            "data-lov-name": "Phone",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "271",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "Phone",
+                                                            "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%20text-green-600%22%7D",
+                                                            className: "h-4 w-4 text-green-600"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 271,
+                                                            columnNumber: 25
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV("a", {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:272:24",
+                                                            "data-lov-name": "a",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "272",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "a",
+                                                            "data-component-content": "%7B%22className%22%3A%22hover%3Aunderline%22%7D",
+                                                            href: `tel:${order.customer_phone}`,
+                                                            className: "hover:underline",
+                                                            children: order.customer_phone
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 272,
+                                                            columnNumber: 25
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 270,
+                                                    columnNumber: 23
+                                                }, this),
+                                                order.customer_email && /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:277:24",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "277",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20gap-2%20text-gray-700%22%7D",
+                                                    className: "flex items-center gap-2 text-gray-700",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV(Mail, {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:278:26",
+                                                            "data-lov-name": "Mail",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "278",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "Mail",
+                                                            "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%20text-red-600%22%7D",
+                                                            className: "h-4 w-4 text-red-600"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 278,
+                                                            columnNumber: 27
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV("a", {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:279:26",
+                                                            "data-lov-name": "a",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "279",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "a",
+                                                            "data-component-content": "%7B%22className%22%3A%22break-all%20hover%3Aunderline%22%7D",
+                                                            href: `mailto:${order.customer_email}`,
+                                                            className: "break-all hover:underline",
+                                                            children: order.customer_email
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 279,
+                                                            columnNumber: 27
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 277,
+                                                    columnNumber: 25
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:284:22",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "284",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20gap-2%22%7D",
+                                                    className: "flex items-center gap-2",
+                                                    children: /*#__PURE__*/ _jsxDEV(Badge, {
+                                                        "data-lov-id": "src\\components\\OrderManager.tsx:285:24",
+                                                        "data-lov-name": "Badge",
+                                                        "data-component-path": "src\\components\\OrderManager.tsx",
+                                                        "data-component-line": "285",
+                                                        "data-component-file": "OrderManager.tsx",
+                                                        "data-component-name": "Badge",
+                                                        "data-component-content": "%7B%7D",
+                                                        className: `${getStatusColor(order.status)} border`,
+                                                        children: order.status.charAt(0).toUpperCase() + order.status.slice(1)
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                        lineNumber: 285,
+                                                        columnNumber: 25
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 284,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:289:22",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "289",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20gap-2%20text-gray-700%22%7D",
+                                                    className: "flex items-center gap-2 text-gray-700",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV(Calendar, {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:290:24",
+                                                            "data-lov-name": "Calendar",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "290",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "Calendar",
+                                                            "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%20text-purple-600%22%7D",
+                                                            className: "h-4 w-4 text-purple-600"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 290,
+                                                            columnNumber: 25
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV("span", {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:291:24",
+                                                            "data-lov-name": "span",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "291",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "span",
+                                                            "data-component-content": "%7B%22className%22%3A%22text-sm%22%7D",
+                                                            className: "text-sm",
+                                                            children: new Date(order.created_at).toLocaleString()
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 291,
+                                                            columnNumber: 25
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 289,
+                                                    columnNumber: 23
+                                                }, this),
+                                                order.customer_address && /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:294:24",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "294",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22flex%20items-start%20gap-2%20text-gray-700%22%7D",
+                                                    className: "flex items-start gap-2 text-gray-700",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV(MapPin, {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:295:26",
+                                                            "data-lov-name": "MapPin",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "295",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "MapPin",
+                                                            "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%20text-orange-600%20mt-0.5%22%7D",
+                                                            className: "h-4 w-4 text-orange-600 mt-0.5"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 295,
+                                                            columnNumber: 27
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV("span", {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:296:26",
+                                                            "data-lov-name": "span",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "296",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "span",
+                                                            "data-component-content": "%7B%22className%22%3A%22text-sm%20break-words%22%7D",
+                                                            className: "text-sm break-words",
+                                                            children: order.customer_address
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 296,
+                                                            columnNumber: 27
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 294,
+                                                    columnNumber: 25
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                            lineNumber: 265,
+                                            columnNumber: 21
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV("div", {
+                                            "data-lov-id": "src\\components\\OrderManager.tsx:302:20",
+                                            "data-lov-name": "div",
+                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                            "data-component-line": "302",
+                                            "data-component-file": "OrderManager.tsx",
+                                            "data-component-name": "div",
+                                            "data-component-content": "%7B%22className%22%3A%22space-y-2%22%7D",
+                                            className: "space-y-2",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV(Button, {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:303:22",
+                                                    "data-lov-name": "Button",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "303",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "Button",
+                                                    "data-component-content": "%7B%22className%22%3A%22w-full%20justify-between%20border-orange-300%20text-orange-600%20hover%3Abg-orange-50%22%7D",
+                                                    variant: "outline",
+                                                    onClick: ()=>setExpandedOrder(expandedOrder === order.id ? null : order.id),
+                                                    className: "w-full justify-between border-orange-300 text-orange-600 hover:bg-orange-50",
+                                                    size: "sm",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV("span", {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:309:24",
+                                                            "data-lov-name": "span",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "309",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "span",
+                                                            "data-component-content": "%7B%22text%22%3A%22View%20Items%20(%20)%22%2C%22className%22%3A%22flex%20items-center%20gap-2%22%7D",
+                                                            className: "flex items-center gap-2",
+                                                            children: [
+                                                                /*#__PURE__*/ _jsxDEV(Eye, {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:310:26",
+                                                                    "data-lov-name": "Eye",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "310",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "Eye",
+                                                                    "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%22%7D",
+                                                                    className: "h-4 w-4"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 310,
+                                                                    columnNumber: 27
+                                                                }, this),
+                                                                "View Items (",
+                                                                orderItems.length,
+                                                                ")"
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 309,
+                                                            columnNumber: 25
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV("span", {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:313:24",
+                                                            "data-lov-name": "span",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "313",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "span",
+                                                            "data-component-content": "%7B%7D",
+                                                            children: expandedOrder === order.id ? '−' : '+'
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 313,
+                                                            columnNumber: 25
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 303,
+                                                    columnNumber: 23
+                                                }, this),
+                                                expandedOrder === order.id && /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:317:24",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "317",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22bg-orange-50%2F70%20rounded-lg%20p-3%20space-y-2%22%7D",
+                                                    className: "bg-orange-50/70 rounded-lg p-3 space-y-2",
+                                                    children: orderItems.map((item, index)=>/*#__PURE__*/ _jsxDEV("div", {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:319:28",
+                                                            "data-lov-name": "div",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "319",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "div",
+                                                            "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20sm%3Aflex-row%20justify-between%20items-start%20sm%3Aitems-center%20py-2%20border-b%20border-orange-200%20last%3Aborder-0%20gap-2%22%7D",
+                                                            className: "flex flex-col sm:flex-row justify-between items-start sm:items-center py-2 border-b border-orange-200 last:border-0 gap-2",
+                                                            children: [
+                                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:320:30",
+                                                                    "data-lov-name": "div",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "320",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "div",
+                                                                    "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20gap-3%20flex-1%22%7D",
+                                                                    className: "flex items-center gap-3 flex-1",
+                                                                    children: [
+                                                                        item.image_url && /*#__PURE__*/ _jsxDEV("img", {
+                                                                            "data-lov-id": "src\\components\\OrderManager.tsx:322:34",
+                                                                            "data-lov-name": "img",
+                                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                            "data-component-line": "322",
+                                                                            "data-component-file": "OrderManager.tsx",
+                                                                            "data-component-name": "img",
+                                                                            "data-component-content": "%7B%22className%22%3A%22h-10%20w-10%20object-cover%20rounded%20flex-shrink-0%22%7D",
+                                                                            src: item.image_url,
+                                                                            alt: item.title,
+                                                                            className: "h-10 w-10 object-cover rounded flex-shrink-0"
+                                                                        }, void 0, false, {
+                                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                            lineNumber: 322,
+                                                                            columnNumber: 35
+                                                                        }, this),
+                                                                        /*#__PURE__*/ _jsxDEV("div", {
+                                                                            "data-lov-id": "src\\components\\OrderManager.tsx:324:32",
+                                                                            "data-lov-name": "div",
+                                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                            "data-component-line": "324",
+                                                                            "data-component-file": "OrderManager.tsx",
+                                                                            "data-component-name": "div",
+                                                                            "data-component-content": "%7B%22className%22%3A%22min-w-0%20flex-1%22%7D",
+                                                                            className: "min-w-0 flex-1",
+                                                                            children: [
+                                                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:325:34",
+                                                                                    "data-lov-name": "div",
+                                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                                    "data-component-line": "325",
+                                                                                    "data-component-file": "OrderManager.tsx",
+                                                                                    "data-component-name": "div",
+                                                                                    "data-component-content": "%7B%22className%22%3A%22font-medium%20text-gray-900%20break-words%22%7D",
+                                                                                    className: "font-medium text-gray-900 break-words",
+                                                                                    children: item.title
+                                                                                }, void 0, false, {
+                                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                                    lineNumber: 325,
+                                                                                    columnNumber: 35
+                                                                                }, this),
+                                                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:326:34",
+                                                                                    "data-lov-name": "div",
+                                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                                    "data-component-line": "326",
+                                                                                    "data-component-file": "OrderManager.tsx",
+                                                                                    "data-component-name": "div",
+                                                                                    "data-component-content": "%7B%22text%22%3A%22Qty%3A%22%2C%22className%22%3A%22text-sm%20text-gray-600%22%7D",
+                                                                                    className: "text-sm text-gray-600",
+                                                                                    children: [
+                                                                                        "Qty: ",
+                                                                                        item.quantity
+                                                                                    ]
+                                                                                }, void 0, true, {
+                                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                                    lineNumber: 326,
+                                                                                    columnNumber: 35
+                                                                                }, this),
+                                                                                item.selected_variants && getVariantDisplayText(item.selected_variants) && /*#__PURE__*/ _jsxDEV("div", {
+                                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:328:36",
+                                                                                    "data-lov-name": "div",
+                                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                                    "data-component-line": "328",
+                                                                                    "data-component-file": "OrderManager.tsx",
+                                                                                    "data-component-name": "div",
+                                                                                    "data-component-content": "%7B%22className%22%3A%22text-xs%20text-gray-500%20mt-1%22%7D",
+                                                                                    className: "text-xs text-gray-500 mt-1",
+                                                                                    children: [
+                                                                                        /*#__PURE__*/ _jsxDEV("strong", {
+                                                                                            "data-lov-id": "src\\components\\OrderManager.tsx:329:38",
+                                                                                            "data-lov-name": "strong",
+                                                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                                            "data-component-line": "329",
+                                                                                            "data-component-file": "OrderManager.tsx",
+                                                                                            "data-component-name": "strong",
+                                                                                            "data-component-content": "%7B%22text%22%3A%22Variants%3A%22%7D",
+                                                                                            children: "Variants:"
+                                                                                        }, void 0, false, {
+                                                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                                            lineNumber: 329,
+                                                                                            columnNumber: 39
+                                                                                        }, this),
+                                                                                        " ",
+                                                                                        getVariantDisplayText(item.selected_variants)
+                                                                                    ]
+                                                                                }, void 0, true, {
+                                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                                    lineNumber: 328,
+                                                                                    columnNumber: 37
+                                                                                }, this)
+                                                                            ]
+                                                                        }, void 0, true, {
+                                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                            lineNumber: 324,
+                                                                            columnNumber: 33
+                                                                        }, this)
+                                                                    ]
+                                                                }, void 0, true, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 320,
+                                                                    columnNumber: 31
+                                                                }, this),
+                                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:334:30",
+                                                                    "data-lov-name": "div",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "334",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "div",
+                                                                    "data-component-content": "%7B%22className%22%3A%22text-right%20flex-shrink-0%22%7D",
+                                                                    className: "text-right flex-shrink-0",
+                                                                    children: [
+                                                                        /*#__PURE__*/ _jsxDEV("div", {
+                                                                            "data-lov-id": "src\\components\\OrderManager.tsx:335:32",
+                                                                            "data-lov-name": "div",
+                                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                            "data-component-line": "335",
+                                                                            "data-component-file": "OrderManager.tsx",
+                                                                            "data-component-name": "div",
+                                                                            "data-component-content": "%7B%22text%22%3A%22%E2%82%B9%22%2C%22className%22%3A%22font-medium%20text-gray-900%22%7D",
+                                                                            className: "font-medium text-gray-900",
+                                                                            children: [
+                                                                                "₹",
+                                                                                ((item.final_price || item.price) * item.quantity).toFixed(2)
+                                                                            ]
+                                                                        }, void 0, true, {
+                                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                            lineNumber: 335,
+                                                                            columnNumber: 33
+                                                                        }, this),
+                                                                        /*#__PURE__*/ _jsxDEV("div", {
+                                                                            "data-lov-id": "src\\components\\OrderManager.tsx:338:32",
+                                                                            "data-lov-name": "div",
+                                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                            "data-component-line": "338",
+                                                                            "data-component-file": "OrderManager.tsx",
+                                                                            "data-component-name": "div",
+                                                                            "data-component-content": "%7B%22text%22%3A%22%E2%82%B9%20each%22%2C%22className%22%3A%22text-sm%20text-gray-600%22%7D",
+                                                                            className: "text-sm text-gray-600",
+                                                                            children: [
+                                                                                "₹",
+                                                                                (item.final_price || item.price).toFixed(2),
+                                                                                " each",
+                                                                                item.final_price && item.final_price !== item.price && /*#__PURE__*/ _jsxDEV("span", {
+                                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:341:36",
+                                                                                    "data-lov-name": "span",
+                                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                                    "data-component-line": "341",
+                                                                                    "data-component-file": "OrderManager.tsx",
+                                                                                    "data-component-name": "span",
+                                                                                    "data-component-content": "%7B%22text%22%3A%22(Base%3A%20%E2%82%B9%20)%22%2C%22className%22%3A%22text-xs%20text-gray-400%20block%22%7D",
+                                                                                    className: "text-xs text-gray-400 block",
+                                                                                    children: [
+                                                                                        "(Base: ₹",
+                                                                                        item.price.toFixed(2),
+                                                                                        ")"
+                                                                                    ]
+                                                                                }, void 0, true, {
+                                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                                    lineNumber: 341,
+                                                                                    columnNumber: 37
+                                                                                }, this)
+                                                                            ]
+                                                                        }, void 0, true, {
+                                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                            lineNumber: 338,
+                                                                            columnNumber: 33
+                                                                        }, this)
+                                                                    ]
+                                                                }, void 0, true, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 334,
+                                                                    columnNumber: 31
+                                                                }, this)
+                                                            ]
+                                                        }, index, true, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 319,
+                                                            columnNumber: 29
+                                                        }, this))
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 317,
+                                                    columnNumber: 25
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                            lineNumber: 302,
+                                            columnNumber: 21
+                                        }, this),
+                                        order.notes && /*#__PURE__*/ _jsxDEV("div", {
+                                            "data-lov-id": "src\\components\\OrderManager.tsx:355:22",
+                                            "data-lov-name": "div",
+                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                            "data-component-line": "355",
+                                            "data-component-file": "OrderManager.tsx",
+                                            "data-component-name": "div",
+                                            "data-component-content": "%7B%22className%22%3A%22bg-yellow-50%20border%20border-yellow-200%20rounded-lg%20p-3%22%7D",
+                                            className: "bg-yellow-50 border border-yellow-200 rounded-lg p-3",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:356:24",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "356",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22text%22%3A%22Customer%20Notes%3A%22%2C%22className%22%3A%22font-medium%20text-yellow-800%20mb-1%22%7D",
+                                                    className: "font-medium text-yellow-800 mb-1",
+                                                    children: "Customer Notes:"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 356,
+                                                    columnNumber: 25
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:357:24",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "357",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22text-yellow-700%20text-sm%20break-words%22%7D",
+                                                    className: "text-yellow-700 text-sm break-words",
+                                                    children: order.notes
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 357,
+                                                    columnNumber: 25
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                            lineNumber: 355,
+                                            columnNumber: 23
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV("div", {
+                                            "data-lov-id": "src\\components\\OrderManager.tsx:362:20",
+                                            "data-lov-name": "div",
+                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                            "data-component-line": "362",
+                                            "data-component-file": "OrderManager.tsx",
+                                            "data-component-name": "div",
+                                            "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20sm%3Aflex-row%20items-start%20sm%3Aitems-center%20gap-3%20pt-4%20border-t%20border-orange-200%22%7D",
+                                            className: "flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-4 border-t border-orange-200",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV("span", {
+                                                    "data-lov-id": "src\\components\\OrderManager.tsx:363:22",
+                                                    "data-lov-name": "span",
+                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                    "data-component-line": "363",
+                                                    "data-component-file": "OrderManager.tsx",
+                                                    "data-component-name": "span",
+                                                    "data-component-content": "%7B%22text%22%3A%22Update%20Status%3A%22%2C%22className%22%3A%22font-medium%20text-gray-700%20flex-shrink-0%22%7D",
+                                                    className: "font-medium text-gray-700 flex-shrink-0",
+                                                    children: "Update Status:"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 363,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(Select, {
+                                                    value: order.status,
+                                                    onValueChange: (newStatus)=>updateOrderStatus(order.id, newStatus),
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV(SelectTrigger, {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:368:24",
+                                                            "data-lov-name": "SelectTrigger",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "368",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "SelectTrigger",
+                                                            "data-component-content": "%7B%22className%22%3A%22w-full%20sm%3Aw-48%20border-orange-300%20focus%3Aborder-orange-500%22%7D",
+                                                            className: "w-full sm:w-48 border-orange-300 focus:border-orange-500",
+                                                            children: /*#__PURE__*/ _jsxDEV(SelectValue, {
+                                                                "data-lov-id": "src\\components\\OrderManager.tsx:369:26",
+                                                                "data-lov-name": "SelectValue",
+                                                                "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                "data-component-line": "369",
+                                                                "data-component-file": "OrderManager.tsx",
+                                                                "data-component-name": "SelectValue",
+                                                                "data-component-content": "%7B%7D"
+                                                            }, void 0, false, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                lineNumber: 369,
+                                                                columnNumber: 27
+                                                            }, this)
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 368,
+                                                            columnNumber: 25
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV(SelectContent, {
+                                                            "data-lov-id": "src\\components\\OrderManager.tsx:371:24",
+                                                            "data-lov-name": "SelectContent",
+                                                            "data-component-path": "src\\components\\OrderManager.tsx",
+                                                            "data-component-line": "371",
+                                                            "data-component-file": "OrderManager.tsx",
+                                                            "data-component-name": "SelectContent",
+                                                            "data-component-content": "%7B%7D",
+                                                            children: [
+                                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:372:26",
+                                                                    "data-lov-name": "SelectItem",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "372",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "SelectItem",
+                                                                    "data-component-content": "%7B%22text%22%3A%22Pending%22%7D",
+                                                                    value: "pending",
+                                                                    children: "Pending"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 372,
+                                                                    columnNumber: 27
+                                                                }, this),
+                                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:373:26",
+                                                                    "data-lov-name": "SelectItem",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "373",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "SelectItem",
+                                                                    "data-component-content": "%7B%22text%22%3A%22Confirmed%22%7D",
+                                                                    value: "confirmed",
+                                                                    children: "Confirmed"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 373,
+                                                                    columnNumber: 27
+                                                                }, this),
+                                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:374:26",
+                                                                    "data-lov-name": "SelectItem",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "374",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "SelectItem",
+                                                                    "data-component-content": "%7B%22text%22%3A%22Preparing%22%7D",
+                                                                    value: "preparing",
+                                                                    children: "Preparing"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 374,
+                                                                    columnNumber: 27
+                                                                }, this),
+                                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:375:26",
+                                                                    "data-lov-name": "SelectItem",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "375",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "SelectItem",
+                                                                    "data-component-content": "%7B%22text%22%3A%22Ready%22%7D",
+                                                                    value: "ready",
+                                                                    children: "Ready"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 375,
+                                                                    columnNumber: 27
+                                                                }, this),
+                                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:376:26",
+                                                                    "data-lov-name": "SelectItem",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "376",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "SelectItem",
+                                                                    "data-component-content": "%7B%22text%22%3A%22Delivered%22%7D",
+                                                                    value: "delivered",
+                                                                    children: "Delivered"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 376,
+                                                                    columnNumber: 27
+                                                                }, this),
+                                                                /*#__PURE__*/ _jsxDEV(SelectItem, {
+                                                                    "data-lov-id": "src\\components\\OrderManager.tsx:377:26",
+                                                                    "data-lov-name": "SelectItem",
+                                                                    "data-component-path": "src\\components\\OrderManager.tsx",
+                                                                    "data-component-line": "377",
+                                                                    "data-component-file": "OrderManager.tsx",
+                                                                    "data-component-name": "SelectItem",
+                                                                    "data-component-content": "%7B%22text%22%3A%22Cancelled%22%7D",
+                                                                    value: "cancelled",
+                                                                    children: "Cancelled"
+                                                                }, void 0, false, {
+                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                                    lineNumber: 377,
+                                                                    columnNumber: 27
+                                                                }, this)
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                            lineNumber: 371,
+                                                            columnNumber: 25
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                                    lineNumber: 364,
+                                                    columnNumber: 23
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                            lineNumber: 362,
+                                            columnNumber: 21
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                    lineNumber: 263,
+                                    columnNumber: 19
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                                lineNumber: 262,
+                                columnNumber: 17
+                            }, this)
+                        ]
+                    }, order.id, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                        lineNumber: 236,
+                        columnNumber: 15
+                    }, this);
+                })
+            }, void 0, false, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+                lineNumber: 219,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx",
+        lineNumber: 177,
+        columnNumber: 5
+    }, this);
+};
+_s(OrderManager, "AZgRzbTLcyZgGkI+A1vmX2V36bA=", false, function() {
+    return [
+        useToast
+    ];
+});
+_c = OrderManager;
+var _c;
+$RefreshReg$(_c, "OrderManager");
+
+
+window.$RefreshReg$ = prevRefreshReg;
+window.$RefreshSig$ = prevRefreshSig;
+
+RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+  RefreshRuntime.registerExportsForReactRefresh("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx", currentExports);
+  import.meta.hot.accept((nextExports) => {
+    if (!nextExports) return;
+    const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/OrderManager.tsx", currentExports, nextExports);
+    if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+  });
+});
+
+//# sourceMappingURL=data:application/json;base64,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OEVBQzFCLFFBQUNoRTtvRUFBU3FFLGVBQUE7b0VBQUFDLGlCQUFBO29FQUFBQyx1QkFBQTtvRUFBQUMsdUJBQUE7b0VBQUFDLHVCQUFBO29FQUFBQyx1QkFBQTtvRUFBQUMsMEJBQUE7b0VBQUVYLE9BQU07OEVBQVk7Ozs7Ozs4RUFDOUIsUUFBQ2hFO29FQUFTcUUsZUFBQTtvRUFBQUMsaUJBQUE7b0VBQUFDLHVCQUFBO29FQUFBQyx1QkFBQTtvRUFBQUMsdUJBQUE7b0VBQUFDLHVCQUFBO29FQUFBQywwQkFBQTtvRUFBRVgsT0FBTTs4RUFBWTs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7O3VCQTdJL0IzQixNQUFNTixFQUFFOzs7OztnQkFxSnZCOzs7Ozs7Ozs7Ozs7QUFLVixFQUFDO0dBNVZZakI7O1FBS09YOzs7S0FMUFciLCJuYW1lcyI6WyJ1c2VTdGF0ZSIsInVzZUVmZmVjdCIsIkNhcmQiLCJDYXJkQ29udGVudCIsIkNhcmREZXNjcmlwdGlvbiIsIkNhcmRIZWFkZXIiLCJDYXJkVGl0bGUiLCJCdXR0b24iLCJCYWRnZSIsIlNlbGVjdCIsIlNlbGVjdENvbnRlbnQiLCJTZWxlY3RJdGVtIiwiU2VsZWN0VHJpZ2dlciIsIlNlbGVjdFZhbHVlIiwidXNlVG9hc3QiLCJzdXBhYmFzZSIsIlBhY2thZ2UiLCJQaG9uZSIsIk1haWwiLCJNYXBQaW4iLCJDYWxlbmRhciIsIlVzZXIiLCJFeWUiLCJGaWx0ZXIiLCJSZWZyZXNoQ3ciLCJPcmRlck1hbmFnZXIiLCJvcmRlcnMiLCJzZXRPcmRlcnMiLCJpc0xvYWRpbmciLCJzZXRJc0xvYWRpbmciLCJzZWxlY3RlZFN0YXR1cyIsInNldFNlbGVjdGVkU3RhdHVzIiwiZXhwYW5kZWRPcmRlciIsInNldEV4cGFuZGVkT3JkZXIiLCJ0b2FzdCIsImZldGNoT3JkZXJzIiwiZGF0YSIsInVzZXIiLCJhdXRoIiwiZ2V0VXNlciIsImNvbnNvbGUiLCJsb2ciLCJpZCIsIm9yZGVyc0RhdGEiLCJlcnJvciIsImZyb20iLCJzZWxlY3QiLCJlcSIsIm9yZGVyIiwiYXNjZW5kaW5nIiwidGl0bGUiLCJkZXNjcmlwdGlvbiIsInZhcmlhbnQiLCJ1cGRhdGVPcmRlclN0YXR1cyIsIm9yZGVySWQiLCJuZXdTdGF0dXMiLCJ1cGRhdGUiLCJzdGF0dXMiLCJ1cGRhdGVkX2F0IiwiRGF0ZSIsInRvSVNPU3RyaW5nIiwicHJldiIsIm1hcCIsImdldFN0YXR1c0NvbG9yIiwicGFyc2VPcmRlckl0ZW1zIiwib3JkZXJJdGVtcyIsIkFycmF5IiwiaXNBcnJheSIsImdldFZhcmlhbnREaXNwbGF5VGV4dCIsInZhcmlhbnRzIiwiT2JqZWN0Iiwia2V5cyIsImxlbmd0aCIsImVudHJpZXMiLCJrZXkiLCJ2YWx1ZSIsImpvaW4iLCJmaWx0ZXJlZE9yZGVycyIsImZpbHRlciIsImRpdiIsImRhdGEtbG92LWlkIiwiZGF0YS1sb3YtbmFtZSIsImRhdGEtY29tcG9uZW50LXBhdGgiLCJkYXRhLWNvbXBvbmVudC1saW5lIiwiZGF0YS1jb21wb25lbnQtZmlsZSIsImRhdGEtY29tcG9uZW50LW5hbWUiLCJkYXRhLWNvbXBvbmVudC1jb250ZW50IiwiY2xhc3NOYW1lIiwicCIsImgxIiwib25WYWx1ZUNoYW5nZSIsInBsYWNlaG9sZGVyIiwib25DbGljayIsImgzIiwib3JkZXJfaXRlbXMiLCJzbGljZSIsImNhdGFsb2dzIiwidG90YWxfYW1vdW50IiwidG9GaXhlZCIsImNyZWF0ZWRfYXQiLCJ0b0xvY2FsZURhdGVTdHJpbmciLCJwb2ludHNfdXNlZCIsInNwYW4iLCJjdXN0b21lcl9uYW1lIiwiYSIsImhyZWYiLCJjdXN0b21lcl9waG9uZSIsImN1c3RvbWVyX2VtYWlsIiwiY2hhckF0IiwidG9VcHBlckNhc2UiLCJ0b0xvY2FsZVN0cmluZyIsImN1c3RvbWVyX2FkZHJlc3MiLCJzaXplIiwiaXRlbSIsImluZGV4IiwiaW1hZ2VfdXJsIiwiaW1nIiwic3JjIiwiYWx0IiwicXVhbnRpdHkiLCJzZWxlY3RlZF92YXJpYW50cyIsInN0cm9uZyIsImZpbmFsX3ByaWNlIiwicHJpY2UiLCJub3RlcyJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJPcmRlck1hbmFnZXIudHN4Il0sInNvdXJjZXNDb250ZW50IjpbIlxuaW1wb3J0IHsgdXNlU3RhdGUsIHVzZUVmZmVjdCB9IGZyb20gXCJyZWFjdFwiO1xuaW1wb3J0IHsgQ2FyZCwgQ2FyZENvbnRlbnQsIENhcmREZXNjcmlwdGlvbiwgQ2FyZEhlYWRlciwgQ2FyZFRpdGxlIH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS9jYXJkXCI7XG5pbXBvcnQgeyBCdXR0b24gfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2J1dHRvblwiO1xuaW1wb3J0IHsgQmFkZ2UgfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2JhZGdlXCI7XG5pbXBvcnQgeyBTZWxlY3QsIFNlbGVjdENvbnRlbnQsIFNlbGVjdEl0ZW0sIFNlbGVjdFRyaWdnZXIsIFNlbGVjdFZhbHVlIH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS9zZWxlY3RcIjtcbmltcG9ydCB7IHVzZVRvYXN0IH0gZnJvbSBcIkAvaG9va3MvdXNlLXRvYXN0XCI7XG5pbXBvcnQgeyBzdXBhYmFzZSB9IGZyb20gXCJAL2ludGVncmF0aW9ucy9zdXBhYmFzZS9jbGllbnRcIjtcbmltcG9ydCB7IFBhY2thZ2UsIFBob25lLCBNYWlsLCBNYXBQaW4sIENhbGVuZGFyLCBVc2VyLCBFeWUsIEZpbHRlciwgUmVmcmVzaEN3IH0gZnJvbSBcImx1Y2lkZS1yZWFjdFwiO1xuaW1wb3J0IHsgSnNvbiB9IGZyb20gXCJAL2ludGVncmF0aW9ucy9zdXBhYmFzZS90eXBlc1wiO1xuXG5pbnRlcmZhY2UgT3JkZXJJdGVtIHtcbiAgaXRlbV9pZDogc3RyaW5nO1xuICB0aXRsZTogc3RyaW5nO1xuICBwcmljZTogbnVtYmVyO1xuICBmaW5hbF9wcmljZT86IG51bWJlcjtcbiAgcXVhbnRpdHk6IG51bWJlcjtcbiAgaW1hZ2VfdXJsPzogc3RyaW5nO1xuICBzZWxlY3RlZF92YXJpYW50cz86IFJlY29yZDxzdHJpbmcsIHN0cmluZz47XG59XG5cbmludGVyZmFjZSBPcmRlciB7XG4gIGlkOiBzdHJpbmc7XG4gIGNhdGFsb2dfaWQ6IHN0cmluZztcbiAgY3VzdG9tZXJfbmFtZTogc3RyaW5nO1xuICBjdXN0b21lcl9waG9uZTogc3RyaW5nO1xuICBjdXN0b21lcl9lbWFpbDogc3RyaW5nIHwgbnVsbDtcbiAgY3VzdG9tZXJfYWRkcmVzczogc3RyaW5nIHwgbnVsbDtcbiAgbm90ZXM6IHN0cmluZyB8IG51bGw7XG4gIHRvdGFsX2Ftb3VudDogbnVtYmVyO1xuICBwb2ludHNfdXNlZDogbnVtYmVyIHwgbnVsbDtcbiAgc3RhdHVzOiBzdHJpbmc7XG4gIG9yZGVyX2l0ZW1zOiBKc29uO1xuICBjcmVhdGVkX2F0OiBzdHJpbmc7XG4gIHVwZGF0ZWRfYXQ6IHN0cmluZztcbiAgY2F0YWxvZ3M/OiB7XG4gICAgdGl0bGU6IHN0cmluZztcbiAgICB1c2VyX2lkOiBzdHJpbmc7XG4gIH07XG59XG5cbmV4cG9ydCBjb25zdCBPcmRlck1hbmFnZXIgPSAoKSA9PiB7XG4gIGNvbnN0IFtvcmRlcnMsIHNldE9yZGVyc10gPSB1c2VTdGF0ZTxPcmRlcltdPihbXSk7XG4gIGNvbnN0IFtpc0xvYWRpbmcsIHNldElzTG9hZGluZ10gPSB1c2VTdGF0ZSh0cnVlKTtcbiAgY29uc3QgW3NlbGVjdGVkU3RhdHVzLCBzZXRTZWxlY3RlZFN0YXR1c10gPSB1c2VTdGF0ZShcImFsbFwiKTtcbiAgY29uc3QgW2V4cGFuZGVkT3JkZXIsIHNldEV4cGFuZGVkT3JkZXJdID0gdXNlU3RhdGU8c3RyaW5nIHwgbnVsbD4obnVsbCk7XG4gIGNvbnN0IHsgdG9hc3QgfSA9IHVzZVRvYXN0KCk7XG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBmZXRjaE9yZGVycygpO1xuICB9LCBbXSk7XG5cbiAgY29uc3QgZmV0Y2hPcmRlcnMgPSBhc3luYyAoKSA9PiB7XG4gICAgdHJ5IHtcbiAgICAgIHNldElzTG9hZGluZyh0cnVlKTtcbiAgICAgIGNvbnN0IHsgZGF0YTogeyB1c2VyIH0gfSA9IGF3YWl0IHN1cGFiYXNlLmF1dGguZ2V0VXNlcigpO1xuICAgICAgaWYgKCF1c2VyKSByZXR1cm47XG5cbiAgICAgIGNvbnNvbGUubG9nKCdGZXRjaGluZyBvcmRlcnMgZm9yIHVzZXI6JywgdXNlci5pZCk7XG5cbiAgICAgIGNvbnN0IHsgZGF0YTogb3JkZXJzRGF0YSwgZXJyb3IgfSA9IGF3YWl0IHN1cGFiYXNlXG4gICAgICAgIC5mcm9tKFwib3JkZXJzXCIpXG4gICAgICAgIC5zZWxlY3QoYFxuICAgICAgICAgIGlkLFxuICAgICAgICAgIGNhdGFsb2dfaWQsXG4gICAgICAgICAgY3VzdG9tZXJfbmFtZSxcbiAgICAgICAgICBjdXN0b21lcl9waG9uZSxcbiAgICAgICAgICBjdXN0b21lcl9lbWFpbCxcbiAgICAgICAgICBjdXN0b21lcl9hZGRyZXNzLFxuICAgICAgICAgIG5vdGVzLFxuICAgICAgICAgIHRvdGFsX2Ftb3VudCxcbiAgICAgICAgICBwb2ludHNfdXNlZCxcbiAgICAgICAgICBzdGF0dXMsXG4gICAgICAgICAgb3JkZXJfaXRlbXMsXG4gICAgICAgICAgY3JlYXRlZF9hdCxcbiAgICAgICAgICB1cGRhdGVkX2F0LFxuICAgICAgICAgIGNhdGFsb2dzIWlubmVyKHRpdGxlLCB1c2VyX2lkKVxuICAgICAgICBgKVxuICAgICAgICAuZXEoXCJjYXRhbG9ncy51c2VyX2lkXCIsIHVzZXIuaWQpXG4gICAgICAgIC5vcmRlcihcImNyZWF0ZWRfYXRcIiwgeyBhc2NlbmRpbmc6IGZhbHNlIH0pO1xuXG4gICAgICBpZiAoZXJyb3IpIHtcbiAgICAgICAgY29uc29sZS5lcnJvcignRXJyb3IgZmV0Y2hpbmcgb3JkZXJzOicsIGVycm9yKTtcbiAgICAgICAgdGhyb3cgZXJyb3I7XG4gICAgICB9XG5cbiAgICAgIGNvbnNvbGUubG9nKCdGZXRjaGVkIG9yZGVyczonLCBvcmRlcnNEYXRhKTtcbiAgICAgIHNldE9yZGVycyhvcmRlcnNEYXRhIHx8IFtdKTtcbiAgICB9IGNhdGNoIChlcnJvcjogYW55KSB7XG4gICAgICBjb25zb2xlLmVycm9yKFwiRXJyb3IgZmV0Y2hpbmcgb3JkZXJzOlwiLCBlcnJvcik7XG4gICAgICB0b2FzdCh7XG4gICAgICAgIHRpdGxlOiBcIkVycm9yXCIsXG4gICAgICAgIGRlc2NyaXB0aW9uOiBcIkZhaWxlZCB0byBsb2FkIG9yZGVycy5cIixcbiAgICAgICAgdmFyaWFudDogXCJkZXN0cnVjdGl2ZVwiLFxuICAgICAgfSk7XG4gICAgfSBmaW5hbGx5IHtcbiAgICAgIHNldElzTG9hZGluZyhmYWxzZSk7XG4gICAgfVxuICB9O1xuXG4gIGNvbnN0IHVwZGF0ZU9yZGVyU3RhdHVzID0gYXN5bmMgKG9yZGVySWQ6IHN0cmluZywgbmV3U3RhdHVzOiBzdHJpbmcpID0+IHtcbiAgICB0cnkge1xuICAgICAgY29uc3QgeyBlcnJvciB9ID0gYXdhaXQgc3VwYWJhc2VcbiAgICAgICAgLmZyb20oXCJvcmRlcnNcIilcbiAgICAgICAgLnVwZGF0ZSh7IFxuICAgICAgICAgIHN0YXR1czogbmV3U3RhdHVzLFxuICAgICAgICAgIHVwZGF0ZWRfYXQ6IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKVxuICAgICAgICB9KVxuICAgICAgICAuZXEoXCJpZFwiLCBvcmRlcklkKTtcblxuICAgICAgaWYgKGVycm9yKSB0aHJvdyBlcnJvcjtcblxuICAgICAgc2V0T3JkZXJzKHByZXYgPT4gcHJldi5tYXAob3JkZXIgPT4gXG4gICAgICAgIG9yZGVyLmlkID09PSBvcmRlcklkIFxuICAgICAgICAgID8geyAuLi5vcmRlciwgc3RhdHVzOiBuZXdTdGF0dXMgfVxuICAgICAgICAgIDogb3JkZXJcbiAgICAgICkpO1xuXG4gICAgICB0b2FzdCh7XG4gICAgICAgIHRpdGxlOiBcIlN0YXR1cyBVcGRhdGVkXCIsXG4gICAgICAgIGRlc2NyaXB0aW9uOiBgT3JkZXIgc3RhdHVzIGhhcyBiZWVuIHVwZGF0ZWQgdG8gJHtuZXdTdGF0dXN9LmAsXG4gICAgICB9KTtcbiAgICB9IGNhdGNoIChlcnJvcjogYW55KSB7XG4gICAgICBjb25zb2xlLmVycm9yKFwiRXJyb3IgdXBkYXRpbmcgb3JkZXIgc3RhdHVzOlwiLCBlcnJvcik7XG4gICAgICB0b2FzdCh7XG4gICAgICAgIHRpdGxlOiBcIkVycm9yXCIsXG4gICAgICAgIGRlc2NyaXB0aW9uOiBcIkZhaWxlZCB0byB1cGRhdGUgb3JkZXIgc3RhdHVzLlwiLFxuICAgICAgICB2YXJpYW50OiBcImRlc3RydWN0aXZlXCIsXG4gICAgICB9KTtcbiAgICB9XG4gIH07XG5cbiAgY29uc3QgZ2V0U3RhdHVzQ29sb3IgPSAoc3RhdHVzOiBzdHJpbmcpID0+IHtcbiAgICBzd2l0Y2ggKHN0YXR1cykge1xuICAgICAgY2FzZSAncGVuZGluZyc6IHJldHVybiAnYmcteWVsbG93LTEwMCB0ZXh0LXllbGxvdy04MDAgYm9yZGVyLXllbGxvdy0zMDAnO1xuICAgICAgY2FzZSAnY29uZmlybWVkJzogcmV0dXJuICdiZy1ibHVlLTEwMCB0ZXh0LWJsdWUtODAwIGJvcmRlci1ibHVlLTMwMCc7XG4gICAgICBjYXNlICdwcmVwYXJpbmcnOiByZXR1cm4gJ2JnLW9yYW5nZS0xMDAgdGV4dC1vcmFuZ2UtODAwIGJvcmRlci1vcmFuZ2UtMzAwJztcbiAgICAgIGNhc2UgJ3JlYWR5JzogcmV0dXJuICdiZy1wdXJwbGUtMTAwIHRleHQtcHVycGxlLTgwMCBib3JkZXItcHVycGxlLTMwMCc7XG4gICAgICBjYXNlICdkZWxpdmVyZWQnOiByZXR1cm4gJ2JnLWdyZWVuLTEwMCB0ZXh0LWdyZWVuLTgwMCBib3JkZXItZ3JlZW4tMzAwJztcbiAgICAgIGNhc2UgJ2NhbmNlbGxlZCc6IHJldHVybiAnYmctcmVkLTEwMCB0ZXh0LXJlZC04MDAgYm9yZGVyLXJlZC0zMDAnO1xuICAgICAgZGVmYXVsdDogcmV0dXJuICdiZy1ncmF5LTEwMCB0ZXh0LWdyYXktODAwIGJvcmRlci1ncmF5LTMwMCc7XG4gICAgfVxuICB9O1xuXG4gIGNvbnN0IHBhcnNlT3JkZXJJdGVtcyA9IChvcmRlckl0ZW1zOiBKc29uKTogT3JkZXJJdGVtW10gPT4ge1xuICAgIHRyeSB7XG4gICAgICBpZiAoQXJyYXkuaXNBcnJheShvcmRlckl0ZW1zKSkge1xuICAgICAgICByZXR1cm4gb3JkZXJJdGVtcyBhcyB1bmtub3duIGFzIE9yZGVySXRlbVtdO1xuICAgICAgfVxuICAgICAgcmV0dXJuIFtdO1xuICAgIH0gY2F0Y2gge1xuICAgICAgcmV0dXJuIFtdO1xuICAgIH1cbiAgfTtcblxuICBjb25zdCBnZXRWYXJpYW50RGlzcGxheVRleHQgPSAodmFyaWFudHM/OiBSZWNvcmQ8c3RyaW5nLCBzdHJpbmc+KSA9PiB7XG4gICAgaWYgKCF2YXJpYW50cyB8fCBPYmplY3Qua2V5cyh2YXJpYW50cykubGVuZ3RoID09PSAwKSByZXR1cm4gbnVsbDtcbiAgICByZXR1cm4gT2JqZWN0LmVudHJpZXModmFyaWFudHMpLm1hcCgoW2tleSwgdmFsdWVdKSA9PiBgJHtrZXl9OiAke3ZhbHVlfWApLmpvaW4oXCIsIFwiKTtcbiAgfTtcblxuICBjb25zdCBmaWx0ZXJlZE9yZGVycyA9IG9yZGVycy5maWx0ZXIob3JkZXIgPT4gXG4gICAgc2VsZWN0ZWRTdGF0dXMgPT09IFwiYWxsXCIgfHwgb3JkZXIuc3RhdHVzID09PSBzZWxlY3RlZFN0YXR1c1xuICApO1xuXG4gIGlmIChpc0xvYWRpbmcpIHtcbiAgICByZXR1cm4gKFxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJtaW4taC1zY3JlZW4gYmctZ3JhZGllbnQtdG8tYnIgZnJvbS1vcmFuZ2UtNTAgdmlhLXdoaXRlIHRvLW9yYW5nZS0xMDAgZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXJcIj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtY29sIGl0ZW1zLWNlbnRlciBzcGFjZS15LTRcIj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImFuaW1hdGUtc3BpbiByb3VuZGVkLWZ1bGwgaC04IHctOCBib3JkZXItYi0yIGJvcmRlci1vcmFuZ2UtNjAwXCI+PC9kaXY+XG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1ncmF5LTYwMFwiPkxvYWRpbmcgb3JkZXJzLi4uPC9wPlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvZGl2PlxuICAgICk7XG4gIH1cblxuICByZXR1cm4gKFxuICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS02XCI+XG4gICAgICB7LyogSGVhZGVyICovfVxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtY29sIHNwYWNlLXktNFwiPlxuICAgICAgICA8ZGl2PlxuICAgICAgICAgIDxoMSBjbGFzc05hbWU9XCJ0ZXh0LTJ4bCBsZzp0ZXh0LTR4bCBmb250LWJvbGQgYmctZ3JhZGllbnQtdG8tciBmcm9tLW9yYW5nZS02MDAgdG8tb3JhbmdlLTgwMCBiZy1jbGlwLXRleHQgdGV4dC10cmFuc3BhcmVudFwiPlxuICAgICAgICAgICAgT3JkZXIgTWFuYWdlbWVudFxuICAgICAgICAgIDwvaDE+XG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1ncmF5LTYwMCBtdC0yXCI+TWFuYWdlIG9yZGVycyBwbGFjZWQgb24geW91ciBjYXRhbG9nczwvcD5cbiAgICAgICAgPC9kaXY+XG4gICAgICAgIFxuICAgICAgICB7LyogTW9iaWxlLWZyaWVuZGx5IGZpbHRlcnMgKi99XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBmbGV4LWNvbCBzbTpmbGV4LXJvdyBnYXAtM1wiPlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleC0xXCI+XG4gICAgICAgICAgICA8U2VsZWN0IHZhbHVlPXtzZWxlY3RlZFN0YXR1c30gb25WYWx1ZUNoYW5nZT17c2V0U2VsZWN0ZWRTdGF0dXN9PlxuICAgICAgICAgICAgICA8U2VsZWN0VHJpZ2dlciBjbGFzc05hbWU9XCJ3LWZ1bGwgYm9yZGVyLW9yYW5nZS0zMDAgZm9jdXM6Ym9yZGVyLW9yYW5nZS01MDBcIj5cbiAgICAgICAgICAgICAgICA8RmlsdGVyIGNsYXNzTmFtZT1cImgtNCB3LTQgbXItMlwiIC8+XG4gICAgICAgICAgICAgICAgPFNlbGVjdFZhbHVlIHBsYWNlaG9sZGVyPVwiRmlsdGVyIGJ5IHN0YXR1c1wiIC8+XG4gICAgICAgICAgICAgIDwvU2VsZWN0VHJpZ2dlcj5cbiAgICAgICAgICAgICAgPFNlbGVjdENvbnRlbnQ+XG4gICAgICAgICAgICAgICAgPFNlbGVjdEl0ZW0gdmFsdWU9XCJhbGxcIj5BbGwgT3JkZXJzPC9TZWxlY3RJdGVtPlxuICAgICAgICAgICAgICAgIDxTZWxlY3RJdGVtIHZhbHVlPVwicGVuZGluZ1wiPlBlbmRpbmc8L1NlbGVjdEl0ZW0+XG4gICAgICAgICAgICAgICAgPFNlbGVjdEl0ZW0gdmFsdWU9XCJjb25maXJtZWRcIj5Db25maXJtZWQ8L1NlbGVjdEl0ZW0+XG4gICAgICAgICAgICAgICAgPFNlbGVjdEl0ZW0gdmFsdWU9XCJwcmVwYXJpbmdcIj5QcmVwYXJpbmc8L1NlbGVjdEl0ZW0+XG4gICAgICAgICAgICAgICAgPFNlbGVjdEl0ZW0gdmFsdWU9XCJyZWFkeVwiPlJlYWR5PC9TZWxlY3RJdGVtPlxuICAgICAgICAgICAgICAgIDxTZWxlY3RJdGVtIHZhbHVlPVwiZGVsaXZlcmVkXCI+RGVsaXZlcmVkPC9TZWxlY3RJdGVtPlxuICAgICAgICAgICAgICAgIDxTZWxlY3RJdGVtIHZhbHVlPVwiY2FuY2VsbGVkXCI+Q2FuY2VsbGVkPC9TZWxlY3RJdGVtPlxuICAgICAgICAgICAgICA8L1NlbGVjdENvbnRlbnQ+XG4gICAgICAgICAgICA8L1NlbGVjdD5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICBcbiAgICAgICAgICA8QnV0dG9uIFxuICAgICAgICAgICAgb25DbGljaz17ZmV0Y2hPcmRlcnN9IFxuICAgICAgICAgICAgdmFyaWFudD1cIm91dGxpbmVcIlxuICAgICAgICAgICAgY2xhc3NOYW1lPVwiYm9yZGVyLW9yYW5nZS0zMDAgdGV4dC1vcmFuZ2UtNjAwIGhvdmVyOmJnLW9yYW5nZS01MCB3LWZ1bGwgc206dy1hdXRvXCJcbiAgICAgICAgICA+XG4gICAgICAgICAgICA8UmVmcmVzaEN3IGNsYXNzTmFtZT1cImgtNCB3LTQgbXItMlwiIC8+XG4gICAgICAgICAgICBSZWZyZXNoXG4gICAgICAgICAgPC9CdXR0b24+XG4gICAgICAgIDwvZGl2PlxuICAgICAgPC9kaXY+XG5cbiAgICAgIHsvKiBPcmRlcnMgR3JpZCAqL31cbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS00XCI+XG4gICAgICAgIHtmaWx0ZXJlZE9yZGVycy5sZW5ndGggPT09IDAgPyAoXG4gICAgICAgICAgPENhcmQgY2xhc3NOYW1lPVwiYm9yZGVyLW9yYW5nZS0yMDAgc2hhZG93LWxnIGJnLXdoaXRlLzkwIGJhY2tkcm9wLWJsdXItc21cIj5cbiAgICAgICAgICAgIDxDYXJkQ29udGVudCBjbGFzc05hbWU9XCJ0ZXh0LWNlbnRlciBweS0xMlwiPlxuICAgICAgICAgICAgICA8UGFja2FnZSBjbGFzc05hbWU9XCJoLTE2IHctMTYgdGV4dC1vcmFuZ2UtNDAwIG14LWF1dG8gbWItNFwiIC8+XG4gICAgICAgICAgICAgIDxoMyBjbGFzc05hbWU9XCJ0ZXh0LXhsIGZvbnQtc2VtaWJvbGQgdGV4dC1ncmF5LTcwMCBtYi0yXCI+Tm8gb3JkZXJzIGZvdW5kPC9oMz5cbiAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1ncmF5LTUwMFwiPlxuICAgICAgICAgICAgICAgIHtzZWxlY3RlZFN0YXR1cyA9PT0gXCJhbGxcIiBcbiAgICAgICAgICAgICAgICAgID8gXCJZb3UgaGF2ZW4ndCByZWNlaXZlZCBhbnkgb3JkZXJzIHlldC5cIiBcbiAgICAgICAgICAgICAgICAgIDogYE5vIG9yZGVycyB3aXRoIHN0YXR1cyBcIiR7c2VsZWN0ZWRTdGF0dXN9XCIuYH1cbiAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgPC9DYXJkQ29udGVudD5cbiAgICAgICAgICA8L0NhcmQ+XG4gICAgICAgICkgOiAoXG4gICAgICAgICAgZmlsdGVyZWRPcmRlcnMubWFwKChvcmRlcikgPT4ge1xuICAgICAgICAgICAgY29uc3Qgb3JkZXJJdGVtcyA9IHBhcnNlT3JkZXJJdGVtcyhvcmRlci5vcmRlcl9pdGVtcyk7XG4gICAgICAgICAgICByZXR1cm4gKFxuICAgICAgICAgICAgICA8Q2FyZCBrZXk9e29yZGVyLmlkfSBjbGFzc05hbWU9XCJib3JkZXItb3JhbmdlLTIwMCBzaGFkb3ctbGcgYmctd2hpdGUvOTUgYmFja2Ryb3AtYmx1ci1zbSBob3ZlcjpzaGFkb3cteGwgdHJhbnNpdGlvbi1zaGFkb3dcIj5cbiAgICAgICAgICAgICAgICA8Q2FyZEhlYWRlciBjbGFzc05hbWU9XCJiZy1ncmFkaWVudC10by1yIGZyb20tb3JhbmdlLTUwMCB0by1vcmFuZ2UtNjAwIHRleHQtd2hpdGUgcm91bmRlZC10LWxnXCI+XG4gICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggZmxleC1jb2wgc206ZmxleC1yb3cganVzdGlmeS1iZXR3ZWVuIGl0ZW1zLXN0YXJ0IGdhcC0zXCI+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleC0xXCI+XG4gICAgICAgICAgICAgICAgICAgICAgPENhcmRUaXRsZSBjbGFzc05hbWU9XCJ0ZXh0LWxnIGxnOnRleHQteGwgZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTJcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxQYWNrYWdlIGNsYXNzTmFtZT1cImgtNSB3LTVcIiAvPlxuICAgICAgICAgICAgICAgICAgICAgICAgT3JkZXIgI3tvcmRlci5pZC5zbGljZSgwLCA4KX1cbiAgICAgICAgICAgICAgICAgICAgICA8L0NhcmRUaXRsZT5cbiAgICAgICAgICAgICAgICAgICAgICA8Q2FyZERlc2NyaXB0aW9uIGNsYXNzTmFtZT1cInRleHQtd2hpdGUvOTBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgIHtvcmRlci5jYXRhbG9ncz8udGl0bGUgfHwgJ1Vua25vd24gQ2F0YWxvZyd9XG4gICAgICAgICAgICAgICAgICAgICAgPC9DYXJkRGVzY3JpcHRpb24+XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtcmlnaHQgdy1mdWxsIHNtOnctYXV0b1wiPlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC14bCBsZzp0ZXh0LTJ4bCBmb250LWJvbGRcIj7igrl7b3JkZXIudG90YWxfYW1vdW50LnRvRml4ZWQoMil9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LXNtIG9wYWNpdHktOTBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgIHtuZXcgRGF0ZShvcmRlci5jcmVhdGVkX2F0KS50b0xvY2FsZURhdGVTdHJpbmcoKX1cbiAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICB7b3JkZXIucG9pbnRzX3VzZWQgJiYgb3JkZXIucG9pbnRzX3VzZWQgPiAwICYmIChcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC1zbSBvcGFjaXR5LTkwXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIFBvaW50cyBVc2VkOiB7b3JkZXIucG9pbnRzX3VzZWR9XG4gICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICApfVxuICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgIDwvQ2FyZEhlYWRlcj5cblxuICAgICAgICAgICAgICAgIDxDYXJkQ29udGVudCBjbGFzc05hbWU9XCJwLTQgbGc6cC02XCI+XG4gICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktNFwiPlxuICAgICAgICAgICAgICAgICAgICB7LyogQ3VzdG9tZXIgSW5mbyAtIE1vYmlsZSBvcHRpbWl6ZWQgKi99XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS0zXCI+XG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMiB0ZXh0LWdyYXktNzAwXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICA8VXNlciBjbGFzc05hbWU9XCJoLTQgdy00IHRleHQtb3JhbmdlLTYwMFwiIC8+XG4gICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJmb250LW1lZGl1bSBicmVhay1hbGxcIj57b3JkZXIuY3VzdG9tZXJfbmFtZX08L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMiB0ZXh0LWdyYXktNzAwXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICA8UGhvbmUgY2xhc3NOYW1lPVwiaC00IHctNCB0ZXh0LWdyZWVuLTYwMFwiIC8+XG4gICAgICAgICAgICAgICAgICAgICAgICA8YSBocmVmPXtgdGVsOiR7b3JkZXIuY3VzdG9tZXJfcGhvbmV9YH0gY2xhc3NOYW1lPVwiaG92ZXI6dW5kZXJsaW5lXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIHtvcmRlci5jdXN0b21lcl9waG9uZX1cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvYT5cbiAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICB7b3JkZXIuY3VzdG9tZXJfZW1haWwgJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMiB0ZXh0LWdyYXktNzAwXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxNYWlsIGNsYXNzTmFtZT1cImgtNCB3LTQgdGV4dC1yZWQtNjAwXCIgLz5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPGEgaHJlZj17YG1haWx0bzoke29yZGVyLmN1c3RvbWVyX2VtYWlsfWB9IGNsYXNzTmFtZT1cImJyZWFrLWFsbCBob3Zlcjp1bmRlcmxpbmVcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICB7b3JkZXIuY3VzdG9tZXJfZW1haWx9XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDwvYT5cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMlwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgPEJhZGdlIGNsYXNzTmFtZT17YCR7Z2V0U3RhdHVzQ29sb3Iob3JkZXIuc3RhdHVzKX0gYm9yZGVyYH0+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIHtvcmRlci5zdGF0dXMuY2hhckF0KDApLnRvVXBwZXJDYXNlKCkgKyBvcmRlci5zdGF0dXMuc2xpY2UoMSl9XG4gICAgICAgICAgICAgICAgICAgICAgICA8L0JhZGdlPlxuICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTIgdGV4dC1ncmF5LTcwMFwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgPENhbGVuZGFyIGNsYXNzTmFtZT1cImgtNCB3LTQgdGV4dC1wdXJwbGUtNjAwXCIgLz5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cInRleHQtc21cIj57bmV3IERhdGUob3JkZXIuY3JlYXRlZF9hdCkudG9Mb2NhbGVTdHJpbmcoKX08L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAge29yZGVyLmN1c3RvbWVyX2FkZHJlc3MgJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLXN0YXJ0IGdhcC0yIHRleHQtZ3JheS03MDBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPE1hcFBpbiBjbGFzc05hbWU9XCJoLTQgdy00IHRleHQtb3JhbmdlLTYwMCBtdC0wLjVcIiAvPlxuICAgICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LXNtIGJyZWFrLXdvcmRzXCI+e29yZGVyLmN1c3RvbWVyX2FkZHJlc3N9PC9zcGFuPlxuICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgKX1cbiAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgICAgICAgey8qIE9yZGVyIEl0ZW1zICovfVxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktMlwiPlxuICAgICAgICAgICAgICAgICAgICAgIDxCdXR0b25cbiAgICAgICAgICAgICAgICAgICAgICAgIHZhcmlhbnQ9XCJvdXRsaW5lXCJcbiAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHNldEV4cGFuZGVkT3JkZXIoZXhwYW5kZWRPcmRlciA9PT0gb3JkZXIuaWQgPyBudWxsIDogb3JkZXIuaWQpfVxuICAgICAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwidy1mdWxsIGp1c3RpZnktYmV0d2VlbiBib3JkZXItb3JhbmdlLTMwMCB0ZXh0LW9yYW5nZS02MDAgaG92ZXI6Ymctb3JhbmdlLTUwXCJcbiAgICAgICAgICAgICAgICAgICAgICAgIHNpemU9XCJzbVwiXG4gICAgICAgICAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTJcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPEV5ZSBjbGFzc05hbWU9XCJoLTQgdy00XCIgLz5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgVmlldyBJdGVtcyAoe29yZGVySXRlbXMubGVuZ3RofSlcbiAgICAgICAgICAgICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuPntleHBhbmRlZE9yZGVyID09PSBvcmRlci5pZCA/ICfiiJInIDogJysnfTwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICA8L0J1dHRvbj5cbiAgICAgICAgICAgICAgICAgICAgICBcbiAgICAgICAgICAgICAgICAgICAgICB7ZXhwYW5kZWRPcmRlciA9PT0gb3JkZXIuaWQgJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJiZy1vcmFuZ2UtNTAvNzAgcm91bmRlZC1sZyBwLTMgc3BhY2UteS0yXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIHtvcmRlckl0ZW1zLm1hcCgoaXRlbTogT3JkZXJJdGVtLCBpbmRleDogbnVtYmVyKSA9PiAoXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBrZXk9e2luZGV4fSBjbGFzc05hbWU9XCJmbGV4IGZsZXgtY29sIHNtOmZsZXgtcm93IGp1c3RpZnktYmV0d2VlbiBpdGVtcy1zdGFydCBzbTppdGVtcy1jZW50ZXIgcHktMiBib3JkZXItYiBib3JkZXItb3JhbmdlLTIwMCBsYXN0OmJvcmRlci0wIGdhcC0yXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtY2VudGVyIGdhcC0zIGZsZXgtMVwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5pbWFnZV91cmwgJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxpbWcgc3JjPXtpdGVtLmltYWdlX3VybH0gYWx0PXtpdGVtLnRpdGxlfSBjbGFzc05hbWU9XCJoLTEwIHctMTAgb2JqZWN0LWNvdmVyIHJvdW5kZWQgZmxleC1zaHJpbmstMFwiIC8+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWluLXctMCBmbGV4LTFcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZvbnQtbWVkaXVtIHRleHQtZ3JheS05MDAgYnJlYWstd29yZHNcIj57aXRlbS50aXRsZX08L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtc20gdGV4dC1ncmF5LTYwMFwiPlF0eToge2l0ZW0ucXVhbnRpdHl9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAge2l0ZW0uc2VsZWN0ZWRfdmFyaWFudHMgJiYgZ2V0VmFyaWFudERpc3BsYXlUZXh0KGl0ZW0uc2VsZWN0ZWRfdmFyaWFudHMpICYmIChcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC14cyB0ZXh0LWdyYXktNTAwIG10LTFcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPHN0cm9uZz5WYXJpYW50czo8L3N0cm9uZz4ge2dldFZhcmlhbnREaXNwbGF5VGV4dChpdGVtLnNlbGVjdGVkX3ZhcmlhbnRzKX1cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtcmlnaHQgZmxleC1zaHJpbmstMFwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZvbnQtbWVkaXVtIHRleHQtZ3JheS05MDBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICDigrl7KChpdGVtLmZpbmFsX3ByaWNlIHx8IGl0ZW0ucHJpY2UpICogaXRlbS5xdWFudGl0eSkudG9GaXhlZCgyKX1cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LWdyYXktNjAwXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg4oK5eyhpdGVtLmZpbmFsX3ByaWNlIHx8IGl0ZW0ucHJpY2UpLnRvRml4ZWQoMil9IGVhY2hcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5maW5hbF9wcmljZSAmJiBpdGVtLmZpbmFsX3ByaWNlICE9PSBpdGVtLnByaWNlICYmIChcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1ncmF5LTQwMCBibG9ja1wiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAoQmFzZTog4oK5e2l0ZW0ucHJpY2UudG9GaXhlZCgyKX0pXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKX1cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgKSl9XG4gICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICApfVxuICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cblxuICAgICAgICAgICAgICAgICAgICB7LyogTm90ZXMgKi99XG4gICAgICAgICAgICAgICAgICAgIHtvcmRlci5ub3RlcyAmJiAoXG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJiZy15ZWxsb3ctNTAgYm9yZGVyIGJvcmRlci15ZWxsb3ctMjAwIHJvdW5kZWQtbGcgcC0zXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZvbnQtbWVkaXVtIHRleHQteWVsbG93LTgwMCBtYi0xXCI+Q3VzdG9tZXIgTm90ZXM6PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQteWVsbG93LTcwMCB0ZXh0LXNtIGJyZWFrLXdvcmRzXCI+e29yZGVyLm5vdGVzfTwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICApfVxuXG4gICAgICAgICAgICAgICAgICAgIHsvKiBTdGF0dXMgVXBkYXRlICovfVxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggZmxleC1jb2wgc206ZmxleC1yb3cgaXRlbXMtc3RhcnQgc206aXRlbXMtY2VudGVyIGdhcC0zIHB0LTQgYm9yZGVyLXQgYm9yZGVyLW9yYW5nZS0yMDBcIj5cbiAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJmb250LW1lZGl1bSB0ZXh0LWdyYXktNzAwIGZsZXgtc2hyaW5rLTBcIj5VcGRhdGUgU3RhdHVzOjwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICA8U2VsZWN0XG4gICAgICAgICAgICAgICAgICAgICAgICB2YWx1ZT17b3JkZXIuc3RhdHVzfVxuICAgICAgICAgICAgICAgICAgICAgICAgb25WYWx1ZUNoYW5nZT17KG5ld1N0YXR1cykgPT4gdXBkYXRlT3JkZXJTdGF0dXMob3JkZXIuaWQsIG5ld1N0YXR1cyl9XG4gICAgICAgICAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgICAgICAgICAgPFNlbGVjdFRyaWdnZXIgY2xhc3NOYW1lPVwidy1mdWxsIHNtOnctNDggYm9yZGVyLW9yYW5nZS0zMDAgZm9jdXM6Ym9yZGVyLW9yYW5nZS01MDBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPFNlbGVjdFZhbHVlIC8+XG4gICAgICAgICAgICAgICAgICAgICAgICA8L1NlbGVjdFRyaWdnZXI+XG4gICAgICAgICAgICAgICAgICAgICAgICA8U2VsZWN0Q29udGVudD5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPFNlbGVjdEl0ZW0gdmFsdWU9XCJwZW5kaW5nXCI+UGVuZGluZzwvU2VsZWN0SXRlbT5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPFNlbGVjdEl0ZW0gdmFsdWU9XCJjb25maXJtZWRcIj5Db25maXJtZWQ8L1NlbGVjdEl0ZW0+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxTZWxlY3RJdGVtIHZhbHVlPVwicHJlcGFyaW5nXCI+UHJlcGFyaW5nPC9TZWxlY3RJdGVtPlxuICAgICAgICAgICAgICAgICAgICAgICAgICA8U2VsZWN0SXRlbSB2YWx1ZT1cInJlYWR5XCI+UmVhZHk8L1NlbGVjdEl0ZW0+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxTZWxlY3RJdGVtIHZhbHVlPVwiZGVsaXZlcmVkXCI+RGVsaXZlcmVkPC9TZWxlY3RJdGVtPlxuICAgICAgICAgICAgICAgICAgICAgICAgICA8U2VsZWN0SXRlbSB2YWx1ZT1cImNhbmNlbGxlZFwiPkNhbmNlbGxlZDwvU2VsZWN0SXRlbT5cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvU2VsZWN0Q29udGVudD5cbiAgICAgICAgICAgICAgICAgICAgICA8L1NlbGVjdD5cbiAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8L0NhcmRDb250ZW50PlxuICAgICAgICAgICAgICA8L0NhcmQ+XG4gICAgICAgICAgICApO1xuICAgICAgICAgIH0pXG4gICAgICAgICl9XG4gICAgICA8L2Rpdj5cbiAgICA8L2Rpdj5cbiAgKTtcbn07XG4iXSwiZmlsZSI6IkM6L1VzZXJzL1lpaW9uLTE1L0Rlc2t0b3AvQUkgcHJvamVjdHMvY2F0YWxvZy1jcmFmdC1zaGFyZS1tYWluL2NhdGFsb2ctY3JhZnQtc2hhcmUtbWFpbi9zcmMvY29tcG9uZW50cy9PcmRlck1hbmFnZXIudHN4In0=

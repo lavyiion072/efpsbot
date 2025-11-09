@@ -1,0 +1,15 @@
+2025/10/31-15:03:52.927 1d64 Reusing MANIFEST C:\Users\Yiion-15\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_wetransfer.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/10/31-15:03:52.927 1d64 Recovering log #4
+2025/10/31-15:03:52.940 1d64 Reusing old log C:\Users\Yiion-15\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_wetransfer.com_0.indexeddb.leveldb/000004.log 
+2025/10/31-15:04:16.530 1420 Level-0 table #8: started
+2025/10/31-15:04:16.541 1420 Level-0 table #8: 415719 bytes OK
+2025/10/31-15:04:16.543 1420 Delete type=0 #4
+2025/10/31-15:04:16.544 1420 Manual compaction at level-0 from (begin) .. (end); will stop at (end)
+2025/10/31-15:04:16.544 1420 Manual compaction at level-1 from (begin) .. (end); will stop at '\x00\x02\x02\x02\x01\x0e\x00p\x00i\x00c\x00o\x00_\x00u\x00s\x00e\x00r\x00_\x00i\x00n\x00f\x00o' @ 495 : 1
+2025/10/31-15:04:16.544 1420 Compacting 1@1 + 1@2 files
+2025/10/31-15:04:16.551 1420 Generated table #9@1: 172 keys, 20306 bytes
+2025/10/31-15:04:16.552 1420 Compacted 1@1 + 1@2 files => 20306 bytes
+2025/10/31-15:04:16.553 1420 compacted to: files[ 0 0 1 0 0 0 0 ]
+2025/10/31-15:04:16.554 1420 Delete type=2 #5
+2025/10/31-15:04:16.554 1420 Delete type=2 #8
+2025/10/31-15:04:16.555 1420 Manual compaction at level-1 from '\x00\x02\x02\x02\x01\x0e\x00p\x00i\x00c\x00o\x00_\x00u\x00s\x00e\x00r\x00_\x00i\x00n\x00f\x00o' @ 495 : 1 .. (end); will stop at (end)

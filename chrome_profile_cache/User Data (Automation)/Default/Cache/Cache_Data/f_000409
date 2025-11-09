@@ -1,0 +1,3711 @@
+[
+    {
+        "id": "ba2e08dd1f550878",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false
+    },
+    {
+        "id": "8e49a6fca3c093bf",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "Trigger every 5s",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": "",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 170,
+        "y": 3160,
+        "wires": [
+            [
+                "5388160aeb771e09"
+            ]
+        ]
+    },
+    {
+        "id": "1bae706e8a8bbef1",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Set Configuration",
+        "func": "try {\n  const config = {};\n  msg.payload.forEach(row => {\n    config[row.config_key] = row.config_value;\n  });\n  msg.config = config;\n  msg.payload = {};\n  return [msg,null];\n} catch (err) {\n  node.error('Config Fetch Error: ' + err.message, msg);\n  msg.payload = { error: 'Config Fetch Error', details: err.message };\n  return [null, msg];\n}",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 150,
+        "y": 3300,
+        "wires": [
+            [
+                "5bbcda2a72cdf664",
+                "621b0f6bd1c78d59",
+                "5b1e0f4b36d3c0bc",
+                "6e8acc24643ab75d",
+                "ded11e33f90c4195"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "3c599f18c7a35cc0",
+        "type": "file in",
+        "z": "ba2e08dd1f550878",
+        "name": "Read XML from s1",
+        "filename": "filesarray.fullpath",
+        "filenameType": "msg",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": true,
+        "encoding": "none",
+        "allProps": false,
+        "x": 1350,
+        "y": 3220,
+        "wires": [
+            [
+                "659e198952d3caf0"
+            ]
+        ]
+    },
+    {
+        "id": "659e198952d3caf0",
+        "type": "xml",
+        "z": "ba2e08dd1f550878",
+        "name": "Parse XML s1",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 1560,
+        "y": 3220,
+        "wires": [
+            [
+                "046f0c8a28e7fcde"
+            ]
+        ]
+    },
+    {
+        "id": "046f0c8a28e7fcde",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract and Process XML Data",
+        "func": "// const config = require('./config');\n// const fs = global.get('fs');\n// const path = global.get('path');\n\n// function slugify(text) {\n//   return text.toString().toLowerCase()\n//     .replace(/\\s+/g, '-')\n//     .replace(/[^\\w\\-]+/g, '')\n//     .replace(/\\-+/g, '-')\n//     .replace(/^-+/, '')\n//     .replace(/-+$/, '');\n// }\n\n// function getFormattedTimestamp() {\n//   const now = new Date();\n//   const pad = (n) => String(n).padStart(2, '0');\n//   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;\n// }\n\n// function getFormattedDateTime(dateStr) {\n//   const parsed = new Date(dateStr);\n//   const pad = (n) => String(n).padStart(2, '0');\n//   if (!isNaN(parsed)) {\n//     return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}:${pad(parsed.getSeconds())}`;\n//   } else {\n//     const now = new Date();\n//     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;\n//   }\n// }\n\n// try {\n//   const root = msg.payload?.SampleResults;\n//   if (!root?.SampleResult?.[0]) {\n//     throw new Error('Missing SampleResult in XML structure');\n//   }\n\n//   const sampleResult = root.SampleResult[0];\n//   const sourcePath = msg.filename || 'unknown';\n//   const sourceFolder = sourcePath.includes('s1') ? config.S1_PATH : config.S2_PATH;\n//   const machineId = sourcePath.includes('s1') ? 1 : 2;\n//   const destinationFolder = config.STORAGE_BACKUP_PATH;\n//   const timestamp = getFormattedTimestamp();\n//   const originalName = path.parse(sourcePath).name;\n//   const slugifiedName = slugify(originalName);\n//   const destinationFilename = `${slugifiedName}-${timestamp}.xml`;\n//   const destinationPath = path.join(destinationFolder, destinationFilename);\n\n//   // Extract top-level info\n//   let date_time = getFormattedDateTime(sampleResult?.$?.RecalculationDateTime);\n//   let method_name = sampleResult?.$?.MethodName || '';\n//   let type = sampleResult?.$?.Type || '';\n//   let sample_id = '', grade_id = '', operator = '', tapping_no = '', grade_norm = '', doc_no = '', density = '', batch_no = '';\n//   let si = 0, mg = 0, fe = 0, ti = 0, sr = 0, ca = 0;\n//   let min_si = 0, min_mg = 0, min_fe = 0, min_ti = 0, min_sr = 0, min_ca = 0;\n//   let max_si = 0, max_mg = 0, max_fe = 0, max_ti = 0, max_sr = 0, max_ca = 0;\n\n//   // IDs\n//   const sampleIDs = sampleResult?.SampleIDs?.[0]?.SampleID || [];\n//   sampleIDs.forEach(sampleData => {\n//     const idName = Array.isArray(sampleData.IDName) ? sampleData.IDName[0] : sampleData.IDName;\n//     const idValue = Array.isArray(sampleData.IDValue) ? sampleData.IDValue[0] : sampleData.IDValue;\n//     if (idName === 'Sample ID') sample_id = idValue;\n//     else if (idName === 'Grade ID') grade_id = idValue;\n//     else if (idName === 'Operator') operator = idValue;\n//     else if (idName.includes('Tapping')) tapping_no = idValue;\n//     else if (idName === 'Grade Norm') grade_norm = idValue;\n//     else if (idName.includes('Doc.')) doc_no = idValue;\n//     else if (idName.includes('Density')) density = idValue;\n//     else if (idName.includes('Charging Batch')) batch_no = idValue;\n//   });\n\n//   // Elements\n//   const elements = sampleResult?.MeasurementStatistics?.[0]?.Measurement?.[0]?.Elements?.[0]?.Element || [];\n//   elements.forEach(elementData => {\n//     const elementName = elementData?.$?.ElementName;\n//     if (!elementName || !elementData.ElementResult) return;\n\n//     elementData.ElementResult.forEach(elementResult => {\n//       const statType = elementResult?.$?.StatType;\n//       const resultValue = Array.isArray(elementResult?.ResultValue) ? elementResult.ResultValue[0] : elementResult.ResultValue;\n//       const val = parseFloat(resultValue);\n\n//       if (statType === 'Mean' && !isNaN(val)) {\n//         const roundedValue = Math.round(val * 100000) / 100000;\n//         switch (elementName) {\n//           case 'Si': si = roundedValue; break;\n//           case 'Mg': mg = roundedValue; break;\n//           case 'Fe': fe = roundedValue; break;\n//           case 'Ti': ti = roundedValue; break;\n//           case 'Sr': sr = roundedValue; break;\n//           case 'Ca': ca = roundedValue; break;\n//         }\n//       }\n\n//       const limits = elementResult?.ResultValueLimits?.[0]?.ResultValueLimit || [];\n//       limits.forEach(limit => {\n//         const type = limit?.$?.Type;\n//         const val = parseFloat(limit?._);\n//         if (isNaN(val)) return;\n\n//         if (statType === 'Reported') {\n//           if (type === 'LowerWarningLimit') {\n//             switch (elementName) {\n//               case 'Si': min_si = val; break;\n//               case 'Mg': min_mg = val; break;\n//               case 'Fe': min_fe = val; break;\n//               case 'Ti': min_ti = val; break;\n//               case 'Sr': min_sr = val; break;\n//               case 'Ca': min_ca = val; break;\n//             }\n//           } else if (type === 'UpperWarningLimit') {\n//             switch (elementName) {\n//               case 'Si': max_si = val; break;\n//               case 'Mg': max_mg = val; break;\n//               case 'Fe': max_fe = val; break;\n//               case 'Ti': max_ti = val; break;\n//               case 'Sr': max_sr = val; break;\n//               case 'Ca': max_ca = val; break;\n//             }\n//           } else if (type === 'LowerAcceptanceLimit') {\n//             switch (elementName) {\n//               case 'Si': if (min_si === 0) min_si = val; break;\n//               case 'Mg': if (min_mg === 0) min_mg = val; break;\n//               case 'Fe': if (min_fe === 0) min_fe = val; break;\n//               case 'Ti': if (min_ti === 0) min_ti = val; break;\n//               case 'Sr': if (min_sr === 0) min_sr = val; break;\n//               case 'Ca': if (min_ca === 0) min_ca = val; break;\n//             }\n//           } else if (type === 'UpperAcceptanceLimit') {\n//             switch (elementName) {\n//               case 'Si': if (max_si === 0) max_si = val; break;\n//               case 'Mg': if (max_mg === 0) max_mg = val; break;\n//               case 'Fe': if (max_fe === 0) max_fe = val; break;\n//               case 'Ti': if (max_ti === 0) max_ti = val; break;\n//               case 'Sr': if (max_sr === 0) max_sr = val; break;\n//               case 'Ca': if (max_ca === 0) max_ca = val; break;\n//             }\n//           }\n//         }\n//       });\n//     });\n//   });\n\n//   let msgText = '';\n//   const si_status = si >= min_si && si <= max_si || (msgText += 'Si out of range<br>', false);\n//   const mg_status = mg >= min_mg && mg <= max_mg || (msgText += 'Mg out of range<br>', false);\n//   const fe_status = fe >= min_fe && fe <= max_fe || (msgText += 'Fe out of range<br>', false);\n//   const ti_status = ti >= min_ti && ti <= max_ti || (msgText += 'Ti out of range<br>', false);\n//   const sr_status = sr >= min_sr && sr <= max_sr || (msgText += 'Sr out of range<br>', false);\n//   const ca_status = ca >= min_ca && ca <= max_ca || (msgText += 'Ca out of range<br>', false);\n//   const whole_status = si_status && mg_status && fe_status && ti_status && sr_status && ca_status;\n\n//   msg.data = {\n//     file_data: {\n//       name: slugifiedName,\n//       file_path: destinationPath,\n//       source_machine_id: machineId,\n//       source_path: sourcePath,\n//       method_name, type, sample_id, grade_id, operator, tapping_no,\n//       grade_norm, doc_no, density, batch_no, date_time,\n//       si, mg, fe, ti, sr, ca,\n//       si_min: min_si, mg_min: min_mg, fe_min: min_fe, ti_min: min_ti, sr_min: min_sr, ca_min: min_ca,\n//       si_max: max_si, mg_max: max_mg, fe_max: max_fe, ti_max: max_ti, sr_max: max_sr, ca_max: max_ca,\n//       si_status, mg_status, fe_status, ti_status, sr_status, ca_status,\n//       whole_status, notes: msgText\n//     },\n//     plc_data: {\n//       client_code: '1234',\n//       client_secret: '45678',\n//       data: {\n//         line: sample_id,\n//         boom_berrior_status: whole_status,\n//         si, si_status, mg, mg_status, fe, fe_status,\n//         ti, ti_status, sr, sr_status, ca, ca_status\n//       }\n//     },\n//     sourcePath,\n//     destinationPath,\n//     destinationFolder,\n//     processedFolder: path.join(sourceFolder, 'processed'),\n//     errorFolder: path.join(sourceFolder, 'error')\n//   };\n//   msg.payload = msg.data\n//   fs.mkdirSync(destinationFolder, { recursive: true });\n//   fs.mkdirSync(msg.payload.processedFolder, { recursive: true });\n//   fs.mkdirSync(msg.payload.errorFolder, { recursive: true });\n\n//   return [msg, null];\n// } catch (err) {\n//   node.error('XML Processing Error: ' + err.message, msg);\n//   msg.payload = {\n//     error: 'XML Processing Error',\n//     details: err.message,\n//     file: msg.filename\n//   };\n//   return [null, msg];\n// }\n\nconst fs = global.get('fs');\nconst path = global.get('path');\n\n// Helper functions\nfunction slugify(text) {\n    return text.toString().toLowerCase()\n        .replace(/\\s+/g, '-')\n        .replace(/[^\\w\\-]+/g, '')\n        .replace(/\\-+/g, '-')\n        .replace(/^-+/, '')\n        .replace(/-+$/, '');\n}\n\nfunction getFormattedTimestamp() {\n    const now = new Date();\n    const pad = n => String(n).padStart(2, '0');\n    return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;\n}\n\nfunction getFormattedDateTime(dateStr) {\n    const parsed = new Date(dateStr);\n    const pad = n => String(n).padStart(2, '0');\n    if (!isNaN(parsed)) {\n        return `${parsed.getFullYear()}-${pad(parsed.getMonth()+1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}:${pad(parsed.getSeconds())}`;\n    } else {\n        const now = new Date();\n        return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;\n    }\n}\n\nfunction normalizeSampleID(input) {\n    return input.toString().toUpperCase().replace(/[^A-Z0-9]/g, '');\n}\n\n// Logging helper\nfunction logToFile(message) {\n    const logFile = path.join(msg.config.LOGS_PATH, `xml_process_log_${new Date().toISOString().split('T')[0]}.txt`);\n    const timestamp = new Date().toISOString();\n    const logEntry = `[${timestamp}] ${message}\\n`;\n    try { fs.appendFileSync(logFile, logEntry); } catch (err) { node.warn('Failed to write log: ' + err.message); }\n}\n\ntry {\n    logToFile('------------------- XML Processing Started -------------------');\n\n    const root = msg.payload?.SampleResults;\n    if (!root?.SampleResult?.[0]) {\n        logToFile('Error: Missing SampleResult in XML structure');\n        throw new Error('Missing SampleResult in XML structure');\n    }\n\n    const sampleResult = root.SampleResult[0];\n    const sourcePath = msg.filename || 'unknown';\n    const sourceFolder = msg.config.S1_PATH;\n    const machineId = 1;\n    const destinationFolder = msg.config.STORAGE_BACKUP_PATH;\n\n    const timestamp = getFormattedTimestamp();\n    const originalName = path.parse(sourcePath).name;\n    const slugifiedName = slugify(originalName);\n    const destinationFilename = `${slugifiedName}-${timestamp}.xml`;\n    const destinationPath = path.join(destinationFolder, destinationFilename);\n\n    logToFile(`Processing file: ${sourcePath}`);\n\n    // -----------------------------\n    // Extract top-level info\n    // -----------------------------\n    let date_time = getFormattedDateTime(sampleResult?.$?.RecalculationDateTime);\n    let method_name = sampleResult?.$?.MethodName || '';\n    let type = sampleResult?.$?.Type || '';\n    let sample_id = '', grade_id = '', operator = '', tapping_no = '', grade_norm = '', doc_no = '', density = '', batch_no = '';\n    let si=0, mg=0, fe=0, ti=0, sr=0, ca=0;\n    let min_si=0, min_mg=0, min_fe=0, min_ti=0, min_sr=0, min_ca=0;\n    let max_si=0, max_mg=0, max_fe=0, max_ti=0, max_sr=0, max_ca=0;\n\n    // -----------------------------\n    // Extract SampleIDs\n    // -----------------------------\n    const sampleIDs = sampleResult?.SampleIDs?.[0]?.SampleID || [];\n    sampleIDs.forEach(sd => {\n        const idName = Array.isArray(sd.IDName) ? sd.IDName[0] : sd.IDName;\n        const idValue = Array.isArray(sd.IDValue) ? sd.IDValue[0] : sd.IDValue;\n        if (idName === 'Sample ID') sample_id = normalizeSampleID(idValue);\n        else if(idName==='Grade ID') grade_id=idValue;\n        else if(idName==='Operator') operator=idValue;\n        else if(idName.includes('Tapping')) tapping_no=idValue;\n        else if(idName==='Grade Norm') grade_norm=idValue;\n        else if(idName.includes('Doc.')) doc_no=idValue;\n        else if(idName.includes('Density')) density=idValue;\n        else if(idName.includes('Charging Batch')) batch_no=idValue;\n    });\n\n    // -----------------------------\n    // Extract Elements and limits\n    // -----------------------------\n    const elements = sampleResult?.MeasurementStatistics?.[0]?.Measurement?.[0]?.Elements?.[0]?.Element || [];\n    elements.forEach(el=>{\n        const elName = el?.$?.ElementName;\n        if(!elName || !el.ElementResult) return;\n\n        el.ElementResult.forEach(res=>{\n            const statType = res?.$?.StatType;\n            const resultValue = Array.isArray(res?.ResultValue) ? res.ResultValue[0] : res.ResultValue;\n            const val = parseFloat(resultValue);\n\n            if(statType==='Mean' && !isNaN(val)) {\n                const rounded = Math.round(val*100000)/100000;\n                switch(elName){ case 'Si': si=rounded; break; case 'Mg': mg=rounded; break; case 'Fe': fe=rounded; break; case 'Ti': ti=rounded; break; case 'Sr': sr=rounded; break; case 'Ca': ca=rounded; break; }\n            }\n\n            const limits = res?.ResultValueLimits?.[0]?.ResultValueLimit || [];\n            limits.forEach(l=>{\n                const type = l?.$?.Type;\n                const limitVal = parseFloat(l?._);\n                if(isNaN(limitVal)) return;\n\n                // Apply limits for each type\n                if(statType==='Reported'){\n                    switch(type){\n                        case 'LowerWarningLimit': switch(elName){ case 'Si': min_si=limitVal; break; case 'Mg': min_mg=limitVal; break; case 'Fe': min_fe=limitVal; break; case 'Ti': min_ti=limitVal; break; case 'Sr': min_sr=limitVal; break; case 'Ca': min_ca=limitVal; break; } break;\n                        case 'UpperWarningLimit': switch(elName){ case 'Si': max_si=limitVal; break; case 'Mg': max_mg=limitVal; break; case 'Fe': max_fe=limitVal; break; case 'Ti': max_ti=limitVal; break; case 'Sr': max_sr=limitVal; break; case 'Ca': max_ca=limitVal; break; } break;\n                        case 'LowerAcceptanceLimit': switch(elName){ case 'Si': if(min_si===0) min_si=limitVal; break; case 'Mg': if(min_mg===0) min_mg=limitVal; break; case 'Fe': if(min_fe===0) min_fe=limitVal; break; case 'Ti': if(min_ti===0) min_ti=limitVal; break; case 'Sr': if(min_sr===0) min_sr=limitVal; break; case 'Ca': if(min_ca===0) min_ca=limitVal; break; } break;\n                        case 'UpperAcceptanceLimit': switch(elName){ case 'Si': if(max_si===0) max_si=limitVal; break; case 'Mg': if(max_mg===0) max_mg=limitVal; break; case 'Fe': if(max_fe===0) max_fe=limitVal; break; case 'Ti': if(max_ti===0) max_ti=limitVal; break; case 'Sr': if(max_sr===0) max_sr=limitVal; break; case 'Ca': if(max_ca===0) max_ca=limitVal; break; } break;\n                    }\n                }\n            });\n        });\n    });\n\n    // -----------------------------\n    // Status Calculation\n    // -----------------------------\n    let msgText = '';\n    const si_status = si >= min_si && si <= max_si || (msgText += 'Si out of range<br>', false);\n    const mg_status = mg >= min_mg && mg <= max_mg || (msgText += 'Mg out of range<br>', false);\n    const fe_status = fe >= min_fe && fe <= max_fe || (msgText += 'Fe out of range<br>', false);\n    const ti_status = ti >= min_ti && ti <= max_ti || (msgText += 'Ti out of range<br>', false);\n    const sr_status = sr >= min_sr && sr <= max_sr || (msgText += 'Sr out of range<br>', false);\n    const ca_status = ca >= min_ca && ca <= max_ca || (msgText += 'Ca out of range<br>', false);\n    const whole_status = si_status && mg_status && fe_status && ti_status && sr_status && ca_status;\n\n    // -----------------------------\n    // Processed folder copy\n    // -----------------------------\n    const processedFolder = path.join(sourceFolder,'processed');\n    fs.mkdirSync(processedFolder,{recursive:true});\n    logToFile(`Processed folder ensured: ${processedFolder}`);\n\n    if(!fs.existsSync(destinationPath)){\n        const processedFile = path.join(processedFolder,destinationFilename);\n        fs.copyFileSync(sourcePath,processedFile);\n        logToFile(`File copied to processed folder: ${processedFile}`);\n    } else {\n        logToFile('File already exists in storage_backup, skipping processed copy');\n    }\n\n    // -----------------------------\n    // Final msg.data\n    // -----------------------------\n    msg.data = {\n        file_data: {\n            name: slugifiedName, file_path: destinationPath, source_machine_id: machineId, source_path: sourcePath,\n            method_name, type, sample_id, grade_id, operator, tapping_no, grade_norm, doc_no, density, batch_no, date_time,\n            si, mg, fe, ti, sr, ca,\n            si_min: min_si, mg_min: min_mg, fe_min: min_fe, ti_min: min_ti, sr_min: min_sr, ca_min: min_ca,\n            si_max: max_si, mg_max: max_mg, fe_max: max_fe, ti_max: max_ti, sr_max: max_sr, ca_max: max_ca,\n            si_status, mg_status, fe_status, ti_status, sr_status, ca_status,\n            whole_status, notes: msgText\n        },\n        plc_data: {\n            client_code:'1234', client_secret:'45678',\n            data:{\n                line:sample_id,\n                boom_berrior_status:whole_status,\n                si, si_status, mg, mg_status, fe, fe_status,\n                ti, ti_status, sr, sr_status, ca, ca_status\n            }\n        },\n        sourcePath, destinationPath, processedFolder\n    };\n\n    msg.payload = msg.data;\n    logToFile('Data Object:\\n' + JSON.stringify(msg.data.file_data, null, 2));\n    logToFile('XML Processing Completed Successfully');\n    return [msg, null];\n\n} catch(err){\n    logToFile('XML Processing Error: '+err.message);\n    node.error('XML Processing Error: '+err.message, msg);\n    msg.payload = {error:'XML Processing Error', details:err.message, file:msg.filename};\n    return [null, msg];\n}\n",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1810,
+        "y": 3220,
+        "wires": [
+            [
+                "75656519432b5b3b",
+                "2d55517cc602d400",
+                "be9690d2a296da63"
+            ],
+            [
+                "cf5fd62fcf517d44"
+            ]
+        ]
+    },
+    {
+        "id": "75656519432b5b3b",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Prepare Data Insert",
+        "func": "const path = global.get('path');\nconst fs = global.get('fs');\n\n// Logging helper\nfunction logToFile(message) {\n    const logFile = path.join(msg.config.LOGS_PATH, `xml_process_log_${new Date().toISOString().split('T')[0]}.txt`);\n    const timestamp = new Date().toISOString();\n    const logEntry = `[${timestamp}] ${message}\\n`;\n    try { fs.appendFileSync(logFile, logEntry); } catch (err) { node.warn('Failed to write log: ' + err.message); }\n}\n\nconst id= msg.file_ID; // the returned files.id\nlogToFile('File_id '+id);\nmsg.file_id = id;\nmsg.params = [\n  id,\n  msg.data.file_data.method_name,\n  msg.data.file_data.type,\n  msg.data.file_data.sample_id,\n  msg.data.file_data.grade_id,\n  msg.data.file_data.operator,\n  msg.data.file_data.tapping_no,\n  msg.data.file_data.grade_norm,\n  msg.data.file_data.doc_no,\n  msg.data.file_data.density,\n  msg.data.file_data.batch_no,\n  msg.data.file_data.date_time,\n  msg.data.file_data.si,\n  msg.data.file_data.mg,\n  msg.data.file_data.fe,\n  msg.data.file_data.ti,\n  msg.data.file_data.sr,\n  msg.data.file_data.ca,\n  msg.data.file_data.si_min,\n  msg.data.file_data.mg_min,\n  msg.data.file_data.fe_min,\n  msg.data.file_data.ti_min,\n  msg.data.file_data.sr_min,\n  msg.data.file_data.ca_min,\n  msg.data.file_data.si_max,\n  msg.data.file_data.mg_max,\n  msg.data.file_data.fe_max,\n  msg.data.file_data.ti_max,\n  msg.data.file_data.sr_max,\n  msg.data.file_data.ca_max,\n  msg.data.file_data.si_status,\n  msg.data.file_data.mg_status,\n  msg.data.file_data.fe_status,\n  msg.data.file_data.ti_status,\n  msg.data.file_data.sr_status,\n  msg.data.file_data.ca_status,\n  msg.data.file_data.whole_status,\n  \"Data Processed.\",\n  \"PENDING\"\n];\nlogToFile('Params Data:\\n' + JSON.stringify(msg.params, null, 2));\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2770,
+        "y": 3260,
+        "wires": [
+            [
+                "07c8aa6ad8f1444e"
+            ]
+        ]
+    },
+    {
+        "id": "e83ede3160fa5c0e",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Handle File Operations",
+        "func": "const fs = global.get('fs');\nconst path = global.get('path');\nconst logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\nfunction logToFile(message) {\n  const timestamp = new Date().toISOString();\n  const logEntry = `[${timestamp}] ${message}\\n`;\n  try {\n    fs.appendFileSync(logFile, logEntry);\n  } catch (logErr) {\n    node.warn('Failed to write to log file: ' + logErr.message);\n  }\n}\n\ntry {\n  logToFile(`Starting file operations for ${msg.data.sourcePath}`);\n  fs.copyFileSync(msg.data.sourcePath, msg.data.destinationPath);\n  logToFile(`File copied to backup: ${msg.data.destinationPath}`);\n  const processedPath = path.join(msg.data.processedFolder, path.basename(msg.data.sourcePath));\n  fs.copyFileSync(msg.data.sourcePath, processedPath);\n  logToFile(`File copied to processed: ${processedPath}`);\n  fs.unlinkSync(msg.data.sourcePath);\n  logToFile(`Original file deleted: ${msg.data.sourcePath}`);\n  msg.payload = {\n    ...msg.data.file_data,\n    file_id: msg.file_id,\n    status: 'ready for data sent to PLC'\n  };\n  logToFile(`File operations completed successfully for file_id: ${msg.file_id}`);\n  return [msg, null];\n} catch (err) {\n  logToFile(`File operations error: ${err.message} for file: ${msg.data.sourcePath}`);\n  const errorFilename = `error_${path.parse(msg.data.sourcePath).name}_${Date.now()}.xml`;\n  const errorPath = path.join(msg.data.errorFolder, errorFilename);\n  try {\n    fs.copyFileSync(msg.data.sourcePath, errorPath);\n    fs.unlinkSync(msg.data.sourcePath);\n    logToFile(`File moved to error folder: ${errorPath}`);\n  } catch (moveError) {\n    logToFile(`File move error: ${moveError.message}`);\n    msg.payload = { error: 'File Move Error', details: moveError.message, file: msg.data.sourcePath };\n  }\n  msg.payload = { error: 'File Processing Error', details: err.message, file: msg.data.sourcePath, error_file: errorPath };\n  return [null, msg];\n}",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3740,
+        "y": 3240,
+        "wires": [
+            [
+                "9006736c9c158962"
+            ],
+            [
+                "71cd2b6b972ea6c6"
+            ]
+        ]
+    },
+    {
+        "id": "cf5fd62fcf517d44",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Handle XML Processing Error",
+        "func": "const path = global.get('path');\nconst fs = global.get('fs');\nconst logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\nfunction logToFile(message) {\n  const timestamp = new Date().toISOString();\n  const logEntry = `[${timestamp}] ${message}\\n`;\n  try {\n    fs.appendFileSync(logFile, logEntry);\n  } catch (logErr) {\n    node.warn('Failed to write to log file: ' + logErr.message);\n  }\n}\n\ntry {\n  const sourcePath = msg.payload.file;\n  logToFile(`XML Processing Error - Moving file to error folder: ${sourcePath}`);\n  const sourceFolder = sourcePath.includes('s1') ? msg.config.S1_PATH : msg.config.S2_PATH;\n  const errorFolder = path.join(sourceFolder, 'error');\n  fs.mkdirSync(errorFolder, { recursive: true });\n  const errorFilename = `error_${path.parse(sourcePath).name}_${Date.now()}.xml`;\n  const errorPath = path.join(errorFolder, errorFilename);\n  fs.copyFileSync(sourcePath, errorPath);\n  fs.unlinkSync(sourcePath);\n  msg.payload.error_file = errorPath;\n  logToFile(`File moved to error folder: ${errorPath}`);\n} catch (err) {\n  logToFile(`Error handling failed: ${err.message}`);\n  msg.payload = { error: 'File Move Error', details: err.message, file: msg.payload.file };\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1930,
+        "y": 3260,
+        "wires": [
+            [
+                "6626132b39721b88"
+            ]
+        ]
+    },
+    {
+        "id": "7ace11058fa4eb13",
+        "type": "file in",
+        "z": "ba2e08dd1f550878",
+        "name": "Read XML from s2",
+        "filename": "filesarray.fullpath",
+        "filenameType": "msg",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": true,
+        "encoding": "none",
+        "allProps": false,
+        "x": 1350,
+        "y": 3320,
+        "wires": [
+            [
+                "a4d7c8250dac7c39"
+            ]
+        ]
+    },
+    {
+        "id": "a4d7c8250dac7c39",
+        "type": "xml",
+        "z": "ba2e08dd1f550878",
+        "name": "Parse XML s2",
+        "property": "payload",
+        "attr": "",
+        "chr": "",
+        "x": 1560,
+        "y": 3320,
+        "wires": [
+            [
+                "bcfa10f3ce6a5da1"
+            ]
+        ]
+    },
+    {
+        "id": "bcfa10f3ce6a5da1",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract and Process XML Data",
+        "func": "// const config = require('./config');\n// const fs = global.get('fs');\n// const path = global.get('path');\n// const logFile = path.join(config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\n// function logToFile(message) {\n//   const timestamp = new Date().toISOString();\n//   const logEntry = `[${timestamp}] ${message}\\n`;\n//   try {\n//     fs.appendFileSync(logFile, logEntry);\n//   } catch (logErr) {\n//     node.warn('Failed to write to log file: ' + logErr.message);\n//   }\n// }\n\n// function updateFileStatus(fileId, status, errorDetails = null) {\n//   // This would need to be implemented as a separate database call\n//   // For now, we'll log the status change\n//   logToFile(`Status update for file ${fileId}: ${status}${errorDetails ? ' - Error: ' + errorDetails : ''}`);\n// }\n\n// function slugify(text) {\n//   return text.toString().toLowerCase()\n//     .replace(/\\s+/g, '-')\n//     .replace(/[^\\w\\-]+/g, '')\n//     .replace(/\\-+/g, '-')\n//     .replace(/^-+/, '')\n//     .replace(/-+$/, '');\n// }\n\n// function getFormattedTimestamp() {\n//   const now = new Date();\n//   const pad = (n) => String(n).padStart(2, '0');\n//   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;\n// }\n\n// function getFormattedDateTime(dateStr) {\n//   const parsed = new Date(dateStr);\n//   const pad = (n) => String(n).padStart(2, '0');\n//   if (!isNaN(parsed)) {\n//     return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}:${pad(parsed.getSeconds())}`;\n//   } else {\n//     const now = new Date();\n//     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;\n//   }\n// }\n\n// try {\n//   const sourcePath = msg.filename || 'unknown';\n//   logToFile(`Starting XML processing for file: ${sourcePath}`);\n//   updateFileStatus(null, 'file processing', null); // File ID not available yet\n\n//   const root = msg.payload?.SampleResults;\n//   if (!root?.SampleResult?.[0]) {\n//     throw new Error('Missing SampleResult in XML structure');\n//   }\n\n//   const sampleResult = root.SampleResult[0];\n//   const sourceFolder = sourcePath.includes('s1') ? config.S1_PATH : config.S2_PATH;\n//   const machineId = sourcePath.includes('s1') ? 1 : 2;\n//   const destinationFolder = config.STORAGE_BACKUP_PATH;\n//   const timestamp = getFormattedTimestamp();\n//   const originalName = path.parse(sourcePath).name;\n//   const slugifiedName = slugify(originalName);\n//   const destinationFilename = `${slugifiedName}-${timestamp}.xml`;\n//   const destinationPath = path.join(destinationFolder, destinationFilename);\n\n//   // Extract top-level info\n//   let date_time = getFormattedDateTime(sampleResult?.$?.RecalculationDateTime);\n//   let method_name = sampleResult?.$?.MethodName || '';\n//   let type = sampleResult?.$?.Type || '';\n//   let sample_id = '', grade_id = '', operator = '', tapping_no = '', grade_norm = '', doc_no = '', density = '', batch_no = '';\n//   let si = 0, mg = 0, fe = 0, ti = 0, sr = 0, ca = 0;\n//   let min_si = 0, min_mg = 0, min_fe = 0, min_ti = 0, min_sr = 0, min_ca = 0;\n//   let max_si = 0, max_mg = 0, max_fe = 0, max_ti = 0, max_sr = 0, max_ca = 0;\n\n//   // IDs\n//   const sampleIDs = sampleResult?.SampleIDs?.[0]?.SampleID || [];\n//   sampleIDs.forEach(sampleData => {\n//     const idName = Array.isArray(sampleData.IDName) ? sampleData.IDName[0] : sampleData.IDName;\n//     const idValue = Array.isArray(sampleData.IDValue) ? sampleData.IDValue[0] : sampleData.IDValue;\n//     if (idName === 'Sample ID') sample_id = idValue;\n//     else if (idName === 'Grade ID') grade_id = idValue;\n//     else if (idName === 'Operator') operator = idValue;\n//     else if (idName.includes('Tapping')) tapping_no = idValue;\n//     else if (idName === 'Grade Norm') grade_norm = idValue;\n//     else if (idName.includes('Doc.')) doc_no = idValue;\n//     else if (idName.includes('Density')) density = idValue;\n//     else if (idName.includes('Charging Batch')) batch_no = idValue;\n//   });\n\n//   // Elements\n//   const elements = sampleResult?.MeasurementStatistics?.[0]?.Measurement?.[0]?.Elements?.[0]?.Element || [];\n//   elements.forEach(elementData => {\n//     const elementName = elementData?.$?.ElementName;\n//     if (!elementName || !elementData.ElementResult) return;\n\n//     elementData.ElementResult.forEach(elementResult => {\n//       const statType = elementResult?.$?.StatType;\n//       const resultValue = Array.isArray(elementResult?.ResultValue) ? elementResult.ResultValue[0] : elementResult.ResultValue;\n//       const val = parseFloat(resultValue);\n\n//       if (statType === 'Mean' && !isNaN(val)) {\n//         const roundedValue = Math.round(val * 100000) / 100000;\n//         switch (elementName) {\n//           case 'Si': si = roundedValue; break;\n//           case 'Mg': mg = roundedValue; break;\n//           case 'Fe': fe = roundedValue; break;\n//           case 'Ti': ti = roundedValue; break;\n//           case 'Sr': sr = roundedValue; break;\n//           case 'Ca': ca = roundedValue; break;\n//         }\n//       }\n\n//       const limits = elementResult?.ResultValueLimits?.[0]?.ResultValueLimit || [];\n//       limits.forEach(limit => {\n//         const type = limit?.$?.Type;\n//         const val = parseFloat(limit?._);\n//         if (isNaN(val)) return;\n\n//         if (statType === 'Reported') {\n//           if (type === 'LowerWarningLimit') {\n//             switch (elementName) {\n//               case 'Si': min_si = val; break;\n//               case 'Mg': min_mg = val; break;\n//               case 'Fe': min_fe = val; break;\n//               case 'Ti': min_ti = val; break;\n//               case 'Sr': min_sr = val; break;\n//               case 'Ca': min_ca = val; break;\n//             }\n//           } else if (type === 'UpperWarningLimit') {\n//             switch (elementName) {\n//               case 'Si': max_si = val; break;\n//               case 'Mg': max_mg = val; break;\n//               case 'Fe': max_fe = val; break;\n//               case 'Ti': max_ti = val; break;\n//               case 'Sr': max_sr = val; break;\n//               case 'Ca': max_ca = val; break;\n//             }\n//           } else if (type === 'LowerAcceptanceLimit') {\n//             switch (elementName) {\n//               case 'Si': if (min_si === 0) min_si = val; break;\n//               case 'Mg': if (min_mg === 0) min_mg = val; break;\n//               case 'Fe': if (min_fe === 0) min_fe = val; break;\n//               case 'Ti': if (min_ti === 0) min_ti = val; break;\n//               case 'Sr': if (min_sr === 0) min_sr = val; break;\n//               case 'Ca': if (min_ca === 0) min_ca = val; break;\n//             }\n//           } else if (type === 'UpperAcceptanceLimit') {\n//             switch (elementName) {\n//               case 'Si': if (max_si === 0) max_si = val; break;\n//               case 'Mg': if (max_mg === 0) max_mg = val; break;\n//               case 'Fe': if (max_fe === 0) max_fe = val; break;\n//               case 'Ti': if (max_ti === 0) max_ti = val; break;\n//               case 'Sr': if (max_sr === 0) max_sr = val; break;\n//               case 'Ca': if (max_ca === 0) max_ca = val; break;\n//             }\n//           }\n//         }\n//       });\n//     });\n//   });\n\n//   let msgText = '';\n//   const si_status = si >= min_si && si <= max_si || (msgText += 'Si out of range<br>', false);\n//   const mg_status = mg >= min_mg && mg <= max_mg || (msgText += 'Mg out of range<br>', false);\n//   const fe_status = fe >= min_fe && fe <= max_fe || (msgText += 'Fe out of range<br>', false);\n//   const ti_status = ti >= min_ti && ti <= max_ti || (msgText += 'Ti out of range<br>', false);\n//   const sr_status = sr >= min_sr && sr <= max_sr || (msgText += 'Sr out of range<br>', false);\n//   const ca_status = ca >= min_ca && ca <= max_ca || (msgText += 'Ca out of range<br>', false);\n//   const whole_status = si_status && mg_status && fe_status && ti_status && sr_status && ca_status;\n\n//   logToFile(`XML processing completed for sample ${sample_id} - Status: ${whole_status ? 'PASS' : 'FAIL'}`);\n\n//   msg.data = {\n//     file_data: {\n//       name: slugifiedName,\n//       file_path: destinationPath,\n//       source_machine_id: machineId,\n//       source_path: sourcePath,\n//       method_name, type, sample_id, grade_id, operator, tapping_no,\n//       grade_norm, doc_no, density, batch_no, date_time,\n//       si, mg, fe, ti, sr, ca,\n//       si_min: min_si, mg_min: min_mg, fe_min: min_fe, ti_min: min_ti, sr_min: min_sr, ca_min: min_ca,\n//       si_max: max_si, mg_max: max_mg, fe_max: max_fe, ti_max: max_ti, sr_max: max_sr, ca_max: max_ca,\n//       si_status, mg_status, fe_status, ti_status, sr_status, ca_status,\n//       whole_status, notes: msgText\n//     },\n//     plc_data: {\n//       client_code: '1234',\n//       client_secret: '45678',\n//       data: {\n//         line: sample_id,\n//         boom_berrior_status: whole_status,\n//         si, si_status, mg, mg_status, fe, fe_status,\n//         ti, ti_status, sr, sr_status, ca, ca_status\n//       }\n//     },\n//     sourcePath,\n//     destinationPath,\n//     destinationFolder,\n//     processedFolder: path.join(sourceFolder, 'processed'),\n//     errorFolder: path.join(sourceFolder, 'error')\n//   };\n//   msg.payload = msg.data\n//   fs.mkdirSync(destinationFolder, { recursive: true });\n//   fs.mkdirSync(msg.payload.processedFolder, { recursive: true });\n//   fs.mkdirSync(msg.payload.errorFolder, { recursive: true });\n\n//   return [msg, null];\n// } catch (err) {\n//   logToFile(`XML Processing Error: ${err.message} for file: ${msg.filename}`);\n//   updateFileStatus(null, 'errored', err.message);\n//   node.error('XML Processing Error: ' + err.message, msg);\n//   msg.payload = {\n//     error: 'XML Processing Error',\n//     details: err.message,\n//     file: msg.filename\n//   };\n//   return [null, msg];\n// }\n\nconst fs = global.get('fs');\nconst path = global.get('path');\n\n// Helper functions\nfunction slugify(text) {\n    return text.toString().toLowerCase()\n        .replace(/\\s+/g, '-')\n        .replace(/[^\\w\\-]+/g, '')\n        .replace(/\\-+/g, '-')\n        .replace(/^-+/, '')\n        .replace(/-+$/, '');\n}\n\nfunction getFormattedTimestamp() {\n    const now = new Date();\n    const pad = n => String(n).padStart(2, '0');\n    return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;\n}\n\nfunction getFormattedDateTime(dateStr) {\n    const parsed = new Date(dateStr);\n    const pad = n => String(n).padStart(2, '0');\n    if (!isNaN(parsed)) {\n        return `${parsed.getFullYear()}-${pad(parsed.getMonth()+1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}:${pad(parsed.getSeconds())}`;\n    } else {\n        const now = new Date();\n        return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;\n    }\n}\n\nfunction normalizeSampleID(input) {\n    return input.toString().toUpperCase().replace(/[^A-Z0-9]/g, '');\n}\n\n// Logging helper\nfunction logToFile(message) {\n    const logFile = path.join(msg.config.LOGS_PATH, `xml_process_log_${new Date().toISOString().split('T')[0]}.txt`);\n    const timestamp = new Date().toISOString();\n    const logEntry = `[${timestamp}] ${message}\\n`;\n    try { fs.appendFileSync(logFile, logEntry); } catch (err) { node.warn('Failed to write log: ' + err.message); }\n}\n\ntry {\n    logToFile('------------------- XML Processing Started -------------------');\n\n    const root = msg.payload?.SampleResults;\n    if (!root?.SampleResult?.[0]) {\n        logToFile('Error: Missing SampleResult in XML structure');\n        throw new Error('Missing SampleResult in XML structure');\n    }\n\n    const sampleResult = root.SampleResult[0];\n    const sourcePath = msg.filename || 'unknown';\n    const sourceFolder = msg.config.S2_PATH;\n    const machineId = 2;\n    const destinationFolder = msg.config.STORAGE_BACKUP_PATH;\n\n    const timestamp = getFormattedTimestamp();\n    const originalName = path.parse(sourcePath).name;\n    const slugifiedName = slugify(originalName);\n    const destinationFilename = `${slugifiedName}-${timestamp}.xml`;\n    const destinationPath = path.join(destinationFolder, destinationFilename);\n\n    logToFile(`Processing file: ${sourcePath}`);\n\n    // -----------------------------\n    // Extract top-level info\n    // -----------------------------\n    let date_time = getFormattedDateTime(sampleResult?.$?.RecalculationDateTime);\n    let method_name = sampleResult?.$?.MethodName || '';\n    let type = sampleResult?.$?.Type || '';\n    let sample_id = '', grade_id = '', operator = '', tapping_no = '', grade_norm = '', doc_no = '', density = '', batch_no = '';\n    let si=0, mg=0, fe=0, ti=0, sr=0, ca=0;\n    let min_si=0, min_mg=0, min_fe=0, min_ti=0, min_sr=0, min_ca=0;\n    let max_si=0, max_mg=0, max_fe=0, max_ti=0, max_sr=0, max_ca=0;\n\n    // -----------------------------\n    // Extract SampleIDs\n    // -----------------------------\n    const sampleIDs = sampleResult?.SampleIDs?.[0]?.SampleID || [];\n    sampleIDs.forEach(sd => {\n        const idName = Array.isArray(sd.IDName) ? sd.IDName[0] : sd.IDName;\n        const idValue = Array.isArray(sd.IDValue) ? sd.IDValue[0] : sd.IDValue;\n        if (idName === 'Sample ID') sample_id = normalizeSampleID(idValue);\n        else if(idName==='Grade ID') grade_id=idValue;\n        else if(idName==='Operator') operator=idValue;\n        else if(idName.includes('Tapping')) tapping_no=idValue;\n        else if(idName==='Grade Norm') grade_norm=idValue;\n        else if(idName.includes('Doc.')) doc_no=idValue;\n        else if(idName.includes('Density')) density=idValue;\n        else if(idName.includes('Charging Batch')) batch_no=idValue;\n    });\n\n    // -----------------------------\n    // Extract Elements and limits\n    // -----------------------------\n    const elements = sampleResult?.MeasurementStatistics?.[0]?.Measurement?.[0]?.Elements?.[0]?.Element || [];\n    elements.forEach(el=>{\n        const elName = el?.$?.ElementName;\n        if(!elName || !el.ElementResult) return;\n\n        el.ElementResult.forEach(res=>{\n            const statType = res?.$?.StatType;\n            const resultValue = Array.isArray(res?.ResultValue) ? res.ResultValue[0] : res.ResultValue;\n            const val = parseFloat(resultValue);\n\n            if(statType==='Mean' && !isNaN(val)) {\n                const rounded = Math.round(val*100000)/100000;\n                switch(elName){ case 'Si': si=rounded; break; case 'Mg': mg=rounded; break; case 'Fe': fe=rounded; break; case 'Ti': ti=rounded; break; case 'Sr': sr=rounded; break; case 'Ca': ca=rounded; break; }\n            }\n\n            const limits = res?.ResultValueLimits?.[0]?.ResultValueLimit || [];\n            limits.forEach(l=>{\n                const type = l?.$?.Type;\n                const limitVal = parseFloat(l?._);\n                if(isNaN(limitVal)) return;\n\n                // Apply limits for each type\n                if(statType==='Reported'){\n                    switch(type){\n                        case 'LowerWarningLimit': switch(elName){ case 'Si': min_si=limitVal; break; case 'Mg': min_mg=limitVal; break; case 'Fe': min_fe=limitVal; break; case 'Ti': min_ti=limitVal; break; case 'Sr': min_sr=limitVal; break; case 'Ca': min_ca=limitVal; break; } break;\n                        case 'UpperWarningLimit': switch(elName){ case 'Si': max_si=limitVal; break; case 'Mg': max_mg=limitVal; break; case 'Fe': max_fe=limitVal; break; case 'Ti': max_ti=limitVal; break; case 'Sr': max_sr=limitVal; break; case 'Ca': max_ca=limitVal; break; } break;\n                        case 'LowerAcceptanceLimit': switch(elName){ case 'Si': if(min_si===0) min_si=limitVal; break; case 'Mg': if(min_mg===0) min_mg=limitVal; break; case 'Fe': if(min_fe===0) min_fe=limitVal; break; case 'Ti': if(min_ti===0) min_ti=limitVal; break; case 'Sr': if(min_sr===0) min_sr=limitVal; break; case 'Ca': if(min_ca===0) min_ca=limitVal; break; } break;\n                        case 'UpperAcceptanceLimit': switch(elName){ case 'Si': if(max_si===0) max_si=limitVal; break; case 'Mg': if(max_mg===0) max_mg=limitVal; break; case 'Fe': if(max_fe===0) max_fe=limitVal; break; case 'Ti': if(max_ti===0) max_ti=limitVal; break; case 'Sr': if(max_sr===0) max_sr=limitVal; break; case 'Ca': if(max_ca===0) max_ca=limitVal; break; } break;\n                    }\n                }\n            });\n        });\n    });\n\n    // -----------------------------\n    // Status Calculation\n    // -----------------------------\n    let msgText = '';\n    const si_status = si >= min_si && si <= max_si || (msgText += 'Si out of range<br>', false);\n    const mg_status = mg >= min_mg && mg <= max_mg || (msgText += 'Mg out of range<br>', false);\n    const fe_status = fe >= min_fe && fe <= max_fe || (msgText += 'Fe out of range<br>', false);\n    const ti_status = ti >= min_ti && ti <= max_ti || (msgText += 'Ti out of range<br>', false);\n    const sr_status = sr >= min_sr && sr <= max_sr || (msgText += 'Sr out of range<br>', false);\n    const ca_status = ca >= min_ca && ca <= max_ca || (msgText += 'Ca out of range<br>', false);\n    const whole_status = si_status && mg_status && fe_status && ti_status && sr_status && ca_status;\n\n    // -----------------------------\n    // Processed folder copy\n    // -----------------------------\n    const processedFolder = path.join(sourceFolder,'processed');\n    fs.mkdirSync(processedFolder,{recursive:true});\n    logToFile(`Processed folder ensured: ${processedFolder}`);\n\n    if(!fs.existsSync(destinationPath)){\n        const processedFile = path.join(processedFolder,destinationFilename);\n        fs.copyFileSync(sourcePath,processedFile);\n        logToFile(`File copied to processed folder: ${processedFile}`);\n    } else {\n        logToFile('File already exists in storage_backup, skipping processed copy');\n    }\n\n    // -----------------------------\n    // Final msg.data\n    // -----------------------------\n    msg.data = {\n        file_data: {\n            name: slugifiedName, file_path: destinationPath, source_machine_id: machineId, source_path: sourcePath,\n            method_name, type, sample_id, grade_id, operator, tapping_no, grade_norm, doc_no, density, batch_no, date_time,\n            si, mg, fe, ti, sr, ca,\n            si_min: min_si, mg_min: min_mg, fe_min: min_fe, ti_min: min_ti, sr_min: min_sr, ca_min: min_ca,\n            si_max: max_si, mg_max: max_mg, fe_max: max_fe, ti_max: max_ti, sr_max: max_sr, ca_max: max_ca,\n            si_status, mg_status, fe_status, ti_status, sr_status, ca_status,\n            whole_status, notes: msgText\n        },\n        plc_data: {\n            client_code:'1234', client_secret:'45678',\n            data:{\n                line:sample_id,\n                boom_berrior_status:whole_status,\n                si, si_status, mg, mg_status, fe, fe_status,\n                ti, ti_status, sr, sr_status, ca, ca_status\n            }\n        },\n        sourcePath, destinationPath, processedFolder\n    };\n\n    msg.payload = msg.data;\n    logToFile('Data Object:\\n' + JSON.stringify(msg.data.file_data, null, 2));\n    logToFile('XML Processing Completed Successfully');\n    return [msg, null];\n\n} catch(err){\n    logToFile('XML Processing Error: '+err.message);\n    node.error('XML Processing Error: '+err.message, msg);\n    msg.payload = {error:'XML Processing Error', details:err.message, file:msg.filename};\n    return [null, msg];\n}\n\n",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1810,
+        "y": 3320,
+        "wires": [
+            [
+                "75656519432b5b3b",
+                "2d55517cc602d400"
+            ],
+            [
+                "cf5fd62fcf517d44"
+            ]
+        ]
+    },
+    {
+        "id": "061b98ffee580eb9",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Set Data for Write PLC",
+        "func": "try {\n  const row = msg.payload?.[0]; // Get the first row from result array\n\n  if (!row) {\n    throw new Error('No data returned from DB query');\n  }\n\n  // Assign data to msg.data.file_data\n  msg.Data = {\n      id:row.id,\n      method_name: row.method_name,\n      type: row.type,\n      sample_id: row.sample_id,\n      grade_id: row.grade_id,\n      operator: row.operator,\n      tapping_no: row.tapping_no,\n      grade_norm: row.grade_norm,\n      doc_no: row.doc_no,\n      density: row.density,\n      batch_no: row.batch_no,\n      date_time: row.file_date_time,\n      si: row.si,\n      mg: row.mg,\n      fe: row.fe,\n      ti: row.ti,\n      sr: row.sr,\n      ca: row.ca,\n      si_min: row.si_min,\n      mg_min: row.mg_min,\n      fe_min: row.fe_min,\n      ti_min: row.ti_min,\n      sr_min: row.sr_min,\n      ca_min: row.ca_min,\n      si_max: row.si_max,\n      mg_max: row.mg_max,\n      fe_max: row.fe_max,\n      ti_max: row.ti_max,\n      sr_max: row.sr_max,\n      ca_max: row.ca_max,\n      si_status: row.si_status,\n      mg_status: row.mg_status,\n      fe_status: row.fe_status,\n      ti_status: row.ti_status,\n      sr_status: row.sr_status,\n      ca_status: row.ca_status,\n      whole_status: row.whole_status,\n      notes: row.notes,\n      status: row.status,\n      line:row.line\n    };\n  msg.params = [\n    row.id\n  ];\n  return msg;\n\n} catch (err) {\n  node.error(\"Data Extraction Error: \" + err.message, msg);\n  msg.payload = { error: \"Data Extraction Error\", details: err.message };\n  return [null, msg];\n}\n",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 480,
+        "wires": [
+            [
+                "a72ac69f400b0911",
+                "55f7aec34db321ba",
+                "e9385f09db2acdfd",
+                "38767661586a04ac",
+                "b8ad9277cb7fa404",
+                "51547839d7963aaa",
+                "9964f8a4caa17fd7",
+                "4d92c5959d30c39c",
+                "02c6a3c24f5d6816",
+                "9b3fe1b808df5a15",
+                "c417bb7c4eda8f39",
+                "11406d5ee9a29e0f",
+                "726fd4b9e5b9da1e",
+                "6f31466e604ca896",
+                "e06a40cf8e2bbcdb"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "a72ac69f400b0911",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SI Value",
+        "func": "const Displayvalue = msg.Data;\n\nif (Displayvalue) {\n    const siValue = Displayvalue?.si;\n\n    if (siValue === undefined || siValue === null || isNaN(siValue)) {\n        node.error(\"SI value is missing or invalid.\");\n        msg.payload = {};\n        return msg;\n    }\n\n    msg.payload = Number(siValue);\n    return msg;\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 420,
+        "wires": [
+            [
+                "66ee855afe6423c3",
+                "adb17004731fcbd0"
+            ]
+        ]
+    },
+    {
+        "id": "9964f8a4caa17fd7",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract CA Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst caValue = Displayvalue?.ca || null;\n\nif (caValue === null) {\n    node.error(\"CA value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(caValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 620,
+        "wires": [
+            [
+                "c67d186a5820877a"
+            ]
+        ]
+    },
+    {
+        "id": "38767661586a04ac",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract MG Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst mgValue = Displayvalue.mg || null;\n\nif (mgValue === null) {\n    node.error(\"Mg value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(mgValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 500,
+        "wires": [
+            [
+                "d38d8c32a5996eb2"
+            ]
+        ]
+    },
+    {
+        "id": "b8ad9277cb7fa404",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract TI Value",
+        "func": "const Displayvalue = msg.Data;\n\nif (Displayvalue) {\n    const tiValue = Displayvalue?.ti;\n\n    if (tiValue === undefined || tiValue === null || isNaN(tiValue)) {\n        node.error(\"TI value is missing or invalid.\");\n        msg.payload = {};\n        return msg;\n    }\n\n    msg.payload = Number(tiValue);\n    return msg;\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 460,
+        "wires": [
+            [
+                "d537fd01d656ae64"
+            ]
+        ]
+    },
+    {
+        "id": "51547839d7963aaa",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract FE Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst feValue = Displayvalue?.fe || null;\n\nif (feValue === null) {\n    node.error(\"FE value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(feValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 580,
+        "wires": [
+            [
+                "14b401186110fd9a"
+            ]
+        ]
+    },
+    {
+        "id": "e9385f09db2acdfd",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SR Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst srValue = Displayvalue.sr || null;\n\nif (srValue === null) {\n    node.error(\"SR value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(srValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 540,
+        "wires": [
+            [
+                "e0db026e35602295"
+            ]
+        ]
+    },
+    {
+        "id": "4d92c5959d30c39c",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract Line Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst lineValue = Displayvalue?.sample_id || null;\n\nif (lineValue === null) {\n    node.error(\"Line value is missing or invalid.\");\n    return null;\n}\n    if (lineValue === \"GBF1\"){\n        msg.payload = 1\n    }\n    if (lineValue === \"GBF2\") {\n        msg.payload = 2\n    }\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 660,
+        "wires": [
+            [
+                "1cd107ba004a4c57"
+            ]
+        ]
+    },
+    {
+        "id": "e06a40cf8e2bbcdb",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SI_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst si_status = Displayvalue?.si_status || false;\n\nif (si_status === null) {\n    node.error(\"si_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = si_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 700,
+        "wires": [
+            [
+                "9b7e6ee9ed737058"
+            ]
+        ]
+    },
+    {
+        "id": "02c6a3c24f5d6816",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract MG_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\n    const mg_status = Displayvalue?.mg_status || false;\n\nif (mg_status === null) {\n    node.error(\"mg_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = mg_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 740,
+        "wires": [
+            [
+                "1f18f709d62c29eb"
+            ]
+        ]
+    },
+    {
+        "id": "6f31466e604ca896",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract FE_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst fe_status = Displayvalue?.fe_status || false;\n\nif (fe_status === null) {\n    node.error(\"fe_status value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = fe_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 780,
+        "wires": [
+            [
+                "f6bd50e386f0c09a"
+            ]
+        ]
+    },
+    {
+        "id": "c417bb7c4eda8f39",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract TI_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst ti_status = Displayvalue?.ti_status || false;\n\nif (ti_status === null) {\n    node.error(\"ti_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = ti_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 770,
+        "y": 820,
+        "wires": [
+            [
+                "edf5e8b493900a35"
+            ]
+        ]
+    },
+    {
+        "id": "9b3fe1b808df5a15",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SR_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst sr_status = Displayvalue?.sr_status || false;\n\nif (sr_status === null) {\n    node.error(\"sr_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = sr_status\nreturn msg;\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 860,
+        "wires": [
+            [
+                "2bba15f42aee229e"
+            ]
+        ]
+    },
+    {
+        "id": "726fd4b9e5b9da1e",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract CA_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst ca_status = Displayvalue?.ca_status || false;\n\nif (ca_status === null) {\n    node.error(\"ca_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = ca_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 900,
+        "wires": [
+            [
+                "6bd147fea2120432"
+            ]
+        ]
+    },
+    {
+        "id": "11406d5ee9a29e0f",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract  BOOM_BARRIER_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\n    const boom_berrior_status = Displayvalue?.whole_status || false;\n\nif (boom_berrior_status === null) {\n    node.error(\"boom_berrior_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = boom_berrior_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 940,
+        "wires": [
+            [
+                "1e9c0489797d1ffd"
+            ]
+        ]
+    },
+    {
+        "id": "55f7aec34db321ba",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Send Request 22",
+        "func": "msg.payload = 22;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 980,
+        "wires": [
+            [
+                "19eaee3d58feee20",
+                "7fc8c8d32925fa17"
+            ]
+        ]
+    },
+    {
+        "id": "7fc8c8d32925fa17",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "22 to 11",
+        "func": "// // let value = msg.payload;\n// // let params = msg.params[0];\n// // if (value === 22) {\n// //     msg.params = params;\n// //     msg.payload = 11;\n// // } else {\n// //     msg.params = {};\n// // }\n\n// // return msg;\n// let value = msg.payload;\n\n// // Safely get the first param value if available\n// let paramValue = (Array.isArray(msg.params) && msg.params.length > 0) ? msg.params[0] : null;\n\n// if (value === 22) {\n//     msg.params = [paramValue];\n//     msg.payload = 11;\n//     msg.refresh = true;\n//     return[msg.params, msg.refresh, msg.payload];\n// } else {\n//     msg.params = {};\n//     msg.refresh = false;\n//     return[msg.params, msg.refresh, null];\n// }\nlet value = msg.payload;\nlet paramValue = (Array.isArray(msg.params) && msg.params.length > 0) ? msg.params[0] : null;\nlet updateStatusMsg = null;\nlet refreshMsg = null;\nlet s7OutputMsg = null;\n\nif (value === 22) {\n    updateStatusMsg = {\n        payload: null,\n        params: [paramValue]\n    };\n\n    refreshMsg = {\n        payload: { refresh: true }\n    };\n\n    s7OutputMsg = {\n        payload: 11\n    };\n} else {\n    // No DB update for values other than 22\n    refreshMsg = {\n        payload: { refresh: false }\n    };\n\n    s7OutputMsg = {\n        payload: null\n    };\n}\n\n// return 3 outputs: [Update DB], [Refresh Page], [Write to S7]\nreturn [updateStatusMsg, refreshMsg, s7OutputMsg];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1560,
+        "y": 980,
+        "wires": [
+            [
+                "253a74b960ccc4fa",
+                "c7af3933d6611f31"
+            ],
+            [
+                "efabba898131c395"
+            ],
+            [
+                "9b1c8468a86de8f8"
+            ]
+        ]
+    },
+    {
+        "id": "adb17004731fcbd0",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 820,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "546751b6879d0584",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Make Folder Path with file",
+        "func": "const folder = msg.config?.STORAGE_BACKUP_PATH;\n\nmsg.payload = msg.files.map(file => {\n    return {\n        fullpath: folder + '\\\\' + file,\n        filename: file\n    };\n});\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 3260,
+        "wires": [
+            [
+                "8d2c2d5086e8d0d2",
+                "32986e266b4feccc"
+            ]
+        ]
+    },
+    {
+        "id": "8d2c2d5086e8d0d2",
+        "type": "split",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Split the Files",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 900,
+        "y": 3240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "32986e266b4feccc",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 2",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 900,
+        "y": 3320,
+        "wires": []
+    },
+    {
+        "id": "9e6246f309eb5116",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 5",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 620,
+        "y": 3340,
+        "wires": []
+    },
+    {
+        "id": "e0f21fa633540c2d",
+        "type": "split",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Split the Files",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 900,
+        "y": 3420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5a45e205c040afb7",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Make Folder Path with file",
+        "func": "const folder = msg.config?.STORAGE_BACKUP_PATH;\n\nmsg.payload = msg.files.map(file => {\n    return {\n        fullpath: folder + '\\\\' + file,\n        filename: file\n    };\n});\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 670,
+        "y": 3420,
+        "wires": [
+            [
+                "e0f21fa633540c2d",
+                "32986e266b4feccc"
+            ]
+        ]
+    },
+    {
+        "id": "18d7fb764a13fa1a",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Set Configuration",
+        "func": "try {\n  const row = msg.payload?.[0]; // Get the first row from result array\n\n  if (!row) {\n    return [null, msg];\n  }\n\n  // Assign data to msg.data.file_data\n  msg.Data = {\n      id:row.id,\n      method_name: row.method_name,\n      type: row.type,\n      sample_id: row.sample_id,\n      grade_id: row.grade_id,\n      operator: row.operator,\n      tapping_no: row.tapping_no,\n      grade_norm: row.grade_norm,\n      doc_no: row.doc_no,\n      density: row.density,\n      batch_no: row.batch_no,\n      date_time: row.file_date_time,\n      si: row.si,\n      mg: row.mg,\n      fe: row.fe,\n      ti: row.ti,\n      sr: row.sr,\n      ca: row.ca,\n      si_min: row.si_min,\n      mg_min: row.mg_min,\n      fe_min: row.fe_min,\n      ti_min: row.ti_min,\n      sr_min: row.sr_min,\n      ca_min: row.ca_min,\n      si_max: row.si_max,\n      mg_max: row.mg_max,\n      fe_max: row.fe_max,\n      ti_max: row.ti_max,\n      sr_max: row.sr_max,\n      ca_max: row.ca_max,\n      si_status: row.si_status,\n      mg_status: row.mg_status,\n      fe_status: row.fe_status,\n      ti_status: row.ti_status,\n      sr_status: row.sr_status,\n      ca_status: row.ca_status,\n      whole_status: row.whole_status,\n      notes: row.notes,\n      status: row.status\n  };\n  msg.params = [\n    row.id\n  ];\n  return [msg,null];\n\n} catch (err) {\n  node.error(\"Data Extraction Error: \" + err.message, msg);\n  msg.payload = { error: \"Data Extraction Error\", details: err.message };\n  return [null, msg];\n}\n",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 490,
+        "y": 1140,
+        "wires": [
+            [
+                "c4f65cc2bcbbdeee",
+                "79377fd8c09a3dac",
+                "22ec5701b9f919b4",
+                "cd56f3660e62266f",
+                "0c23b2dd9b9d748d",
+                "dee47d5ea2574cbe",
+                "cbf868ef7cb1903a",
+                "8ec3b8f88f1324a7",
+                "c8b852ef5407ad9a",
+                "6d795ae407ac4125",
+                "909615a7daa2bba1",
+                "73afbaa77392e678",
+                "8f4fe38cc63cc9dc",
+                "05e45527cc7fcb4c",
+                "0895662a283e0d2c",
+                "e983c467b8850f23"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "c4f65cc2bcbbdeee",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SI Value",
+        "func": "const Displayvalue = msg.Data;\n\nif (Displayvalue) {\n    const siValue = Displayvalue?.si;\n\n    if (siValue === undefined || siValue === null || isNaN(siValue)) {\n        node.error(\"SI value is missing or invalid.\");\n        msg.payload = {};\n        return msg;\n    }\n\n    msg.payload = Number(siValue);\n    return msg;\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 1160,
+        "wires": [
+            [
+                "584d42b65db5cf9c"
+            ]
+        ]
+    },
+    {
+        "id": "dee47d5ea2574cbe",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract CA Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\n    const caValue = Displayvalue?.ca || null;\n\nif (caValue === null) {\n    node.error(\"CA value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(caValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 1360,
+        "wires": [
+            [
+                "a910eebf43074f2f"
+            ]
+        ]
+    },
+    {
+        "id": "22ec5701b9f919b4",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract MG Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\n    const mgValue = Displayvalue?.mg || null;\n\nif (mgValue === null) {\n    node.error(\"Mg value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(mgValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 1240,
+        "wires": [
+            [
+                "4c703aa6dc999ade"
+            ]
+        ]
+    },
+    {
+        "id": "79377fd8c09a3dac",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract TI Value",
+        "func": "const Displayvalue = msg.Data;\n\nif (Displayvalue) {\n    const tiValue = Displayvalue?.ti;\n\n    if (tiValue === undefined || tiValue === null || isNaN(tiValue)) {\n        node.error(\"TI value is missing or invalid.\");\n        msg.payload = {};\n        return msg;\n    }\n\n    msg.payload = Number(tiValue);\n    return msg;\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 1200,
+        "wires": [
+            [
+                "fec72ae0a77ea28b"
+            ]
+        ]
+    },
+    {
+        "id": "0c23b2dd9b9d748d",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract FE Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst feValue = Displayvalue?.fe || null;\n\nif (feValue === null) {\n    node.error(\"FE value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(feValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 1320,
+        "wires": [
+            [
+                "dc26f626d718930b"
+            ]
+        ]
+    },
+    {
+        "id": "cd56f3660e62266f",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SR Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst srValue = Displayvalue?.sr || null;\n\nif (srValue === null) {\n    node.error(\"SR value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(srValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 1280,
+        "wires": [
+            [
+                "202ec30cdd15e675"
+            ]
+        ]
+    },
+    {
+        "id": "cbf868ef7cb1903a",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract Line Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst lineValue = Displayvalue?.sample_id || null;\n\nif (lineValue === null) {\n    node.error(\"Line value is missing or invalid.\");\n    return null;\n}\n    if (lineValue === \"GBF1\"){\n        msg.payload = 1\n    }\n    if (lineValue === \"GBF2\") {\n        msg.payload = 2\n    }\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 1400,
+        "wires": [
+            [
+                "c765f56d92158cbf"
+            ]
+        ]
+    },
+    {
+        "id": "8ec3b8f88f1324a7",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SI_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst si_status = Displayvalue?.si_status || false;\n\nif (si_status === null) {\n    node.error(\"si_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = si_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 1440,
+        "wires": [
+            [
+                "55a3ac517695541d"
+            ]
+        ]
+    },
+    {
+        "id": "c8b852ef5407ad9a",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract MG_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\n    const mg_status = Displayvalue?.mg_status || false;\n\nif (mg_status === null) {\n    node.error(\"mg_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = mg_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 1480,
+        "wires": [
+            [
+                "6909b3ecdc1e25bc"
+            ]
+        ]
+    },
+    {
+        "id": "6d795ae407ac4125",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract FE_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst fe_status = Displayvalue?.fe_status || false;\n\nif (fe_status === null) {\n    node.error(\"fe_status value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = fe_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 1520,
+        "wires": [
+            [
+                "fd2fac37b5c3347d"
+            ]
+        ]
+    },
+    {
+        "id": "909615a7daa2bba1",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract TI_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst ti_status = Displayvalue?.ti_status || false;\n\nif (ti_status === null) {\n    node.error(\"ti_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = ti_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 1560,
+        "wires": [
+            [
+                "10de9e5b0b03f383"
+            ]
+        ]
+    },
+    {
+        "id": "73afbaa77392e678",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SR_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst sr_status = Displayvalue?.sr_status || false;\n\nif (sr_status === null) {\n    node.error(\"sr_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = sr_status\nreturn msg;\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 1600,
+        "wires": [
+            [
+                "35073f5e8f5006a0"
+            ]
+        ]
+    },
+    {
+        "id": "8f4fe38cc63cc9dc",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract CA_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst ca_status = Displayvalue?.ca_status || false;\n\nif (ca_status === null) {\n    node.error(\"ca_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = ca_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 1640,
+        "wires": [
+            [
+                "cad40785f0184e6b"
+            ]
+        ]
+    },
+    {
+        "id": "05e45527cc7fcb4c",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract  BOOM_BARRIER_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\n    const boom_berrior_status = Displayvalue?.whole_status || false;\n\nif (boom_berrior_status === null) {\n    node.error(\"boom_berrior_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = boom_berrior_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 800,
+        "y": 1680,
+        "wires": [
+            [
+                "cb7f59bfce0b595b"
+            ]
+        ]
+    },
+    {
+        "id": "0895662a283e0d2c",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Send Request 22",
+        "func": "msg.payload = 22;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 1720,
+        "wires": [
+            [
+                "d93ebb5914071923",
+                "49a1ecbc549bde93"
+            ]
+        ]
+    },
+    {
+        "id": "e983c467b8850f23",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 3",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 1120,
+        "wires": []
+    },
+    {
+        "id": "48fd24c377b19a7c",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Set Configuration",
+        "func": "try {\n  const row = msg.payload?.[0]; // Get the first row from result array\n\n  if (!row) {\n    return [null, msg];\n  }\n\n  // Assign data to msg.data.file_data\n  msg.Data = {\n      id:row.id,\n      method_name: row.method_name,\n      type: row.type,\n      sample_id: row.sample_id,\n      grade_id: row.grade_id,\n      operator: row.operator,\n      tapping_no: row.tapping_no,\n      grade_norm: row.grade_norm,\n      doc_no: row.doc_no,\n      density: row.density,\n      batch_no: row.batch_no,\n      date_time: row.file_date_time,\n      si: row.si,\n      mg: row.mg,\n      fe: row.fe,\n      ti: row.ti,\n      sr: row.sr,\n      ca: row.ca,\n      si_min: row.si_min,\n      mg_min: row.mg_min,\n      fe_min: row.fe_min,\n      ti_min: row.ti_min,\n      sr_min: row.sr_min,\n      ca_min: row.ca_min,\n      si_max: row.si_max,\n      mg_max: row.mg_max,\n      fe_max: row.fe_max,\n      ti_max: row.ti_max,\n      sr_max: row.sr_max,\n      ca_max: row.ca_max,\n      si_status: row.si_status,\n      mg_status: row.mg_status,\n      fe_status: row.fe_status,\n      ti_status: row.ti_status,\n      sr_status: row.sr_status,\n      ca_status: row.ca_status,\n      whole_status: row.whole_status,\n      notes: row.notes,\n      status: row.status\n  };\n  msg.params = [\n    row.id\n  ];\n  return [msg,null];\n\n} catch (err) {\n  node.error(\"Data Extraction Error: \" + err.message, msg);\n  msg.payload = { error: \"Data Extraction Error\", details: err.message };\n  return [null, msg];\n}\n",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 1860,
+        "wires": [
+            [
+                "a36c67a10f77217e",
+                "ec9d6b4e76339868",
+                "fb44bfee30fb1330",
+                "bbcef5e69b762fa0",
+                "dfc5ab04e065ced2",
+                "402fe4d2caa0462b",
+                "13dc88e1c18cad91",
+                "0e55de0ef992050b",
+                "fdba8bac99aa50f7",
+                "f75144130e668d65",
+                "c63bb7bfab8884b9",
+                "02f6210fa620d1c8",
+                "29a681045caa5cf4",
+                "1941537ccecdb1a8",
+                "32df5e0d58820676",
+                "c67526c11547eef9"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "a36c67a10f77217e",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SI Value",
+        "func": "const Displayvalue = msg.Data;\nif(Displayvalue){\n    const siValue = Displayvalue?.si || null;\n\nif (siValue === null) {\n    node.error(\"SI value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(siValue)\nreturn msg;\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 1900,
+        "wires": [
+            [
+                "5bcd250fc3ccb3c2"
+            ]
+        ]
+    },
+    {
+        "id": "402fe4d2caa0462b",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract CA Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst caValue = Displayvalue?.ca || null;\n\nif (caValue === null) {\n    node.error(\"CA value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(caValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 2100,
+        "wires": [
+            [
+                "88e1d0d50dc617ee"
+            ]
+        ]
+    },
+    {
+        "id": "fb44bfee30fb1330",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract MG Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst mgValue = Displayvalue?.mg || null;\n\nif (mgValue === null) {\n    node.error(\"Mg value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(mgValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 1980,
+        "wires": [
+            [
+                "533c0ce345e78bd6"
+            ]
+        ]
+    },
+    {
+        "id": "ec9d6b4e76339868",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract TI Value",
+        "func": "const Displayvalue = msg.Data;\n\nif (Displayvalue) {\n    const tiValue = Displayvalue?.ti;\n\n    if (tiValue === undefined || tiValue === null || isNaN(tiValue)) {\n        node.error(\"TI value is missing or invalid.\");\n        msg.payload = {};\n        return msg;\n    }\n\n    msg.payload = Number(tiValue);\n    return msg;\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 1940,
+        "wires": [
+            [
+                "149c5c91d7f64a7a"
+            ]
+        ]
+    },
+    {
+        "id": "dfc5ab04e065ced2",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract FE Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst feValue = Displayvalue?.fe || null;\n\nif (feValue === null) {\n    node.error(\"FE value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(feValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 2060,
+        "wires": [
+            [
+                "83cbea566d56ce16"
+            ]
+        ]
+    },
+    {
+        "id": "bbcef5e69b762fa0",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SR Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst srValue = Displayvalue?.sr || null;\n\nif (srValue === null) {\n    node.error(\"SR value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = Number(srValue)\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 2020,
+        "wires": [
+            [
+                "d4814c4a8f37f291"
+            ]
+        ]
+    },
+    {
+        "id": "13dc88e1c18cad91",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract Line Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst lineValue = Displayvalue?.sample_id || null;\n\nif (lineValue === null) {\n    node.error(\"Line value is missing or invalid.\");\n    return null;\n}\n    if (lineValue === \"GBF1\"){\n        msg.payload = 1\n    }\n    if (lineValue === \"GBF2\") {\n        msg.payload = 2\n    }\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 2140,
+        "wires": [
+            [
+                "172b509c5142e8ce"
+            ]
+        ]
+    },
+    {
+        "id": "0e55de0ef992050b",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SI_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst si_status = Displayvalue?.si_status || false;\n\nif (si_status === null) {\n    node.error(\"si_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = si_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 2180,
+        "wires": [
+            [
+                "41562246fb2cf4ac"
+            ]
+        ]
+    },
+    {
+        "id": "fdba8bac99aa50f7",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract MG_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\n    const mg_status = Displayvalue?.mg_status || false;\n\nif (mg_status === null) {\n    node.error(\"mg_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = mg_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 2220,
+        "wires": [
+            [
+                "bdb7c28769677e30"
+            ]
+        ]
+    },
+    {
+        "id": "f75144130e668d65",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract FE_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst fe_status = Displayvalue?.fe_status || false;\n\nif (fe_status === null) {\n    node.error(\"fe_status value is missing or invalid.\");\n    return null;\n}\n\nmsg.payload = fe_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 2260,
+        "wires": [
+            [
+                "a15adc9ed845a0f0"
+            ]
+        ]
+    },
+    {
+        "id": "c63bb7bfab8884b9",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract TI_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst ti_status = Displayvalue?.ti_status || false;\n\nif (ti_status === null) {\n    node.error(\"ti_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = ti_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 750,
+        "y": 2300,
+        "wires": [
+            [
+                "3ac58fc71d24840f"
+            ]
+        ]
+    },
+    {
+        "id": "02f6210fa620d1c8",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract SR_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst sr_status = Displayvalue?.sr_status || false;\n\nif (sr_status === null) {\n    node.error(\"sr_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = sr_status\nreturn msg;\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 2340,
+        "wires": [
+            [
+                "939a9440f2d84e84"
+            ]
+        ]
+    },
+    {
+        "id": "29a681045caa5cf4",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract CA_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\nconst ca_status = Displayvalue?.ca_status || false;\n\nif (ca_status === null) {\n    node.error(\"ca_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = ca_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 2380,
+        "wires": [
+            [
+                "aa9d14d242590e82"
+            ]
+        ]
+    },
+    {
+        "id": "1941537ccecdb1a8",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract  BOOM_BARRIER_STATUS Value",
+        "func": "const Displayvalue = msg.Data\nif(Displayvalue){\n    const boom_berrior_status = Displayvalue?.whole_status || false;\n\nif (boom_berrior_status === null) {\n    node.error(\"boom_berrior_status value is missing or invalid.\");\n    return false;\n}\n\nmsg.payload = boom_berrior_status\nreturn msg;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 800,
+        "y": 2420,
+        "wires": [
+            [
+                "08d998345050777d"
+            ]
+        ]
+    },
+    {
+        "id": "32df5e0d58820676",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Send Request 22",
+        "func": "msg.payload = 22;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 2460,
+        "wires": [
+            [
+                "abc840eccb6f901a",
+                "d702ec57078a9459"
+            ]
+        ]
+    },
+    {
+        "id": "c67526c11547eef9",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 1860,
+        "wires": []
+    },
+    {
+        "id": "9006736c9c158962",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "debug 6",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 3940,
+        "y": 3220,
+        "wires": []
+    },
+    {
+        "id": "5c4f750f5fdd952b",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 7",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 620,
+        "y": 3500,
+        "wires": []
+    },
+    {
+        "id": "e5f6539788c5a746",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "Trigger 5 second",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 130,
+        "y": 280,
+        "wires": [
+            [
+                "e61049a0c78287f9"
+            ]
+        ]
+    },
+    {
+        "id": "223939b20a4be0b4",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Extract Data for Dashboard",
+        "func": "try {\n  const rows = msg.payload;\n\n  if (!Array.isArray(rows) || rows.length === 0) {\n    throw new Error('No data returned from DB query');\n  }\n\n  const sampleGroups = {};\n\n  for (const row of rows) {\n    const sid = row.sample_id;\n\n    if (!sampleGroups[sid]) {\n      sampleGroups[sid] = {\n        passCount: 0,\n        failCount: 0,\n        lastRecord: row\n      };\n    }\n\n    // Count pass/fail\n    if (row.whole_status === true) {\n      sampleGroups[sid].passCount++;\n    } else {\n      sampleGroups[sid].failCount++;\n    }\n\n    // Update to latest record if newer\n    if (\n      !sampleGroups[sid].lastRecord ||\n      new Date(row.file_date_time) > new Date(sampleGroups[sid].lastRecord.file_date_time)\n    ) {\n      sampleGroups[sid].lastRecord = row;\n    }\n  }\n\n  // Final output array\n  const final = Object.entries(sampleGroups).map(([sample_id, group]) => {\n    const row = group.lastRecord;\n    return {\n      sample_id,\n      file_date_time: row.file_date_time,\n      method_name: row.method_name,\n      type: row.type,\n      operator: row.operator,\n      batch_no: row.batch_no,\n      density: row.density,\n      status: row.whole_status ? \"PASS\" : \"FAIL\",\n      passCount: group.passCount,\n      failCount: group.failCount,\n\n      // Chemistry values\n      si: row.si,\n      mg: row.mg,\n      fe: row.fe,\n      ti: row.ti,\n      sr: row.sr,\n      ca: row.ca,\n\n      // Chemistry statuses\n      si_status: row.si_status,\n      mg_status: row.mg_status,\n      fe_status: row.fe_status,\n      ti_status: row.ti_status,\n      sr_status: row.sr_status,\n      ca_status: row.ca_status\n    };\n  });\n\n  msg.payload = final;\n  return msg;\n\n} catch (err) {\n  node.error(\"Data Grouping Error: \" + err.message, msg);\n  msg.payload = { error: \"Data Grouping Error\", details: err.message };\n  return [null, msg];\n}\n",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 280,
+        "wires": [
+            [
+                "13afdd3199be6456",
+                "f013b9f3011f1874"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "f013b9f3011f1874",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 8",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 880,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "5bbcda2a72cdf664",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Check s1 Folder Availability",
+        "func": "const fs = global.get('fs');\ntry {\n  fs.accessSync(msg.config.S1_PATH, fs.constants.R_OK);\n  msg.s1status = { folder: 's1', status: 'Available', color: 'green' };\n} catch (err) {\n  msg.s1status = { folder: 's1', status: 'Unavailable', color: 'red', error: err.message };\n}\ntry {\n  fs.accessSync(msg.config.S2_PATH, fs.constants.R_OK);\n  msg.s2status = { folder: 's2', status: 'Available', color: 'green' };\n} catch (err) {\n  msg.s2status = { folder: 's2', status: 'Unavailable', color: 'red' };\n}\nif (msg.error) {\n    msg.plcstatus = {\n        component: 'plc',\n        status: 'connected',\n        color: 'green'\n    };\n    \n} else {\n    msg.plcstatus = {\n        component: 'plc',\n        status: 'Disconnected',\n        color: 'red',\n        message: typeof msg === \"string\" ? msg : (msg.error?.message || \"PLC is offline or unreachable\")\n    };\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 180,
+        "y": 3360,
+        "wires": [
+            [
+                "06e743e0a4dd34b4",
+                "d8a133bb7fa6b08d"
+            ]
+        ]
+    },
+    {
+        "id": "114e5837e83fdd4b",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Trigger per second",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 140,
+        "y": 320,
+        "wires": [
+            [
+                "0f5894410c85455a"
+            ]
+        ]
+    },
+    {
+        "id": "36153024bec24f2f",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Set Response for UI",
+        "func": "// try {\n//   const row = msg.payload?.[0]; // Get the first row from result array\n//   const rowlength = row.length;\n//   if (!row) {\n//     throw new Error('No data returned from DB query');\n//   }\n//   msg.data = {};\n//   if(msg.data.length == rowlength){\n//     return [null, null];\n//   }\n  \n//   // Assign data to msg.data.file_data\n//   msg.data = {\n//     file_data: {\n//       id:row.id,\n//       method_name: row.method_name,\n//       type: row.type,\n//       sample_id: row.sample_id,\n//       grade_id: row.grade_id,\n//       operator: row.operator,\n//       tapping_no: row.tapping_no,\n//       grade_norm: row.grade_norm,\n//       doc_no: row.doc_no,\n//       density: row.density,\n//       batch_no: row.batch_no,\n//       date_time: row.file_date_time,\n//       si: row.si,\n//       mg: row.mg,\n//       fe: row.fe,\n//       ti: row.ti,\n//       sr: row.sr,\n//       ca: row.ca,\n//       si_min: row.si_min,\n//       mg_min: row.mg_min,\n//       fe_min: row.fe_min,\n//       ti_min: row.ti_min,\n//       sr_min: row.sr_min,\n//       ca_min: row.ca_min,\n//       si_max: row.si_max,\n//       mg_max: row.mg_max,\n//       fe_max: row.fe_max,\n//       ti_max: row.ti_max,\n//       sr_max: row.sr_max,\n//       ca_max: row.ca_max,\n//       si_status: row.si_status,\n//       mg_status: row.mg_status,\n//       fe_status: row.fe_status,\n//       ti_status: row.ti_status,\n//       sr_status: row.sr_status,\n//       ca_status: row.ca_status,\n//       whole_status: row.whole_status,\n//       notes: row.notes,\n//       status: row.status\n//     }\n//   };\n//   msg.params = [\n//     row.id\n//   ];\n//   return [msg, null];\n\n// } catch (err) {\n//   node.error(\"Data Extraction Error: \" + err.message, msg);\n//   msg.payload = { error: \"Data Extraction Error\", details: err.message };\n//   return [null, msg];\n// }\n\ntry {\n  const row = msg.payload?.[0]; // Get the first row from result array\n  \n  let new_file_data = null;\n  \n  if (row) {\n    // Create new file_data object\n    new_file_data = {\n      id: row.id,\n      method_name: row.method_name,\n      type: row.type,\n      sample_id: row.sample_id,\n      grade_id: row.grade_id,\n      operator: row.operator,\n      tapping_no: row.tapping_no,\n      grade_norm: row.grade_norm,\n      doc_no: row.doc_no,\n      density: row.density,\n      batch_no: row.batch_no,\n      date_time: row.file_date_time,\n      si: row.si,\n      mg: row.mg,\n      fe: row.fe,\n      ti: row.ti,\n      sr: row.sr,\n      ca: row.ca,\n      si_min: row.si_min,\n      mg_min: row.mg_min,\n      fe_min: row.fe_min,\n      ti_min: row.ti_min,\n      sr_min: row.sr_min,\n      ca_min: row.ca_min,\n      si_max: row.si_max,\n      mg_max: row.mg_max,\n      fe_max: row.fe_max,\n      ti_max: row.ti_max,\n      sr_max: row.sr_max,\n      ca_max: row.ca_max,\n      si_status: row.si_status,\n      mg_status: row.mg_status,\n      fe_status: row.fe_status,\n      ti_status: row.ti_status,\n      sr_status: row.sr_status,\n      ca_status: row.ca_status,\n      whole_status: row.whole_status,\n      notes: row.notes,\n      status: row.status\n    };\n  }\n  \n  // Get previous file_data from flow context (or null if none)\n  const previous_file_data = flow.get('previous_file_data') || null;\n  \n  // Compare new and previous data (using JSON stringify for deep comparison, handles null properly)\n  if (JSON.stringify(new_file_data) !== JSON.stringify(previous_file_data)) {\n    // Data has changed (or is now null), update msg and store new data in context\n    msg.data = {\n      file_data: new_file_data\n    };\n    if (row) {\n      msg.params = [row.id];\n    } else {\n      msg.params = []; // or whatever is needed for no data case\n    }\n    flow.set('previous_file_data', new_file_data);\n    return [msg, null];\n  } else {\n    // Data unchanged, do not send update\n    return [null, null];\n  }\n} catch (err) {\n  node.error(\"Data Extraction Error: \" + err.message, msg);\n  msg.payload = { error: \"Data Extraction Error\", details: err.message };\n  return [null, msg];\n}",
+        "outputs": 2,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 640,
+        "y": 320,
+        "wires": [
+            [
+                "1b98acb3356dc3ec",
+                "7bd43d923e48d789"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "7bd43d923e48d789",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "debug 18",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 900,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "42b917e297bfeaa9",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "S1 Immediate Transfer",
+        "func": "// // \n\n// const fs = global.get('fs');\n// const path = global.get('path');\n\n// const logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\n// function logToFile(message) {\n//   const timestamp = new Date().toISOString();\n//   const logEntry = `[${timestamp}] ${message}\\n`;\n//   try {\n//     fs.appendFileSync(logFile, logEntry);\n//   } catch (logErr) {\n//     node.warn('Failed to write to log file: ' + logErr.message);\n//   }\n// }\n\n// function getFormattedTimestamp() {\n//   const now = new Date();\n//   const pad = (n) => String(n).padStart(2, '0');\n//   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;\n// }\n\n// try {\n//   if (!msg.files || msg.files.length === 0) {\n//     logToFile('S1 SCAN: No files found');\n//     return null;\n//   }\n\n//   const sourceFolder = msg.config.S1_PATH;\n//   const destinationFolder = msg.config.STORAGE_BACKUP_PATH;\n//   const timestamp = getFormattedTimestamp();\n\n//   fs.mkdirSync(destinationFolder, { recursive: true });\n//   const processedFiles = [];\n//   for (const file of msg.files) {\n//     try {\n//       const sourcePath = path.join(sourceFolder, file);\n//       const originalName = path.parse(file).name;\n\n//       // Create a clean, safe filename\n//       const slugifiedName = originalName.toString().toLowerCase()\n//         .replace(/\\s+/g, '-')\n//         .replace(/[^\\w\\-]+/g, '')\n//         .replace(/\\-+/g, '-')\n//         .replace(/^-+/, '')\n//         .replace(/-+$/, '');\n\n//       const destinationFilename = `${slugifiedName}-${timestamp}.xml`;\n//       const destinationPath = path.join(destinationFolder, destinationFilename);\n\n//       logToFile(`S1 TRANSFER: Moving ${sourcePath} → ${destinationPath}`);\n\n//       fs.copyFileSync(sourcePath, destinationPath);\n//       fs.unlinkSync(sourcePath);\n\n//       // Prepare message for DB insertion\n//       const fileData = {\n//         name: destinationFilename,\n//         file_path: destinationPath,\n//         source_machine_id: 1\n//       };\n\n//       // Set msg.params for SQL insert\n//       msg.params = [\n//         fileData.name,\n//         fileData.file_path,\n//         fileData.source_machine_id\n//       ];\n//       logToFile(`S1 TRANSFER COMPLETE: ${destinationFilename}`);\n//       processedFiles.push({\n//                 fullpath: destinationPath,\n//                 filename: destinationFilename\n//             });\n//     } catch (fileErr) {\n//       logToFile(`S1 FILE ERROR: ${file} → ${fileErr.message}`);\n//       continue;\n//     }\n//   }\n  \n//   msg.payload = processedFiles;\n//   return msg;\n// } catch (err) {\n//   logToFile(`S1 TRANSFER SYSTEM ERROR: ${err.message}`);\n//   return [null, { error: 'S1 Transfer System Error', details: err.message }];\n// }\n\nconst fs = global.get('fs');\nconst path = global.get('path');\n\nconst logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\nfunction logToFile(message) {\n  const timestamp = new Date().toISOString();\n  const logEntry = `[${timestamp}] ${message}\\n`;\n  try {\n    fs.appendFileSync(logFile, logEntry);\n  } catch (logErr) {\n    node.warn('Failed to write to log file: ' + logErr.message);\n  }\n}\n\nfunction getFormattedTimestamp() {\n  const now = new Date();\n  const pad = (n) => String(n).padStart(2, '0');\n  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;\n}\n\ntry {\n  if (!msg.files || msg.files.length === 0) {\n    logToFile('S1 SCAN: No files found');\n    return null;\n  }\n\n  const sourceFolder = msg.config.S1_PATH;\n  const destinationFolder = msg.config.STORAGE_BACKUP_PATH;\n  const timestamp = getFormattedTimestamp();\n\n  fs.mkdirSync(destinationFolder, { recursive: true });\n\n  const outputMsgs = [];\n\n  for (const file of msg.files) {\n    try {\n      const sourcePath = path.join(sourceFolder, file);\n      const originalName = path.parse(file).name;\n\n      const slugifiedName = originalName.toString().toLowerCase()\n        .replace(/\\s+/g, '-')\n        .replace(/[^\\w\\-]+/g, '')\n        .replace(/\\-+/g, '-')\n        .replace(/^-+/, '')\n        .replace(/-+$/, '');\n\n      const destinationFilename = `${slugifiedName}-${timestamp}.xml`;\n      const destinationPath = path.join(destinationFolder, destinationFilename);\n\n      logToFile(`S1 TRANSFER: Moving ${sourcePath} → ${destinationPath}`);\n\n      fs.copyFileSync(sourcePath, destinationPath);\n      fs.unlinkSync(sourcePath);\n\n      logToFile(`S1 TRANSFER COMPLETE: ${destinationFilename}`);\n\n      // Create one message per file for the DB node\n      const newMsg = {\n        ...msg,\n        filesarray: {\n          filename: destinationFilename,\n          fullpath: destinationPath,\n          source_machine_id: 1\n        },\n        params: [\n          destinationPath,        // matches $1\n          destinationFilename,    // matches $2\n          1                       // matches $3\n        ]\n      };\n\n      outputMsgs.push(newMsg);\n\n    } catch (fileErr) {\n      logToFile(`S1 FILE ERROR: ${file} → ${fileErr.message}`);\n    }\n  }\n\n  logToFile(`S1 PROCESS SUMMARY: ${outputMsgs.length} files processed successfully.`);\n\n  // Return all messages (one per file)\n  return [outputMsgs, null];\n\n} catch (err) {\n  logToFile(`S1 TRANSFER SYSTEM ERROR: ${err.message}`);\n  return [null, { error: 'S1 Transfer System Error', details: err.message }];\n}\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 3300,
+        "wires": [
+            [
+                "96160374cdf1e680",
+                "b20697fdf5e24ee1",
+                "355e256291d6de53"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "a9f234723ed204f7",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "S1 Log Complete",
+        "func": "// const fs = global.get('fs');\n// const path = global.get('path');\n// const logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\n// function logToFile(message) {\n//   const timestamp = new Date().toISOString();\n//   const logEntry = `[${timestamp}] ${message}\\n`;\n//   try {\n//     fs.appendFileSync(logFile, logEntry);\n//   } catch (logErr) {\n//     node.warn('Failed to write to log file: ' + logErr.message);\n//   }\n// }\n\n// if (msg.payload && msg.payload.length > 0) {\n//   const fileId = msg.payload[0].id;\n//   msg.file_id = fileId;\n//   logToFile(`S1 DB SUCCESS: File stored with ID ${fileId} - Path: ${msg.file_path}`);\n  \n//   // Update status to 'moved'\n//   msg.params = {\n//     file_id: fileId,\n//     status: 'moved',\n//     notes: 'File moved to storage and DB inserted'\n//   };\n// } else {\n//   logToFile(`S1 DB SKIP: File already exists - Path: ${msg.file_path}`);\n//   msg.params = {\n//     file_id: msg.file_id ? msg.file_id : 0,\n//     status: 'duplicate',\n//     notes: 'File already exists in DB'\n//   };\n// }\n\n// return msg;\n\nconst fs = global.get('fs');\nconst path = global.get('path');\nconst logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\nfunction logToFile(message) {\n  const timestamp = new Date().toISOString();\n  const logEntry = `[${timestamp}] ${message}\\n`;\n  try {\n    fs.appendFileSync(logFile, logEntry);\n  } catch (logErr) {\n    node.warn('Failed to write to log file: ' + logErr.message);\n  }\n}\n\ntry {\n  let fileId = 0;\n  let status = '';\n  let notes = '';\n\n  if (msg.payload && Array.isArray(msg.payload) && msg.payload.length > 0) {\n    fileId = msg.payload[0].id;\n    status = 'moved';\n    notes = 'File moved to storage and DB inserted';\n\n    logToFile(`S1 DB SUCCESS: File stored with ID ${fileId} - Path: ${msg.file_path}`);\n  } else {\n    fileId = msg.file_id || 0;\n    status = 'duplicate';\n    notes = 'File already exists in DB';\n\n    logToFile(`S1 DB SKIP: File already exists - Path: ${msg.file_path}`);\n  }\n\n  // ✅ Ensure msg.params is an array for PostgreSQL node\n  msg.params = [fileId, status, notes];\n\n  // ✅ For reference/debugging\n  logToFile(`S1 PARAMS SENT TO DB: ${JSON.stringify(msg.params)}`);\n  msg.file_ID = msg.payload[0].id;\n  return msg;\n\n} catch (err) {\n  logToFile(`S1 LOG ERROR: ${err.message}`);\n  node.error(`S1 Log Complete Error: ${err.message}`, msg);\n  return null;\n}\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 3160,
+        "wires": [
+            [
+                "6844a0dd7302f503",
+                "2822b91bdcb7e43f"
+            ]
+        ]
+    },
+    {
+        "id": "1540978bbf3becbd",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "S2 Immediate Transfer",
+        "func": "// const fs = global.get('fs');\n// const path = global.get('path');\n// const logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\n// function logToFile(message) {\n//   const timestamp = new Date().toISOString();\n//   const logEntry = `[${timestamp}] ${message}\\n`;\n//   try {\n//     fs.appendFileSync(logFile, logEntry);\n//   } catch (logErr) {\n//     node.warn('Failed to write to log file: ' + logErr.message);\n//   }\n// }\n\n// function getFormattedTimestamp() {\n//   const now = new Date();\n//   const pad = (n) => String(n).padStart(2, '0');\n//   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;\n// }\n\n// try {\n//   if (!msg.files || msg.files.length === 0) {\n//     logToFile('S2 SCAN: No files found');\n//     return null;\n//   }\n  \n//   const sourceFolder = msg.config.S2_PATH;\n//   const destinationFolder = msg.config.STORAGE_BACKUP_PATH;\n//   const timestamp = getFormattedTimestamp();\n  \n//   fs.mkdirSync(destinationFolder, { recursive: true });\n  \n//   // Process files immediately\n//   const processedFiles = [];\n//   for (const file of msg.files) {\n//     const sourcePath = path.join(sourceFolder, file);\n//     const originalName = path.parse(file).name;\n//     const slugifiedName = originalName.toString().toLowerCase().replace(/\\s+/g, '-').replace(/[^\\w\\-]+/g, '').replace(/\\-+/g, '-').replace(/^-+/, '').replace(/-+$/, '');\n//     const destinationFilename = `${slugifiedName}-${timestamp}.xml`;\n//     const destinationPath = path.join(destinationFolder, destinationFilename);\n    \n//     logToFile(`S2 TRANSFER: Moving ${sourcePath} to ${destinationPath}`);\n//     fs.copyFileSync(sourcePath, destinationPath);\n//     fs.unlinkSync(sourcePath);\n\n//     // Prepare message for DB insertion\n//       const fileData = {\n//         name: destinationFilename,\n//         file_path: destinationPath,\n//         source_machine_id: 1\n//       };\n\n//       // Set msg.params for SQL insert\n//       msg.params = [\n//         fileData.name,\n//         fileData.file_path,\n//         fileData.source_machine_id\n//       ];\n    \n//     logToFile(`S2 TRANSFER COMPLETE: File stored at ${destinationPath}`);\n    \n//     processedFiles.push({\n//       file_path: destinationPath,\n//       file_name: slugifiedName,\n//       source_machine_id: 2\n//     });\n//   }\n  \n//   // // Send each file to DB and processing\n//   // for (const fileData of processedFiles) {\n//   //   const msgCopy = { ...msg, ...fileData };\n//   //   node.send([msg, null]);\n//   // }\n  \n//   return null; // Don't continue with original flow\n// } catch (err) {\n//   logToFile(`S2 TRANSFER ERROR: ${err.message}`);\n//   return [null, { error: 'S2 Transfer Error', details: err.message }];\n// }\n\nconst fs = global.get('fs');\nconst path = global.get('path');\n\n// Define log file path\nconst logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\nfunction logToFile(message) {\n  const timestamp = new Date().toISOString();\n  const logEntry = `[${timestamp}] ${message}\\n`;\n  try {\n    fs.appendFileSync(logFile, logEntry);\n  } catch (logErr) {\n    node.warn('Failed to write to log file: ' + logErr.message);\n  }\n}\n\nfunction getFormattedTimestamp() {\n  const now = new Date();\n  const pad = (n) => String(n).padStart(2, '0');\n  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;\n}\n\ntry {\n  if (!msg.files || msg.files.length === 0) {\n    logToFile('S2 SCAN: No files found');\n    return null;\n  }\n\n  const sourceFolder = msg.config.S2_PATH;\n  const destinationFolder = msg.config.STORAGE_BACKUP_PATH;\n  const timestamp = getFormattedTimestamp();\n\n  fs.mkdirSync(destinationFolder, { recursive: true });\n\n  const outputMsgs = [];\n\n  for (const file of msg.files) {\n    try {\n      const sourcePath = path.join(sourceFolder, file);\n      const originalName = path.parse(file).name;\n\n      // Create a clean, safe filename\n      const slugifiedName = originalName.toString().toLowerCase()\n        .replace(/\\s+/g, '-')\n        .replace(/[^\\w\\-]+/g, '')\n        .replace(/\\-+/g, '-')\n        .replace(/^-+/, '')\n        .replace(/-+$/, '');\n\n      const destinationFilename = `${slugifiedName}-${timestamp}.xml`;\n      const destinationPath = path.join(destinationFolder, destinationFilename);\n\n      logToFile(`S2 TRANSFER: Moving ${sourcePath} → ${destinationPath}`);\n\n      fs.copyFileSync(sourcePath, destinationPath);\n      fs.unlinkSync(sourcePath);\n\n      logToFile(`S2 TRANSFER COMPLETE: ${destinationFilename}`);\n\n      // Create one message per file for DB node\n      const newMsg = {\n        ...msg,\n        filesarray: {\n          filename: destinationFilename,\n          fullpath: destinationPath,\n          source_machine_id: 2\n        },\n        params: [\n          destinationPath,       // $1: file_path\n          destinationFilename,   // $2: name\n          2                      // $3: source_machine_id\n        ]\n      };\n\n      outputMsgs.push(newMsg);\n\n    } catch (fileErr) {\n      logToFile(`S2 FILE ERROR: ${file} → ${fileErr.message}`);\n    }\n  }\n\n  logToFile(`S2 PROCESS SUMMARY: ${outputMsgs.length} files processed successfully.`);\n  return [outputMsgs, null];  // send each message individually to DB node\n\n} catch (err) {\n  logToFile(`S2 TRANSFER SYSTEM ERROR: ${err.message}`);\n  return [null, { error: 'S2 Transfer System Error', details: err.message }];\n}\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 3380,
+        "wires": [
+            [
+                "c273826d09e780a5",
+                "b20697fdf5e24ee1"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "229ca61f7b30896f",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "S2 Log Complete",
+        "func": "// const fs = global.get('fs'); const path = global.get('path'); const logFile = path.join(msg.config.LOGS_PATH, process_log_${new Date().toISOString().split('T')[0]}.txt); function logToFile(message) { const timestamp = new Date().toISOString(); const logEntry = [${timestamp}] ${message}\\n; try { fs.appendFileSync(logFile, logEntry); } catch (logErr) { node.warn('Failed to write to log file: ' + logErr.message); } } if (msg.payload && msg.payload.length > 0) { const fileId = msg.payload[0].id; msg.file_id = fileId; logToFile(S2 DB SUCCESS: File stored with ID ${fileId} - Path: ${msg.file_path}); // Update status to 'moved' msg.params = { file_id: fileId, status: 'moved', notes: 'File moved to storage and DB inserted' }; } else { logToFile(S2 DB SKIP: File already exists - Path: ${msg.file_path}); msg.params = { file_id: msg.file_id ? msg.file_id : 0, status: 'duplicate', notes: 'File already exists in DB' }; } return msg;\n\nconst fs = global.get('fs');\nconst path = global.get('path');\nconst logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\nfunction logToFile(message) {\n  const timestamp = new Date().toISOString();\n  const logEntry = `[${timestamp}] ${message}\\n`;\n  try {\n    fs.appendFileSync(logFile, logEntry);\n  } catch (logErr) {\n    node.warn('Failed to write to log file: ' + logErr.message);\n  }\n}\n\ntry {\n  let fileId = 0;\n  let status = '';\n  let notes = '';\n\n  if (msg.payload && Array.isArray(msg.payload) && msg.payload.length > 0) {\n    fileId = msg.payload[0].id;\n    status = 'moved';\n    notes = 'File moved to storage and DB inserted';\n\n    logToFile(`S2 DB SUCCESS: File stored with ID ${fileId} - Path: ${msg.file_path}`);\n  } else {\n    fileId = msg.file_id || 0;\n    status = 'duplicate';\n    notes = 'File already exists in DB';\n\n    logToFile(`S2 DB SKIP: File already exists - Path: ${msg.file_path}`);\n  }\n\n  // ✅ Ensure msg.params is always an array for PostgreSQL\n  msg.params = [fileId, status, notes];\n\n  // ✅ Optional debug log\n  logToFile(`S2 PARAMS SENT TO DB: ${JSON.stringify(msg.params)}`);\n  msg.file_ID = msg.payload[0].id\n  return msg;\n\n} catch (err) {\n  logToFile(`S2 LOG ERROR: ${err.message}`);\n  node.error(`S2 Log Complete Error: ${err.message}`, msg);\n  return null;\n}\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 3280,
+        "wires": [
+            [
+                "8c462cd83c101e95",
+                "7ace11058fa4eb13"
+            ]
+        ]
+    },
+    {
+        "id": "29fb07edbddd8f95",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "S1 Status Log",
+        "func": "msg.file_data_id = msg.payload[0].id\nconst fs = global.get('fs');\nconst path = global.get('path');\nconst logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\nfunction logToFile(message) {\n  const timestamp = new Date().toISOString();\n  const logEntry = `[${timestamp}] ${message}\\n`;\n  try {\n    fs.appendFileSync(logFile, logEntry);\n  } catch (logErr) {\n    node.warn('Failed to write to log file: ' + logErr.message);\n  }\n}\nlogToFile(`S1 STATUS UPDATE: File ID ${msg.params.file_id} - Status: ${msg.params.status} - Notes: ${msg.params.notes}`);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1560,
+        "y": 3160,
+        "wires": [
+            [
+                "3c599f18c7a35cc0"
+            ]
+        ]
+    },
+    {
+        "id": "74bd0848b48d096a",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "S2 Status Log",
+        "func": "msg.file_data_id = msg.payload[0].id\nconst fs = global.get('fs');\nconst path = global.get('path');\nconst logFile = path.join(msg.config.LOGS_PATH, `process_log_${new Date().toISOString().split('T')[0]}.txt`);\n\nfunction logToFile(message) {\n  const timestamp = new Date().toISOString();\n  const logEntry = `[${timestamp}] ${message}\\n`;\n  try {\n    fs.appendFileSync(logFile, logEntry);\n  } catch (logErr) {\n    node.warn('Failed to write to log file: ' + logErr.message);\n  }\n}\nlogToFile(`S2 STATUS UPDATE: File ID ${msg.params.file_id} - Status: ${msg.params.status} - Notes: ${msg.params.notes}`);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1560,
+        "y": 3280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "2d55517cc602d400",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Make Parms for Insert",
+        "func": "msg.params = [msg.file_ID];\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2260,
+        "y": 3260,
+        "wires": [
+            [
+                "8117e32c87fc96f6"
+            ]
+        ]
+    },
+    {
+        "id": "71cd2b6b972ea6c6",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Log Errors",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 3970,
+        "y": 3320,
+        "wires": []
+    },
+    {
+        "id": "621b0f6bd1c78d59",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 10",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 380,
+        "y": 3200,
+        "wires": []
+    },
+    {
+        "id": "b20697fdf5e24ee1",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 11",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 880,
+        "y": 3140,
+        "wires": []
+    },
+    {
+        "id": "2822b91bdcb7e43f",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 12",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1320,
+        "y": 3120,
+        "wires": []
+    },
+    {
+        "id": "be9690d2a296da63",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 13",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2060,
+        "y": 3140,
+        "wires": []
+    },
+    {
+        "id": "6626132b39721b88",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 14",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2240,
+        "y": 3360,
+        "wires": []
+    },
+    {
+        "id": "d8a133bb7fa6b08d",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 9",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 350,
+        "y": 3500,
+        "wires": []
+    },
+    {
+        "id": "2c5ff018d13ba395",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 15",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 480,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "27e7c55f5116e0e5",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "Inject 5s",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 120,
+        "y": 440,
+        "wires": [
+            [
+                "ce09731f4e48467e"
+            ]
+        ]
+    },
+    {
+        "id": "29bb60011ab7025d",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "Inject 5s",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 100,
+        "y": 1180,
+        "wires": [
+            [
+                "087c10f951b86997"
+            ]
+        ]
+    },
+    {
+        "id": "7030b17ceb5ec6ba",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "Inject 5s",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 120,
+        "y": 1920,
+        "wires": [
+            [
+                "e2de571f2eda3965"
+            ]
+        ]
+    },
+    {
+        "id": "c1297b988c87a68b",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 16",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 1260,
+        "wires": []
+    },
+    {
+        "id": "efad0bd91c806fcc",
+        "type": "websocket out",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "server": "",
+        "client": "69a5dd300db4a670",
+        "x": 1960,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "efabba898131c395",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Refresh The Page",
+        "func": "if(msg.refresh){\n    msg.payload = { \"refresh\": true };\n}\nelse{\n    msg.payload = { \"refresh\": false };\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1750,
+        "y": 980,
+        "wires": [
+            [
+                "efad0bd91c806fcc"
+            ]
+        ]
+    },
+    {
+        "id": "b3989f5b7b484ec6",
+        "type": "websocket out",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "server": "",
+        "client": "69a5dd300db4a670",
+        "x": 500,
+        "y": 3580,
+        "wires": []
+    },
+    {
+        "id": "e71d6fcc18b8f040",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{   \"deviceStatus\": {     \"deviceConnection\": 1,     \"databaseConnection\": 1,     \"s1FolderStatus\": 1,     \"s2FolderStatus\": 1   } }",
+        "payloadType": "json",
+        "x": 270,
+        "y": 3580,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6e8acc24643ab75d",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Device Status",
+        "func": "const fs = global.get('fs');\n\n// Initialize the msg.payload object with deviceStatus\nmsg.payload = {\n    deviceStatus: {\n        deviceConnection: 0,\n        s1FolderStatus: 0,\n        s2FolderStatus: 0\n    }\n};\n\n// Check device connection status\nif (msg.error) {\n    msg.payload.deviceStatus.deviceConnection = 0; // Device disconnected\n} else {\n    msg.payload.deviceStatus.deviceConnection = 1; // Device connected\n}\n\n// Check folder S1 status\ntry {\n    fs.accessSync(msg.config.S1_PATH, fs.constants.R_OK);\n    msg.payload.deviceStatus.s1FolderStatus = 1; // S1 folder available\n} catch (err) {\n    msg.payload.deviceStatus.s1FolderStatus = 0; // S1 folder unavailable\n}\n\n// Check folder S2 status\ntry {\n    fs.accessSync(msg.config.S2_PATH, fs.constants.R_OK);\n    msg.payload.deviceStatus.s2FolderStatus = 1; // S2 folder available\n} catch (err) {\n    msg.payload.deviceStatus.s2FolderStatus = 0; // S2 folder unavailable\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 160,
+        "y": 3540,
+        "wires": [
+            [
+                "b3989f5b7b484ec6"
+            ]
+        ]
+    },
+    {
+        "id": "e36fc1f24dfc111d",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Prepare Data Insert",
+        "func": "const path = global.get('path');\nconst fs = global.get('fs');\n\n// Logging helper\nfunction logToFile(message) {\n    const logFile = path.join(msg.config.LOGS_PATH, `xml_process_log_${new Date().toISOString().split('T')[0]}.txt`);\n    const timestamp = new Date().toISOString();\n    const logEntry = `[${timestamp}] ${message}\\n`;\n    try { fs.appendFileSync(logFile, logEntry); } catch (err) { node.warn('Failed to write log: ' + err.message); }\n}\n\nconst message = msg.payload;\nlogToFile('Successfully stored data in database:\\n' + JSON.stringify(message, null, 2));\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 3170,
+        "y": 3260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "06a88f8976435566",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "2",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 1370,
+        "y": 960,
+        "wires": [
+            [
+                "7fc8c8d32925fa17"
+            ]
+        ]
+    },
+    {
+        "id": "253a74b960ccc4fa",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 17",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1720,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "49a1ecbc549bde93",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "22 to 11",
+        "func": "// // let value = msg.payload;\n// // let params = msg.params[0];\n// // if (value === 22) {\n// //     msg.params = params;\n// //     msg.payload = 11;\n// // } else {\n// //     msg.params = {};\n// // }\n\n// // return msg;\n// let value = msg.payload;\n\n// // Safely get the first param value if available\n// let paramValue = (Array.isArray(msg.params) && msg.params.length > 0) ? msg.params[0] : null;\n\n// if (value === 22) {\n//     msg.params = [paramValue];\n//     msg.payload = 11;\n//     msg.refresh = true;\n//     return[msg.params, msg.refresh, msg.payload];\n// } else {\n//     msg.params = {};\n//     msg.refresh = false;\n//     return[msg.params, msg.refresh, null];\n// }\nlet value = msg.payload;\nlet paramValue = (Array.isArray(msg.params) && msg.params.length > 0) ? msg.params[0] : null;\n\nlet updateStatusMsg = null;\nlet refreshMsg = null;\nlet s7OutputMsg = null;\n\nif (value === 22) {\n    updateStatusMsg = {\n        payload: null,\n        params: [paramValue]\n    };\n\n    refreshMsg = {\n        payload: { refresh: true }\n    };\n\n    s7OutputMsg = {\n        payload: 11\n    };\n} else {\n    // No DB update for values other than 22\n    refreshMsg = {\n        payload: { refresh: false }\n    };\n\n    s7OutputMsg = {\n        payload: null\n    };\n}\n\n// return 3 outputs: [Update DB], [Refresh Page], [Write to S7]\nreturn [updateStatusMsg, refreshMsg, s7OutputMsg];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1540,
+        "y": 1580,
+        "wires": [
+            [
+                "01e7ead696a32cf3"
+            ],
+            [
+                "b51b9d98319f3458"
+            ],
+            [
+                "17a7904cd0d4b7e9"
+            ]
+        ]
+    },
+    {
+        "id": "b51b9d98319f3458",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Refresh The Page",
+        "func": "if(msg.refresh){\n    msg.payload = { \"refresh\": true };\n}\nelse{\n    msg.payload = { \"refresh\": false };\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1730,
+        "y": 1580,
+        "wires": [
+            [
+                "b93bfba90dc8ba72"
+            ]
+        ]
+    },
+    {
+        "id": "b93bfba90dc8ba72",
+        "type": "websocket out",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "server": "",
+        "client": "69a5dd300db4a670",
+        "x": 1940,
+        "y": 1580,
+        "wires": []
+    },
+    {
+        "id": "d702ec57078a9459",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "22 to 11",
+        "func": "// // let value = msg.payload;\n// // let params = msg.params[0];\n// // if (value === 22) {\n// //     msg.params = params;\n// //     msg.payload = 11;\n// // } else {\n// //     msg.params = {};\n// // }\n\n// // return msg;\n// let value = msg.payload;\n\n// // Safely get the first param value if available\n// let paramValue = (Array.isArray(msg.params) && msg.params.length > 0) ? msg.params[0] : null;\n\n// if (value === 22) {\n//     msg.params = [paramValue];\n//     msg.payload = 11;\n//     msg.refresh = true;\n//     return[msg.params, msg.refresh, msg.payload];\n// } else {\n//     msg.params = {};\n//     msg.refresh = false;\n//     return[msg.params, msg.refresh, null];\n// }\nlet value = msg.payload;\nlet paramValue = (Array.isArray(msg.params) && msg.params.length > 0) ? msg.params[0] : null;\n\nlet updateStatusMsg = null;\nlet refreshMsg = null;\nlet s7OutputMsg = null;\n\nif (value === 22) {\n    updateStatusMsg = {\n        payload: null,\n        params: [paramValue]\n    };\n\n    refreshMsg = {\n        payload: { refresh: true }\n    };\n\n    s7OutputMsg = {\n        payload: 11\n    };\n} else {\n    // No DB update for values other than 22\n    refreshMsg = {\n        payload: { refresh: false }\n    };\n\n    s7OutputMsg = {\n        payload: null\n    };\n}\n\n// return 3 outputs: [Update DB], [Refresh Page], [Write to S7]\nreturn [updateStatusMsg, refreshMsg, s7OutputMsg];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1560,
+        "y": 2300,
+        "wires": [
+            [
+                "64a0057857b2a392",
+                "9ddd19739ec19416"
+            ],
+            [
+                "11ec1dcebb672053"
+            ],
+            [
+                "2c9978dcb8ea4023"
+            ]
+        ]
+    },
+    {
+        "id": "11ec1dcebb672053",
+        "type": "function",
+        "z": "ba2e08dd1f550878",
+        "name": "Refresh The Page",
+        "func": "if(msg.refresh){\n    msg.payload = { \"refresh\": true };\n}\nelse{\n    msg.payload = { \"refresh\": false };\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1750,
+        "y": 2300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "66ea8a2727cd55e3",
+        "type": "websocket out",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "server": "",
+        "client": "69a5dd300db4a670",
+        "x": 2060,
+        "y": 2420,
+        "wires": []
+    },
+    {
+        "id": "b4daec2b8e202c55",
+        "type": "s7 in",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "mode": "single",
+        "variable": "New Result 1",
+        "diff": false,
+        "name": "Check PLC Connection",
+        "x": 160,
+        "y": 3420,
+        "wires": [
+            [
+                "5bbcda2a72cdf664"
+            ]
+        ]
+    },
+    {
+        "id": "4c196b49bc230dd5",
+        "type": "s7 in",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "mode": "single",
+        "variable": "New Result 1",
+        "diff": true,
+        "name": "Read New Result Variables",
+        "x": 1330,
+        "y": 1020,
+        "wires": [
+            [
+                "7fc8c8d32925fa17"
+            ]
+        ],
+        "outputLabels": [
+            "plc"
+        ]
+    },
+    {
+        "id": "81ec17dbdcf86e81",
+        "type": "s7 in",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "mode": "single",
+        "variable": "New Result 2",
+        "diff": true,
+        "name": "Read New Result Variables",
+        "x": 1310,
+        "y": 1620,
+        "wires": [
+            [
+                "49a1ecbc549bde93"
+            ]
+        ]
+    },
+    {
+        "id": "9105463f2a785fd7",
+        "type": "s7 in",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "mode": "single",
+        "variable": "New Result 3",
+        "diff": true,
+        "name": "Read New Result Variables",
+        "x": 1330,
+        "y": 2340,
+        "wires": [
+            [
+                "d702ec57078a9459"
+            ]
+        ]
+    },
+    {
+        "id": "c67d186a5820877a",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "CA_DB1",
+        "name": "Write CA",
+        "x": 1060,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "66ee855afe6423c3",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SI_DB1",
+        "name": "Write SI",
+        "x": 1060,
+        "y": 420,
+        "wires": [],
+        "inputLabels": [
+            "{msg.sivalue}"
+        ]
+    },
+    {
+        "id": "d38d8c32a5996eb2",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "MG_DB1",
+        "name": "Write MG",
+        "x": 1060,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "d537fd01d656ae64",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "TI_DB1",
+        "name": "Write TI",
+        "x": 1060,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "14b401186110fd9a",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "FE_DB1",
+        "name": "Write FE",
+        "x": 1060,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "e0db026e35602295",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SR_DB1",
+        "name": "Write SR",
+        "x": 1060,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "1cd107ba004a4c57",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SampleId_DB1",
+        "name": "Line (Sample Id)",
+        "x": 1080,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "9b7e6ee9ed737058",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SI_OK_NOK_DB1",
+        "name": "SI_OK_NOK",
+        "x": 1070,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "1f18f709d62c29eb",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "MG_OK_NOK_DB1",
+        "name": "MG_OK_NOK",
+        "x": 1080,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "f6bd50e386f0c09a",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "FE_OK_NOK_DB1",
+        "name": "FE_OK_NOK",
+        "x": 1080,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "edf5e8b493900a35",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "TI_OK_NOK_DB1",
+        "name": "TI_OK_NOK",
+        "x": 1070,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "2bba15f42aee229e",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SR_OK_NOK_DB1",
+        "name": "SR_OK_NOK",
+        "x": 1080,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "6bd147fea2120432",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "CA_OK_NOK_DB1",
+        "name": "CA_OK_NOK",
+        "x": 1080,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "1e9c0489797d1ffd",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "OK_NOT_DB1",
+        "name": "OK_NOT",
+        "x": 1060,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "19eaee3d58feee20",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "New Result 1",
+        "name": "NEW Result DB1",
+        "x": 1090,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "9b1c8468a86de8f8",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "New Result 1",
+        "name": "NEW Result DB1",
+        "x": 1750,
+        "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "a910eebf43074f2f",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "CA_DB2",
+        "name": "Write CA",
+        "x": 1040,
+        "y": 1360,
+        "wires": []
+    },
+    {
+        "id": "584d42b65db5cf9c",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SI_DB2",
+        "name": "Write SI",
+        "x": 1040,
+        "y": 1160,
+        "wires": []
+    },
+    {
+        "id": "4c703aa6dc999ade",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "MG_DB2",
+        "name": "Write MG",
+        "x": 1040,
+        "y": 1240,
+        "wires": []
+    },
+    {
+        "id": "fec72ae0a77ea28b",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "TI_DB2",
+        "name": "Write TI",
+        "x": 1040,
+        "y": 1200,
+        "wires": []
+    },
+    {
+        "id": "dc26f626d718930b",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "FE_DB2",
+        "name": "Write FE",
+        "x": 1040,
+        "y": 1320,
+        "wires": []
+    },
+    {
+        "id": "202ec30cdd15e675",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SR_DB2",
+        "name": "Write SR",
+        "x": 1040,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "c765f56d92158cbf",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SampleId_DB2",
+        "name": "Line (Sample Id)",
+        "x": 1060,
+        "y": 1400,
+        "wires": []
+    },
+    {
+        "id": "55a3ac517695541d",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SI_OK_NOK_DB2",
+        "name": "SI_OK_NOK",
+        "x": 1050,
+        "y": 1440,
+        "wires": []
+    },
+    {
+        "id": "6909b3ecdc1e25bc",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "MG_OK_NOK_DB2",
+        "name": "MG_OK_NOK",
+        "x": 1060,
+        "y": 1480,
+        "wires": []
+    },
+    {
+        "id": "fd2fac37b5c3347d",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "FE_OK_NOK_DB2",
+        "name": "FE_OK_NOK",
+        "x": 1060,
+        "y": 1520,
+        "wires": []
+    },
+    {
+        "id": "10de9e5b0b03f383",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "TI_OK_NOK_DB2",
+        "name": "TI_OK_NOK",
+        "x": 1050,
+        "y": 1560,
+        "wires": []
+    },
+    {
+        "id": "35073f5e8f5006a0",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SR_OK_NOK_DB2",
+        "name": "SR_OK_NOK",
+        "x": 1060,
+        "y": 1600,
+        "wires": []
+    },
+    {
+        "id": "cad40785f0184e6b",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "CA_OK_NOK_DB2",
+        "name": "CA_OK_NOK",
+        "x": 1060,
+        "y": 1640,
+        "wires": []
+    },
+    {
+        "id": "cb7f59bfce0b595b",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "OK_NOT_DB2",
+        "name": "OK_NOT",
+        "x": 1040,
+        "y": 1680,
+        "wires": []
+    },
+    {
+        "id": "d93ebb5914071923",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "New Result 2",
+        "name": "NEW Result DB2",
+        "x": 1070,
+        "y": 1720,
+        "wires": []
+    },
+    {
+        "id": "88e1d0d50dc617ee",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "CA_DB3",
+        "name": "Write CA",
+        "x": 1040,
+        "y": 2100,
+        "wires": []
+    },
+    {
+        "id": "5bcd250fc3ccb3c2",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SI_DB3",
+        "name": "Write SI",
+        "x": 1040,
+        "y": 1900,
+        "wires": []
+    },
+    {
+        "id": "533c0ce345e78bd6",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "MG_DB3",
+        "name": "Write MG",
+        "x": 1040,
+        "y": 1980,
+        "wires": []
+    },
+    {
+        "id": "149c5c91d7f64a7a",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "TI_DB3",
+        "name": "Write TI",
+        "x": 1040,
+        "y": 1940,
+        "wires": []
+    },
+    {
+        "id": "83cbea566d56ce16",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "FE_DB3",
+        "name": "Write FE",
+        "x": 1040,
+        "y": 2060,
+        "wires": []
+    },
+    {
+        "id": "d4814c4a8f37f291",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SR_DB3",
+        "name": "Write SR",
+        "x": 1040,
+        "y": 2020,
+        "wires": []
+    },
+    {
+        "id": "172b509c5142e8ce",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SampleId_DB3",
+        "name": "Line (Sample Id)",
+        "x": 1060,
+        "y": 2140,
+        "wires": []
+    },
+    {
+        "id": "41562246fb2cf4ac",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SI_OK_NOK_DB3",
+        "name": "SI_OK_NOK",
+        "x": 1050,
+        "y": 2180,
+        "wires": []
+    },
+    {
+        "id": "bdb7c28769677e30",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "MG_OK_NOK_DB3",
+        "name": "MG_OK_NOK",
+        "x": 1060,
+        "y": 2220,
+        "wires": []
+    },
+    {
+        "id": "a15adc9ed845a0f0",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "FE_OK_NOK_DB3",
+        "name": "FE_OK_NOK",
+        "x": 1060,
+        "y": 2260,
+        "wires": []
+    },
+    {
+        "id": "3ac58fc71d24840f",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "TI_OK_NOK_DB3",
+        "name": "TI_OK_NOK",
+        "x": 1050,
+        "y": 2300,
+        "wires": []
+    },
+    {
+        "id": "939a9440f2d84e84",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "SR_OK_NOK_DB3",
+        "name": "SR_OK_NOK",
+        "x": 1060,
+        "y": 2340,
+        "wires": []
+    },
+    {
+        "id": "aa9d14d242590e82",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "CA_OK_NOK_DB3",
+        "name": "CA_OK_NOK",
+        "x": 1060,
+        "y": 2380,
+        "wires": []
+    },
+    {
+        "id": "08d998345050777d",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "OK_NOT_DB3",
+        "name": "OK_NOT",
+        "x": 1040,
+        "y": 2420,
+        "wires": []
+    },
+    {
+        "id": "abc840eccb6f901a",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "New Result 3",
+        "name": "NEW Result DB3",
+        "x": 1070,
+        "y": 2460,
+        "wires": []
+    },
+    {
+        "id": "17a7904cd0d4b7e9",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "New Result 2",
+        "name": "NEW Result DB2",
+        "x": 1730,
+        "y": 1620,
+        "wires": []
+    },
+    {
+        "id": "2c9978dcb8ea4023",
+        "type": "s7 out",
+        "z": "ba2e08dd1f550878",
+        "endpoint": "5f22a8fde961abfe",
+        "variable": "New Result 3",
+        "name": "NEW Result DB3",
+        "x": 1750,
+        "y": 2340,
+        "wires": []
+    },
+    {
+        "id": "5b1e0f4b36d3c0bc",
+        "type": "fs-ops-dir",
+        "z": "ba2e08dd1f550878",
+        "name": "Open Folder",
+        "path": "config.S2_PATH",
+        "pathType": "msg",
+        "filter": "*.xml",
+        "filterType": "str",
+        "dir": "files",
+        "dirType": "msg",
+        "x": 410,
+        "y": 3360,
+        "wires": [
+            [
+                "5a45e205c040afb7",
+                "1540978bbf3becbd",
+                "9e6246f309eb5116"
+            ]
+        ]
+    },
+    {
+        "id": "5388160aeb771e09",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Fetch Configuration",
+        "query": "SELECT config_key, config_value FROM configuration",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 150,
+        "y": 3240,
+        "wires": [
+            [
+                "1bae706e8a8bbef1"
+            ]
+        ]
+    },
+    {
+        "id": "07c8aa6ad8f1444e",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Insert Data",
+        "query": "UPDATE files_data\nSET\n  method_name = $2,\n  type = $3,\n  sample_id = $4,\n  grade_id = $5,\n  operator = $6,\n  tapping_no = $7,\n  grade_norm = $8,\n  doc_no = $9,\n  density = $10,\n  batch_no = $11,\n  file_date_time = $12,\n  si = $13,\n  mg = $14,\n  fe = $15,\n  ti = $16,\n  sr = $17,\n  ca = $18,\n  si_min = $19,\n  mg_min = $20,\n  fe_min = $21,\n  ti_min = $22,\n  sr_min = $23,\n  ca_min = $24,\n  si_max = $25,\n  mg_max = $26,\n  fe_max = $27,\n  ti_max = $28,\n  sr_max = $29,\n  ca_max = $30,\n  si_status = $31,\n  mg_status = $32,\n  fe_status = $33,\n  ti_status = $34,\n  sr_status = $35,\n  ca_status = $36,\n  whole_status = $37,\n  notes = $38,\n  status = $39,\n  updated_at = NOW()\nWHERE files_id = $1;",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 2970,
+        "y": 3260,
+        "wires": [
+            [
+                "e36fc1f24dfc111d"
+            ]
+        ]
+    },
+    {
+        "id": "ce09731f4e48467e",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Fetch Configuration Display 1",
+        "query": "SELECT * FROM files_data\nWHERE sample_id IN ('GBF1', 'GBF2')\n  AND status = 'PENDING'\nORDER BY id DESC\nLIMIT 1;",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 370,
+        "y": 440,
+        "wires": [
+            [
+                "061b98ffee580eb9",
+                "2c5ff018d13ba395"
+            ]
+        ]
+    },
+    {
+        "id": "087c10f951b86997",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Fetch Configuration Display 2",
+        "query": "SELECT * FROM files_data\nWHERE sample_id IN ('GBF3', 'GBF4')\n  AND status = 'PENDING'\nORDER BY id DESC\nLIMIT 1;",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 350,
+        "y": 1180,
+        "wires": [
+            [
+                "18d7fb764a13fa1a",
+                "c1297b988c87a68b"
+            ]
+        ]
+    },
+    {
+        "id": "e2de571f2eda3965",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Fetch Configuration Display 3",
+        "query": "SELECT * FROM files_data\nWHERE sample_id IN ('GBF5', 'GBF6')\n  AND status = 'PENDING'\nORDER BY id DESC\nLIMIT 1;",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 350,
+        "y": 1920,
+        "wires": [
+            [
+                "48fd24c377b19a7c"
+            ]
+        ]
+    },
+    {
+        "id": "e61049a0c78287f9",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Dashboard Data Fetch",
+        "query": "-- SELECT *\n-- FROM files_data\n-- WHERE DATE(file_date_time) = NOW()\n-- ORDER BY sample_id, file_date_time ASC;\n\nSELECT *\nFROM files_data\nWHERE TO_CHAR(created_at, 'YYYY-MM-DD') = TO_CHAR(NOW(), 'YYYY-MM-DD')\nORDER BY sample_id, created_at DESC;\n",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 360,
+        "y": 280,
+        "wires": [
+            [
+                "223939b20a4be0b4"
+            ]
+        ]
+    },
+    {
+        "id": "0f5894410c85455a",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "name": "Fetch Configuration All Records",
+        "query": "SELECT *\nFROM files_data\nORDER BY file_date_time desc;\n",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 390,
+        "y": 320,
+        "wires": [
+            [
+                "36153024bec24f2f"
+            ]
+        ]
+    },
+    {
+        "id": "96160374cdf1e680",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "S1 DB Insert",
+        "query": "INSERT INTO files (file_path, name, source_machine_id, created_at)\nVALUES ($1, $2, $3, NOW())\nRETURNING id;",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 890,
+        "y": 3180,
+        "wires": [
+            [
+                "a9f234723ed204f7"
+            ]
+        ]
+    },
+    {
+        "id": "c273826d09e780a5",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "S2 DB Insert",
+        "query": "INSERT INTO files (file_path, name, source_machine_id, created_at)\nVALUES ($1, $2, $3, NOW())\nRETURNING id;",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 890,
+        "y": 3280,
+        "wires": [
+            [
+                "229ca61f7b30896f"
+            ]
+        ]
+    },
+    {
+        "id": "6844a0dd7302f503",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "S1 Status Update",
+        "query": "INSERT INTO files_data (files_id, status, notes, created_at)\nVALUES ($1, $2, $3, NOW())\nRETURNING id;\n",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 1350,
+        "y": 3160,
+        "wires": [
+            [
+                "29fb07edbddd8f95"
+            ]
+        ]
+    },
+    {
+        "id": "8c462cd83c101e95",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "S2 Status Update",
+        "query": "INSERT INTO files_data (files_id, status, notes, created_at)\nVALUES ($1, $2, $3, NOW())\nRETURNING id;\n",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 1350,
+        "y": 3280,
+        "wires": [
+            [
+                "74bd0848b48d096a"
+            ]
+        ]
+    },
+    {
+        "id": "8117e32c87fc96f6",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Update File Data",
+        "query": "UPDATE files\nSET updated_at = NOW()\nWHERE id = $1;\n",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 2490,
+        "y": 3260,
+        "wires": [
+            [
+                "75656519432b5b3b"
+            ]
+        ]
+    },
+    {
+        "id": "01e7ead696a32cf3",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Update Status",
+        "query": "UPDATE files_data\nSET status = 'COMPLETED',\n    updated_at = NOW()\nWHERE id = $1;\n",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 1720,
+        "y": 1540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "64a0057857b2a392",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Update Status",
+        "query": "UPDATE files_data\nSET status = 'COMPLETED',\n    updated_at = NOW()\nWHERE id = $1;\n",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 1740,
+        "y": 2260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "06e743e0a4dd34b4",
+        "type": "ui_template",
+        "z": "ba2e08dd1f550878",
+        "group": "abbc982f17a86939",
+        "name": "Configuration Design",
+        "order": 0,
+        "width": "6",
+        "height": "6",
+        "format": "<!-- Configuration Status -->\n        <section class=\"bg-white rounded-lg shadow-md p-6 sswl-section w-full h-full overflow-y-auto\">\n            <h2 class=\"text-xl font-semibold text-gray-900 mb-4 border-b-2 border-blue-700 pb-2\">System Configuration\n            </h2>\n            <div class=\"grid grid-cols-1 gap-4\">\n                <div class=\"flex items-center\">\n                    <div class=\"w-4 h-4 rounded-full mr-3 status-indicator\"\n                        style=\"background-color: {{msg.s1status.color || 'red'}};\"></div>\n                    <span class=\"text-gray-700 font-medium\">S1 Folder: {{msg.s1status.status || 'Unavailable'}}</span>\n                </div>\n                <div class=\"flex items-center\">\n                    <div class=\"w-4 h-4 rounded-full mr-3 status-indicator\"\n                        style=\"background-color: {{msg.s2status.color || 'red'}};\"></div>\n                    <span class=\"text-gray-700 font-medium\">S2 Folder: {{msg.s2status.status || 'Unavailable'}}</span>\n                </div>\n                <div class=\"flex items-center\">\n                    <div class=\"w-4 h-4 rounded-full mr-3 status-indicator\"\n                        style=\"background-color: {{msg.plcstatus.color || 'red'}};\"></div>\n                    <span class=\"text-gray-700 font-medium\">PLC: {{msg.plcstatus.status || 'Disconnected'}}</span>\n                </div>\n            </div>\n        </section>\n        <style>\n    @import url('https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css');\n\n    /* Custom CSS for Professional Look */\n    .sswl-header {\n        transition: all 0.3s ease;\n    }\n\n    .sswl-header:hover {\n        transform: translateY(-2px);\n        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);\n    }\n\n    .sswl-section h2 {\n        color: #1e40af;\n        font-weight: 600;\n    }\n\n    .sswl-section {\n        border-left: 4px solid #3b82f6;\n        padding-left: 12px;\n    }\n\n    .sswl-card {\n        background-color: #f9fafb;\n        transition: all 0.3s ease;\n    }\n\n    .sswl-card:hover {\n        background-color: #eef2f7;\n        transform: translateY(-2px);\n    }\n\n    .status-indicator {\n        transition: transform 0.2s ease;\n    }\n\n    .status-indicator:hover {\n        transform: scale(1.2);\n    }\n\n    @media (max-width: 1024px) {\n        .flex-row {\n            flex-direction: column;\n        }\n\n        .w-1/4,\n        .w-3/4 {\n            width: 100%;\n        }\n    }\n\n    @media (max-width: 768px) {\n        .grid-cols-3 {\n            grid-template-columns: 1fr;\n        }\n    }\n\n    .h-full {\n        height: 100%;\n    }\n\n    .overflow-y-auto {\n        overflow-y: auto;\n        max-height: calc(100vh - 200px);\n    }\n</style>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 440,
+        "y": 3400,
+        "wires": [
+            [
+                "5c4f750f5fdd952b"
+            ]
+        ]
+    },
+    {
+        "id": "13afdd3199be6456",
+        "type": "ui_template",
+        "z": "ba2e08dd1f550878",
+        "group": "8092ec5644fc0ee5",
+        "name": "Dashboard Design",
+        "order": 0,
+        "width": "12",
+        "height": "12",
+        "format": "<link href=\"https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css\" rel=\"stylesheet\">\n\n<div class=\"p-4\">\n  <div class=\"flex justify-between items-center mb-4\">\n    <h2 class=\"text-xl font-bold text-blue-700 flex items-center gap-2\">\n      <img src=\"https://img.icons8.com/emoji/32/bar-chart-emoji.png\" class=\"w-6 h-6\">\n      Today's Last Record Of Each Boom Barrier\n    </h2>\n  </div>\n\n  <div class=\"flex flex-wrap gap-4\">\n\n    <!-- ❗ No Data Found -->\n    <div ng-if=\"!msg.payload || msg.payload.length === 0\"\n         class=\"text-red-600 font-semibold p-4 bg-red-50 rounded border border-red-200 w-full\">\n      ❗ No data found for today.\n    </div>\n\n    <!-- ✅ Cards -->\n    <div ng-repeat=\"item in msg.payload\"\n         class=\"bg-white border border-gray-200 rounded-xl shadow-md p-4 w-full md:w-[48%] lg:w-[32%] min-w-[280px] relative\">\n\n      <!-- Header -->\n      <div class=\"flex justify-between items-start mb-2\">\n        <div>\n          <h3 class=\"text-lg font-bold text-blue-700\">{{item.sample_id}}</h3>\n          <p class=\"text-sm text-gray-600\">📅 {{item.file_date_time | date:'dd/MM/yyyy hh:mm:ss a'}}</p>\n        </div>\n      </div>\n\n      <!-- Chemistry Pills -->\n      <div class=\"flex flex-wrap gap-2 mb-3\">\n        <span class=\"chem-pill\" ng-class=\"item.si_status ? 'chem-pass' : 'chem-fail'\">SI: {{item.si}}</span>\n        <span class=\"chem-pill\" ng-class=\"item.mg_status ? 'chem-pass' : 'chem-fail'\">MG: {{item.mg}}</span>\n        <span class=\"chem-pill\" ng-class=\"item.fe_status ? 'chem-pass' : 'chem-fail'\">FE: {{item.fe}}</span>\n        <span class=\"chem-pill\" ng-class=\"item.ti_status ? 'chem-pass' : 'chem-fail'\">TI: {{item.ti}}</span>\n        <span class=\"chem-pill\" ng-class=\"item.sr_status ? 'chem-pass' : 'chem-fail'\">SR: {{item.sr}}</span>\n        <span class=\"chem-pill\" ng-class=\"item.ca_status ? 'chem-pass' : 'chem-fail'\">CA: {{item.ca}}</span>\n      </div>\n\n      <!-- Summary -->\n      <div class=\"text-pink-700 text-sm font-semibold mb-2\">📍 Summary of Scanning</div>\n      <div class=\"flex gap-3 text-center text-sm\">\n        <div class=\"border border-green-600 text-green-700 rounded p-2 w-20\">\n          <div class=\"font-bold text-lg\">✔ {{item.passCount || 0}}</div>\n          <div class=\"text-xs mt-1\">OK</div>\n        </div>\n        <div class=\"border border-red-500 text-red-600 rounded p-2 w-20\">\n          <div class=\"font-bold text-lg\">❌ {{item.failCount || 0}}</div>\n          <div class=\"text-xs mt-1\">NOT OK</div>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>\n\n<style>\n  .chem-pill {\n    color: white;\n    font-size: 0.75rem;\n    padding: 0.125rem 0.5rem;\n    border-radius: 0.25rem;\n    display: inline-block;\n  }\n  .chem-pass {\n    background-color: #047857; /* Emerald */\n  }\n  .chem-fail {\n    background-color: #dc2626; /* Red */\n  }\n</style>\n",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 910,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1b98acb3356dc3ec",
+        "type": "ui_template",
+        "z": "ba2e08dd1f550878",
+        "d": true,
+        "group": "79878db929d6c180",
+        "name": "View All Records",
+        "order": 0,
+        "width": "30",
+        "height": "30",
+        "format": "<style>\n  .chem-pill {\n    background-color: #d1fae5;\n    color: #047857;\n    font-weight: 600;\n    font-size: 0.75rem;\n    padding: 0.2rem 0.5rem;\n    border-radius: 0.25rem;\n  }\n\n  .chem-fail {\n    background-color: #fee2e2;\n    color: #b91c1c;\n  }\n\n  .status-badge-pass {\n    background-color: #dcfce7;\n    color: #15803d;\n    font-size: 0.75rem;\n    font-weight: 600;\n    padding: 0.2rem 0.5rem;\n    border-radius: 0.25rem;\n  }\n\n  .status-badge-fail {\n    background-color: #fee2e2;\n    color: #b91c1c;\n    font-size: 0.75rem;\n    font-weight: 600;\n    padding: 0.2rem 0.5rem;\n    border-radius: 0.25rem;\n  }\n\n  .status-badge-sent {\n    background-color: #fef08a;\n    color: #854d0e;\n    font-size: 0.75rem;\n    font-weight: 600;\n    padding: 0.2rem 0.5rem;\n    border-radius: 0.25rem;\n  }\n\n  table {\n    border-collapse: separate;\n    border-spacing: 0;\n    width: 100%;\n  }\n\n  th,\n  td {\n    white-space: nowrap;\n  }\n\n  /* Enhanced Professional CSS */\n  body {\n    font-family: 'Inter', sans-serif;\n    background-color: #f9fafb;\n    margin: 0;\n    padding: 0;\n  }\n\n  .container {\n    max-width: 1200px;\n    margin: 0 auto;\n    padding: 1rem;\n  }\n\n  .header {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    margin-bottom: 1.5rem;\n  }\n\n  .title {\n    font-size: 1.5rem;\n    font-weight: bold;\n    color: #1d4ed8;\n    display: flex;\n    align-items: center;\n    gap: 0.5rem;\n  }\n\n  .table-wrapper {\n    overflow-x: auto;\n    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);\n    border-radius: 0.5rem;\n    border: 1px solid #d1d5db;\n    background-color: #ffffff;\n  }\n\n  table {\n    min-width: 100%;\n    text-align: left;\n    font-size: 0.875rem;\n    color: #374151;\n  }\n\n  thead {\n    background-color: #eff6ff;\n    color: #1d4ed8;\n    position: sticky;\n    top: 0;\n    z-index: 10;\n    border-bottom: 2px solid #d1d5db;\n  }\n\n  th {\n    padding: 1rem 1.5rem;\n    font-weight: 600;\n    border-right: 1px solid #d1d5db;\n  }\n\n  th:last-child {\n    border-right: none;\n  }\n\n  tbody tr {\n    border-bottom: 1px solid #e5e7eb;\n    transition: background-color 0.2s ease;\n  }\n\n  tbody tr:hover {\n    background-color: #f9fafb;\n  }\n\n  td {\n    padding: 1rem 1.5rem;\n    border-right: 1px solid #e5e7eb;\n  }\n\n  td:last-child {\n    border-right: none;\n  }\n\n  .chem-results {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.25rem;\n  }\n\n  .status {\n    text-align: center;\n  }\n\n  .pagination {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    margin-top: 1rem;\n    font-size: 0.875rem;\n    color: #4b5563;\n  }\n\n  .pagination button {\n    background-color: #3b82f6;\n    color: #ffffff;\n    padding: 0.5rem 1rem;\n    border-radius: 0.375rem;\n    border: none;\n    cursor: pointer;\n    transition: background-color 0.2s ease;\n  }\n\n  .pagination button:hover {\n    background-color: #2563eb;\n  }\n\n  .pagination button:disabled {\n    background-color: #d1d5db;\n    cursor: not-allowed;\n  }\n\n  .page-info {\n    font-weight: 500;\n  }\n\n  @media (max-width: 768px) {\n    .container {\n      padding: 0.5rem;\n    }\n\n    .title {\n      font-size: 1.25rem;\n    }\n\n    .pagination {\n      flex-direction: column;\n      gap: 0.5rem;\n    }\n\n    .pagination button {\n      padding: 0.5rem 0.75rem;\n      width: 100%;\n    }\n\n    .page-info {\n      order: -1;\n    }\n\n    /* Stacked table for responsiveness */\n    thead {\n      display: none;\n    }\n\n    tbody tr {\n      display: block;\n      margin-bottom: 1.5rem;\n      border: 1px solid #d1d5db;\n      border-radius: 0.5rem;\n      padding: 0.5rem;\n      background-color: #ffffff;\n      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);\n    }\n\n    td {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      padding: 0.75rem 1rem;\n      border-right: none;\n      border-bottom: 1px solid #e5e7eb;\n      font-size: 0.875rem;\n      white-space: normal;\n      position: relative;\n    }\n\n    td:last-child {\n      border-bottom: none;\n    }\n\n    td:before {\n      content: attr(data-label);\n      font-weight: 600;\n      color: #1d4ed8;\n      flex: 0 0 40%;\n      padding-right: 1rem;\n    }\n\n    td .chem-results,\n    td .status span {\n      flex: 1;\n      text-align: right;\n    }\n\n    th,\n    td {\n      font-size: 0.875rem;\n      padding: 0.75rem 1rem;\n    }\n  }\n</style>\n<div class=\"container\">\n  <!-- Header -->\n  <div class=\"header\">\n    <h1 class=\"title\">\n      <img src=\"https://img.icons8.com/color/36/test-passed.png\" alt=\"Test Icon\"/>\n      Test Records\n    </h1>\n  </div>\n\n  <!-- Table -->\n  <div class=\"table-wrapper\">\n    <table>\n      <thead>\n        <tr>\n          <th>Test Date Time</th>\n          <th>Method Name</th>\n          <th>Sample ID</th>\n          <th>Grade ID</th>\n          <th>Grade Norm</th>\n          <th>Doc No.</th>\n          <th>Test Results</th>\n          <th>Status</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr ng-repeat=\"item in msg.data | limitTo:rowsPerPage:(currentPage-1)*rowsPerPage\" class=\"hover:bg-gray-50 transition border-b border-gray-200\">\n          <td data-label=\"Test Date Time\">{{item.file_date_time | date:'dd/MM/yyyy, hh:mm:ss a'}}</td>\n          <td data-label=\"Method Name\">{{item.method_name}}</td>\n          <td data-label=\"Sample ID\">{{item.sample_id}}</td>\n          <td data-label=\"Grade ID\">{{item.grade_id}}</td>\n          <td data-label=\"Grade Norm\">{{item.grade_norm}}</td>\n          <td data-label=\"Doc No.\">{{item.doc_no}}</td>\n          <td data-label=\"Test Results\">\n            <div class=\"chem-results\">\n              <span class=\"chem-pill\" ng-class=\"{'chem-fail': !item.si_status}\">Si</span>\n              <span class=\"chem-pill\" ng-class=\"{'chem-fail': !item.mg_status}\">Mg</span>\n              <span class=\"chem-pill\" ng-class=\"{'chem-fail': !item.fe_status}\">Fe</span>\n              <span class=\"chem-pill\" ng-class=\"{'chem-fail': !item.ti_status}\">Ti</span>\n              <span class=\"chem-pill\" ng-class=\"{'chem-fail': !item.sr_status}\">Sr</span>\n              <span class=\"chem-pill\" ng-class=\"{'chem-fail': !item.ca_status}\">Ca</span>\n            </div>\n          </td>\n          <td data-label=\"Status\" class=\"status\">\n            <span ng-if=\"item.status == 'PENDING'\" class=\"status-badge-fail\">{{item.status}}</span>\n            <span ng-if=\"item.status == 'SENT'\" class=\"status-badge-sent\">{{item.status}}</span>\n            <span ng-if=\"item.status == 'COMPLETED'\" class=\"status-badge-pass\">{{item.status}}</span>\n          </td>\n        </tr>\n      </tbody>\n    </table>\n  </div>\n\n  <!-- Pagination -->\n  <div class=\"pagination\">\n    <button ng-click=\"prevPage()\" ng-disabled=\"currentPage == 1\">\n      Previous\n    </button>\n    <span class=\"page-info\">Page {{currentPage}} of {{totalPages}}</span>\n    <button ng-click=\"nextPage()\" ng-disabled=\"currentPage == totalPages\">\n      Next\n    </button>\n  </div>\n\n  <script>\n    (function(scope){\n      scope.rowsPerPage = 10;\n      scope.currentPage = 1;\n\n      scope.$watch('msg.payload', function(newVal){\n        if(!newVal) return;\n        scope.totalPages = Math.ceil(newVal.length / scope.rowsPerPage);\n        if(scope.currentPage > scope.totalPages) scope.currentPage = 1;\n      }, true);\n\n      scope.prevPage = function(){ if(scope.currentPage>1) scope.currentPage--; };\n      scope.nextPage = function(){ if(scope.currentPage<scope.totalPages) scope.currentPage++; };\n    })(scope);\n  </script>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 910,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "355e256291d6de53",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 19",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 720,
+        "y": 3220,
+        "wires": []
+    },
+    {
+        "id": "17942f4c9cfd96ae",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "2",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 1310,
+        "y": 1580,
+        "wires": [
+            [
+                "49a1ecbc549bde93"
+            ]
+        ]
+    },
+    {
+        "id": "a9967fa7a0fbbcfa",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "2",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 1350,
+        "y": 2300,
+        "wires": [
+            [
+                "d702ec57078a9459"
+            ]
+        ]
+    },
+    {
+        "id": "9ddd19739ec19416",
+        "type": "debug",
+        "z": "ba2e08dd1f550878",
+        "name": "debug 20",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1740,
+        "y": 2220,
+        "wires": []
+    },
+    {
+        "id": "c7af3933d6611f31",
+        "type": "postgresql",
+        "z": "ba2e08dd1f550878",
+        "name": "Update Status",
+        "query": "UPDATE files_data\nSET status = 'COMPLETED',\n    updated_at = NOW()\nWHERE id = $1;\n",
+        "postgreSQLConfig": "f81ba3e88f06f869",
+        "split": false,
+        "rowsPerMsg": "",
+        "outputs": 1,
+        "x": 1740,
+        "y": 940,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ded11e33f90c4195",
+        "type": "fs-ops-dir",
+        "z": "ba2e08dd1f550878",
+        "name": "Open Folder",
+        "path": "config.S1_PATH",
+        "pathType": "msg",
+        "filter": "*.XML",
+        "filterType": "str",
+        "dir": "files",
+        "dirType": "msg",
+        "x": 410,
+        "y": 3320,
+        "wires": [
+            [
+                "42b917e297bfeaa9"
+            ]
+        ]
+    },
+    {
+        "id": "03bce8aa1024e026",
+        "type": "inject",
+        "z": "ba2e08dd1f550878",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{ \"refresh\": true }",
+        "payloadType": "str",
+        "x": 1830,
+        "y": 2420,
+        "wires": [
+            [
+                "66ea8a2727cd55e3"
+            ]
+        ]
+    },
+    {
+        "id": "69a5dd300db4a670",
+        "type": "websocket-client",
+        "path": "ws/events",
+        "tls": "",
+        "wholemsg": "false",
+        "hb": "0",
+        "subprotocol": "",
+        "headers": []
+    },
+    {
+        "id": "5f22a8fde961abfe",
+        "type": "s7 endpoint",
+        "transport": "iso-on-tcp",
+        "address": "192.168.11.50",
+        "port": "102",
+        "rack": "0",
+        "slot": "1",
+        "localtsaphi": "01",
+        "localtsaplo": "00",
+        "remotetsaphi": "01",
+        "remotetsaplo": "00",
+        "connmode": "rack-slot",
+        "adapter": "",
+        "busaddr": 2,
+        "cycletime": 1000,
+        "timeout": 2000,
+        "name": "",
+        "vartable": [
+            {
+                "addr": "DB8,REAL0",
+                "name": "SI_DB1"
+            },
+            {
+                "addr": "DB8,REAL20",
+                "name": "CA_DB1"
+            },
+            {
+                "addr": "DB8,REAL8",
+                "name": "MG_DB1"
+            },
+            {
+                "addr": "DB8,REAL4",
+                "name": "TI_DB1"
+            },
+            {
+                "addr": "DB8,REAL12",
+                "name": "SR_DB1"
+            },
+            {
+                "addr": "DB8,REAL16",
+                "name": "FE_DB1"
+            },
+            {
+                "addr": "DB8,INT24",
+                "name": "SampleId_DB1"
+            },
+            {
+                "addr": "DB8,X26.0",
+                "name": "SI_OK_NOK_DB1"
+            },
+            {
+                "addr": "DB8,X26.1",
+                "name": "TI_OK_NOK_DB1"
+            },
+            {
+                "addr": "DB8,X26.2",
+                "name": "MG_OK_NOK_DB1"
+            },
+            {
+                "addr": "DB8,X26.3",
+                "name": "SR_OK_NOK_DB1"
+            },
+            {
+                "addr": "DB8,X26.4",
+                "name": "FE_OK_NOK_DB1"
+            },
+            {
+                "addr": "DB8,X26.5",
+                "name": "CA_OK_NOK_DB1"
+            },
+            {
+                "addr": "DB8,X26.6",
+                "name": "OK_NOT_DB1"
+            },
+            {
+                "addr": "DB9,REAL0",
+                "name": "SI_DB2"
+            },
+            {
+                "addr": "DB9,REAL20",
+                "name": "CA_DB2"
+            },
+            {
+                "addr": "DB9,REAL8",
+                "name": "MG_DB2"
+            },
+            {
+                "addr": "DB9,REAL4",
+                "name": "TI_DB2"
+            },
+            {
+                "addr": "DB9,REAL12",
+                "name": "SR_DB2"
+            },
+            {
+                "addr": "DB9,REAL16",
+                "name": "FE_DB2"
+            },
+            {
+                "addr": "DB9,INT24",
+                "name": "SampleId_DB2"
+            },
+            {
+                "addr": "DB9,X26.0",
+                "name": "SI_OK_NOK_DB2"
+            },
+            {
+                "addr": "DB9,X26.1",
+                "name": "TI_OK_NOK_DB2"
+            },
+            {
+                "addr": "DB9,X26.2",
+                "name": "MG_OK_NOK_DB2"
+            },
+            {
+                "addr": "DB9,X26.3",
+                "name": "SR_OK_NOK_DB2"
+            },
+            {
+                "addr": "DB9,X26.4",
+                "name": "FE_OK_NOK_DB2"
+            },
+            {
+                "addr": "DB9,X26.5",
+                "name": "CA_OK_NOK_DB2"
+            },
+            {
+                "addr": "DB9,X26.6",
+                "name": "OK_NOT_DB2"
+            },
+            {
+                "addr": "DB10,REAL0",
+                "name": "SI_DB3"
+            },
+            {
+                "addr": "DB10,REAL20",
+                "name": "CA_DB3"
+            },
+            {
+                "addr": "DB10,REAL8",
+                "name": "MG_DB3"
+            },
+            {
+                "addr": "DB10,REAL4",
+                "name": "TI_DB3"
+            },
+            {
+                "addr": "DB10,REAL12",
+                "name": "SR_DB3"
+            },
+            {
+                "addr": "DB10,REAL16",
+                "name": "FE_DB3"
+            },
+            {
+                "addr": "DB10,INT24",
+                "name": "SampleId_DB3"
+            },
+            {
+                "addr": "DB10,X26.0",
+                "name": "SI_OK_NOK_DB3"
+            },
+            {
+                "addr": "DB10,X26.1",
+                "name": "TI_OK_NOK_DB3"
+            },
+            {
+                "addr": "DB10,X26.2",
+                "name": "MG_OK_NOK_DB3"
+            },
+            {
+                "addr": "DB10,X26.3",
+                "name": "SR_OK_NOK_DB3"
+            },
+            {
+                "addr": "DB10,X26.4",
+                "name": "FE_OK_NOK_DB3"
+            },
+            {
+                "addr": "DB10,X26.5",
+                "name": "CA_OK_NOK_DB3"
+            },
+            {
+                "addr": "DB10,X26.6",
+                "name": "OK_NOT_DB3"
+            },
+            {
+                "addr": "M0.1",
+                "name": "Line1"
+            },
+            {
+                "addr": "M0.2",
+                "name": "Line2"
+            },
+            {
+                "addr": "M0.3",
+                "name": "Line3"
+            },
+            {
+                "addr": "M0.4",
+                "name": "Line4"
+            },
+            {
+                "addr": "M0.5",
+                "name": "Line5"
+            },
+            {
+                "addr": "M0.6",
+                "name": "Line6"
+            },
+            {
+                "addr": "DB8,INT28",
+                "name": "New Result 1"
+            },
+            {
+                "addr": "DB9,INT28",
+                "name": "New Result 2"
+            },
+            {
+                "addr": "DB10,INT28",
+                "name": "New Result 3"
+            }
+        ]
+    },
+    {
+        "id": "f81ba3e88f06f869",
+        "type": "postgreSQLConfig",
+        "name": "Local DB Connection",
+        "host": "127.0.0.1",
+        "hostFieldType": "str",
+        "port": 5432,
+        "portFieldType": "num",
+        "database": "sswl",
+        "databaseFieldType": "str",
+        "ssl": "false",
+        "sslFieldType": "bool",
+        "applicationName": "",
+        "applicationNameType": "str",
+        "max": 10,
+        "maxFieldType": "num",
+        "idle": 1000,
+        "idleFieldType": "num",
+        "connectionTimeout": 10000,
+        "connectionTimeoutFieldType": "num",
+        "user": "postgres",
+        "userFieldType": "str",
+        "password": "root",
+        "passwordFieldType": "str"
+    },
+    {
+        "id": "abbc982f17a86939",
+        "type": "ui_group",
+        "name": "SSWL Configuration",
+        "tab": "9e762ffc907494a6",
+        "order": 1,
+        "disp": false,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "8092ec5644fc0ee5",
+        "type": "ui_group",
+        "name": "Dashboard Content",
+        "tab": "9e762ffc907494a6",
+        "order": 2,
+        "disp": false,
+        "width": "12",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "79878db929d6c180",
+        "type": "ui_group",
+        "name": "View All",
+        "tab": "37ccfae1eb171a4f",
+        "order": 1,
+        "disp": false,
+        "width": "30",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "9e762ffc907494a6",
+        "type": "ui_tab",
+        "z": "ba2e08dd1f550878",
+        "name": "Dashboard",
+        "icon": "https://www.google.com/url?sa=i&url=https%3A%2F%2Ftrendlyne.com%2Fequity%2Fabout%2F1290%2FSSWL%2Fsteel-strips-wheels-ltd%2F&psig=AOvVaw0eSQQrO9uX7QlALfmDg6Us&ust=1751010974676000&source=images&cd=vfe&opi=89978449&ved=0CBQQjRxqFwoTCNjxvLDOjo4DFQAAAAAdAAAAABAK",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "37ccfae1eb171a4f",
+        "type": "ui_tab",
+        "name": "All Records",
+        "icon": "View All",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "015c1c55e713a486",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-s7": "3.1.1",
+            "node-red-contrib-fs-ops": "1.6.0",
+            "node-red-contrib-postgresql": "0.15.4",
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

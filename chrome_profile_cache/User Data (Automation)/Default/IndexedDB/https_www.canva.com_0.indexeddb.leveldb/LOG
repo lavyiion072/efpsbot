@@ -1,0 +1,53 @@
+2025/10/30-10:20:11.522 3430 Reusing MANIFEST C:\Users\Yiion-15\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_www.canva.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/10/30-10:20:11.523 3430 Recovering log #881
+2025/10/30-10:20:11.524 3430 Reusing old log C:\Users\Yiion-15\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_www.canva.com_0.indexeddb.leveldb/000881.log 
+2025/10/30-10:23:10.207 3430 Level-0 table #888: started
+2025/10/30-10:23:10.998 3430 Level-0 table #888: 1403191 bytes OK
+2025/10/30-10:23:11.010 3430 Delete type=0 #881
+2025/10/30-10:23:26.322 3430 Compacting 1@1 + 3@2 files
+2025/10/30-10:23:27.214 3430 Generated table #889@1: 42675 keys, 2207050 bytes
+2025/10/30-10:23:28.251 3430 Generated table #890@1: 44760 keys, 2227617 bytes
+2025/10/30-10:23:28.437 3430 Generated table #891@1: 11981 keys, 746972 bytes
+2025/10/30-10:23:28.437 3430 Compacted 1@1 + 3@2 files => 5181639 bytes
+2025/10/30-10:23:28.474 3430 compacted to: files[ 0 0 3 0 0 0 0 ]
+2025/10/30-10:23:28.474 3430 Delete type=2 #883
+2025/10/30-10:23:28.475 3430 Delete type=2 #884
+2025/10/30-10:23:28.475 3430 Delete type=2 #885
+2025/10/30-10:23:28.475 3430 Delete type=2 #888
+2025/10/30-10:34:17.393 5f8 Level-0 table #893: started
+2025/10/30-10:34:17.427 5f8 Level-0 table #893: 2493233 bytes OK
+2025/10/30-10:34:17.428 5f8 Delete type=0 #887
+2025/10/30-10:35:46.638 3430 Compacting 1@1 + 1@2 files
+2025/10/30-10:35:46.767 3430 Generated table #894@1: 42669 keys, 2192241 bytes
+2025/10/30-10:35:46.767 3430 Compacted 1@1 + 1@2 files => 2192241 bytes
+2025/10/30-10:35:46.768 3430 compacted to: files[ 0 0 3 0 0 0 0 ]
+2025/10/30-10:35:46.769 3430 Delete type=2 #889
+2025/10/30-10:35:46.769 3430 Delete type=2 #893
+2025/10/30-11:35:11.668 3430 Level-0 table #896: started
+2025/10/30-11:35:11.804 3430 Level-0 table #896: 1672614 bytes OK
+2025/10/30-11:35:11.806 3430 Delete type=0 #892
+2025/10/30-11:36:15.395 3430 Compacting 1@1 + 1@2 files
+2025/10/30-11:36:15.570 3430 Generated table #897@1: 42668 keys, 2196303 bytes
+2025/10/30-11:36:15.571 3430 Compacted 1@1 + 1@2 files => 2196303 bytes
+2025/10/30-11:36:15.572 3430 compacted to: files[ 0 0 3 0 0 0 0 ]
+2025/10/30-11:36:15.572 3430 Delete type=2 #894
+2025/10/30-11:36:15.572 3430 Delete type=2 #896
+2025/10/30-11:43:58.849 3430 Level-0 table #899: started
+2025/10/30-11:43:58.887 3430 Level-0 table #899: 2456725 bytes OK
+2025/10/30-11:43:58.889 3430 Delete type=0 #895
+2025/10/30-11:44:41.334 5f8 Compacting 1@1 + 1@2 files
+2025/10/30-11:44:41.429 5f8 Generated table #900@1: 41859 keys, 2205181 bytes
+2025/10/30-11:44:41.433 5f8 Generated table #901@1: 836 keys, 41873 bytes
+2025/10/30-11:44:41.433 5f8 Compacted 1@1 + 1@2 files => 2247054 bytes
+2025/10/30-11:44:41.434 5f8 compacted to: files[ 0 0 4 0 0 0 0 ]
+2025/10/30-11:44:41.435 5f8 Delete type=2 #897
+2025/10/30-11:44:41.435 5f8 Delete type=2 #899
+2025/10/30-12:30:03.537 3430 Level-0 table #903: started
+2025/10/30-12:30:03.582 3430 Level-0 table #903: 1767502 bytes OK
+2025/10/30-12:30:03.584 3430 Delete type=0 #898
+2025/10/30-12:30:11.927 3690 Compacting 1@1 + 1@2 files
+2025/10/30-12:30:12.056 3690 Generated table #904@1: 41851 keys, 2179886 bytes
+2025/10/30-12:30:12.057 3690 Compacted 1@1 + 1@2 files => 2179886 bytes
+2025/10/30-12:30:12.057 3690 compacted to: files[ 0 0 4 0 0 0 0 ]
+2025/10/30-12:30:12.058 3690 Delete type=2 #900
+2025/10/30-12:30:12.058 3690 Delete type=2 #903

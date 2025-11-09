@@ -1,0 +1,20 @@
+2025/10/30-09:16:40.499 5f8 Reusing MANIFEST C:\Users\Yiion-15\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_www.canva.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/10/30-09:16:40.500 5f8 Recovering log #877
+2025/10/30-09:16:40.537 5f8 Reusing old log C:\Users\Yiion-15\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\https_www.canva.com_0.indexeddb.leveldb/000877.log 
+2025/10/30-09:27:12.125 3430 Level-0 table #882: started
+2025/10/30-09:27:12.170 3430 Level-0 table #882: 1638551 bytes OK
+2025/10/30-09:27:12.172 3430 Delete type=0 #877
+2025/10/30-09:27:12.174 3430 Manual compaction at level-0 from (begin) .. (end); will stop at (end)
+2025/10/30-09:27:12.174 3430 Manual compaction at level-1 from (begin) .. (end); will stop at '\x00\x0b\x01\x02\x01\x06\x00a\x00c\x00t\x00i\x00v\x00e' @ 5878255 : 1
+2025/10/30-09:27:12.175 3430 Compacting 1@1 + 4@2 files
+2025/10/30-09:27:12.320 3430 Generated table #883@1: 42477 keys, 2208867 bytes
+2025/10/30-09:27:12.470 3430 Generated table #884@1: 44736 keys, 2226580 bytes
+2025/10/30-09:27:12.497 3430 Generated table #885@1: 6920 keys, 495001 bytes
+2025/10/30-09:27:12.497 3430 Compacted 1@1 + 4@2 files => 4930448 bytes
+2025/10/30-09:27:12.498 3430 compacted to: files[ 0 0 3 0 0 0 0 ]
+2025/10/30-09:27:12.499 3430 Delete type=2 #847
+2025/10/30-09:27:12.499 3430 Delete type=2 #848
+2025/10/30-09:27:12.499 3430 Delete type=2 #870
+2025/10/30-09:27:12.499 3430 Delete type=2 #879
+2025/10/30-09:27:12.499 3430 Delete type=2 #882
+2025/10/30-09:27:12.502 3430 Manual compaction at level-1 from '\x00\x0b\x01\x02\x01\x06\x00a\x00c\x00t\x00i\x00v\x00e' @ 5878255 : 1 .. (end); will stop at (end)

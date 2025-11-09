@@ -1,0 +1,227 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/pages/Index.tsx");if (!window.$RefreshReg$) throw new Error("React refresh preamble was not loaded. Something is wrong.");
+const prevRefreshReg = window.$RefreshReg$;
+const prevRefreshSig = window.$RefreshSig$;
+window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx");
+window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+
+import * as RefreshRuntime from "/@react-refresh";
+
+import __vite__cjsImport1_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=eaacd760"; const _jsxDEV = __vite__cjsImport1_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport2_react from "/node_modules/.vite/deps/react.js?v=eaacd760"; const useState = __vite__cjsImport2_react["useState"]; const useEffect = __vite__cjsImport2_react["useEffect"];
+import AuthPage from "/src/pages/Auth.tsx";
+import { BusinessSetup } from "/src/components/BusinessSetup.tsx";
+import { Dashboard } from "/src/components/Dashboard.tsx";
+import { AdminPanel } from "/src/components/AdminPanel.tsx";
+const Index = ()=>{
+    _s();
+    const [user, setUser] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [hasBusinessDetails, setHasBusinessDetails] = useState(false);
+    const [userRole, setUserRole] = useState('user');
+    useEffect(()=>{
+        // Set up auth state listener
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session1)=>{
+            setSession(session1);
+            setUser(session1?.user ?? null);
+            if (session1?.user) {
+                // Check user role and business details
+                setTimeout(async ()=>{
+                    await checkUserData(session1.user.id);
+                }, 0);
+            } else {
+                setHasBusinessDetails(false);
+                setUserRole('user');
+            }
+            setIsLoading(false);
+        });
+        // Check for existing session
+        supabase.auth.getSession().then(({ data: { session: session1 } })=>{
+            setSession(session1);
+            setUser(session1?.user ?? null);
+            if (session1?.user) {
+                checkUserData(session1.user.id);
+            } else {
+                setIsLoading(false);
+            }
+        });
+        return ()=>subscription.unsubscribe();
+    }, []);
+    const checkUserData = async (userId)=>{
+        try {
+            // Check user profile and role
+            const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).single();
+            if (profile) {
+                setUserRole(profile.role);
+                // If user is admin, don't check business details
+                if (profile.role === 'admin') {
+                    setHasBusinessDetails(true);
+                    return;
+                }
+            }
+            // Check business details for regular users
+            const { data: business } = await supabase.from('business_details').select('id').eq('user_id', userId).single();
+            setHasBusinessDetails(!!business);
+        } catch (error) {
+            console.error('Error checking user data:', error);
+            setHasBusinessDetails(false);
+        }
+    };
+    const handleAuthSuccess = ()=>{
+    // Auth state change will be handled by the listener
+    };
+    const handleBusinessSetupComplete = ()=>{
+        setHasBusinessDetails(true);
+    };
+    const handleLogout = async ()=>{
+        await supabase.auth.signOut();
+    };
+    if (isLoading) {
+        return /*#__PURE__*/ _jsxDEV("div", {
+            "data-lov-id": "src\\pages\\Index.tsx:97:6",
+            "data-lov-name": "div",
+            "data-component-path": "src\\pages\\Index.tsx",
+            "data-component-line": "97",
+            "data-component-file": "Index.tsx",
+            "data-component-name": "div",
+            "data-component-content": "%7B%22className%22%3A%22min-h-screen%20bg-gradient-to-br%20from-orange-50%20to-blue-50%20flex%20items-center%20justify-center%22%7D",
+            className: "min-h-screen bg-gradient-to-br from-orange-50 to-blue-50 flex items-center justify-center",
+            children: /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\pages\\Index.tsx:98:8",
+                "data-lov-name": "div",
+                "data-component-path": "src\\pages\\Index.tsx",
+                "data-component-line": "98",
+                "data-component-file": "Index.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22text-center%22%7D",
+                className: "text-center",
+                children: [
+                    /*#__PURE__*/ _jsxDEV("div", {
+                        "data-lov-id": "src\\pages\\Index.tsx:99:10",
+                        "data-lov-name": "div",
+                        "data-component-path": "src\\pages\\Index.tsx",
+                        "data-component-line": "99",
+                        "data-component-file": "Index.tsx",
+                        "data-component-name": "div",
+                        "data-component-content": "%7B%22className%22%3A%22animate-spin%20rounded-full%20h-12%20w-12%20border-b-2%20border-orange-600%20mx-auto%22%7D",
+                        className: "animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx",
+                        lineNumber: 99,
+                        columnNumber: 11
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV("p", {
+                        "data-lov-id": "src\\pages\\Index.tsx:100:10",
+                        "data-lov-name": "p",
+                        "data-component-path": "src\\pages\\Index.tsx",
+                        "data-component-line": "100",
+                        "data-component-file": "Index.tsx",
+                        "data-component-name": "p",
+                        "data-component-content": "%7B%22text%22%3A%22Loading...%22%2C%22className%22%3A%22mt-4%20text-gray-600%22%7D",
+                        className: "mt-4 text-gray-600",
+                        children: "Loading..."
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx",
+                        lineNumber: 100,
+                        columnNumber: 11
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx",
+                lineNumber: 98,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx",
+            lineNumber: 97,
+            columnNumber: 7
+        }, this);
+    }
+    if (!session || !user) {
+        return /*#__PURE__*/ _jsxDEV(AuthPage, {
+            "data-lov-id": "src\\pages\\Index.tsx:107:11",
+            "data-lov-name": "AuthPage",
+            "data-component-path": "src\\pages\\Index.tsx",
+            "data-component-line": "107",
+            "data-component-file": "Index.tsx",
+            "data-component-name": "AuthPage",
+            "data-component-content": "%7B%7D",
+            onAuthSuccess: handleAuthSuccess
+        }, void 0, false, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx",
+            lineNumber: 107,
+            columnNumber: 12
+        }, this);
+    }
+    // Admin users go directly to admin panel
+    if (userRole === 'admin') {
+        return /*#__PURE__*/ _jsxDEV(AdminPanel, {
+            "data-lov-id": "src\\pages\\Index.tsx:112:11",
+            "data-lov-name": "AdminPanel",
+            "data-component-path": "src\\pages\\Index.tsx",
+            "data-component-line": "112",
+            "data-component-file": "Index.tsx",
+            "data-component-name": "AdminPanel",
+            "data-component-content": "%7B%7D",
+            user: user.email || '',
+            onLogout: handleLogout
+        }, void 0, false, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx",
+            lineNumber: 112,
+            columnNumber: 12
+        }, this);
+    }
+    // Regular users need to complete business setup first
+    if (!hasBusinessDetails) {
+        return /*#__PURE__*/ _jsxDEV(BusinessSetup, {
+            "data-lov-id": "src\\pages\\Index.tsx:117:11",
+            "data-lov-name": "BusinessSetup",
+            "data-component-path": "src\\pages\\Index.tsx",
+            "data-component-line": "117",
+            "data-component-file": "Index.tsx",
+            "data-component-name": "BusinessSetup",
+            "data-component-content": "%7B%7D",
+            onComplete: handleBusinessSetupComplete
+        }, void 0, false, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx",
+            lineNumber: 117,
+            columnNumber: 12
+        }, this);
+    }
+    // Show main dashboard for regular users
+    return /*#__PURE__*/ _jsxDEV(Dashboard, {
+        "data-lov-id": "src\\pages\\Index.tsx:121:9",
+        "data-lov-name": "Dashboard",
+        "data-component-path": "src\\pages\\Index.tsx",
+        "data-component-line": "121",
+        "data-component-file": "Index.tsx",
+        "data-component-name": "Dashboard",
+        "data-component-content": "%7B%7D",
+        user: user.email || '',
+        onLogout: handleLogout
+    }, void 0, false, {
+        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx",
+        lineNumber: 121,
+        columnNumber: 10
+    }, this);
+};
+_s(Index, "yexeBUEvOY/ptTGQzx0ywOZoWog=");
+_c = Index;
+export default Index;
+var _c;
+$RefreshReg$(_c, "Index");
+
+
+window.$RefreshReg$ = prevRefreshReg;
+window.$RefreshSig$ = prevRefreshSig;
+
+RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+  RefreshRuntime.registerExportsForReactRefresh("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx", currentExports);
+  import.meta.hot.accept((nextExports) => {
+    if (!nextExports) return;
+    const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/pages/Index.tsx", currentExports, nextExports);
+    if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+  });
+});
+
+//# sourceMappingURL=data:application/json;base64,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dUJBQUE7UUFBQUMsMEJBQUE7UUFBRTNDLE1BQU1BLEtBQUsrQyxLQUFLLElBQUk7UUFBSUMsVUFBVWQ7Ozs7OztBQUN0RDtHQWpITW5DO0tBQUFBO0FBbUhOLGVBQWVBLE1BQUsiLCJuYW1lcyI6WyJ1c2VTdGF0ZSIsInVzZUVmZmVjdCIsIkF1dGhQYWdlIiwiQnVzaW5lc3NTZXR1cCIsIkRhc2hib2FyZCIsIkFkbWluUGFuZWwiLCJJbmRleCIsInVzZXIiLCJzZXRVc2VyIiwiaXNMb2FkaW5nIiwic2V0SXNMb2FkaW5nIiwiaGFzQnVzaW5lc3NEZXRhaWxzIiwic2V0SGFzQnVzaW5lc3NEZXRhaWxzIiwidXNlclJvbGUiLCJzZXRVc2VyUm9sZSIsImRhdGEiLCJzdWJzY3JpcHRpb24iLCJzdXBhYmFzZSIsImF1dGgiLCJvbkF1dGhTdGF0ZUNoYW5nZSIsImV2ZW50Iiwic2Vzc2lvbiIsInNldFNlc3Npb24iLCJzZXRUaW1lb3V0IiwiY2hlY2tVc2VyRGF0YSIsImlkIiwiZ2V0U2Vzc2lvbiIsInRoZW4iLCJ1bnN1YnNjcmliZSIsInVzZXJJZCIsInByb2ZpbGUiLCJmcm9tIiwic2VsZWN0IiwiZXEiLCJzaW5nbGUiLCJyb2xlIiwiYnVzaW5lc3MiLCJlcnJvciIsImNvbnNvbGUiLCJoYW5kbGVBdXRoU3VjY2VzcyIsImhhbmRsZUJ1c2luZXNzU2V0dXBDb21wbGV0ZSIsImhhbmRsZUxvZ291dCIsInNpZ25PdXQiLCJkaXYiLCJkYXRhLWxvdi1pZCIsImRhdGEtbG92LW5hbWUiLCJkYXRhLWNvbXBvbmVudC1wYXRoIiwiZGF0YS1jb21wb25lbnQtbGluZSIsImRhdGEtY29tcG9uZW50LWZpbGUiLCJkYXRhLWNvbXBvbmVudC1uYW1lIiwiZGF0YS1jb21wb25lbnQtY29udGVudCIsImNsYXNzTmFtZSIsInAiLCJvbkF1dGhTdWNjZXNzIiwiZW1haWwiLCJvbkxvZ291dCIsIm9uQ29tcGxldGUiXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiSW5kZXgudHN4Il0sInNvdXJjZXNDb250ZW50IjpbIlxuaW1wb3J0IHsgdXNlU3RhdGUsIHVzZUVmZmVjdCB9IGZyb20gXCJyZWFjdFwiO1xuaW1wb3J0IEF1dGhQYWdlIGZyb20gXCIuL0F1dGhcIjtcbmltcG9ydCB7IEJ1c2luZXNzU2V0dXAgfSBmcm9tIFwiQC9jb21wb25lbnRzL0J1c2luZXNzU2V0dXBcIjtcbmltcG9ydCB7IERhc2hib2FyZCB9IGZyb20gXCJAL2NvbXBvbmVudHMvRGFzaGJvYXJkXCI7XG5pbXBvcnQgeyBBZG1pblBhbmVsIH0gZnJvbSBcIkAvY29tcG9uZW50cy9BZG1pblBhbmVsXCI7XG5pbXBvcnQgeyBhcGlDbGllbnQsIGNsZWFyQXV0aFRva2VuIH0gZnJvbSBcIkAvbGliL2FwaS1jbGllbnRcIjtcblxuY29uc3QgSW5kZXggPSAoKSA9PiB7XG4gIGNvbnN0IFt1c2VyLCBzZXRVc2VyXSA9IHVzZVN0YXRlPGFueT4obnVsbCk7XG4gIGNvbnN0IFtpc0xvYWRpbmcsIHNldElzTG9hZGluZ10gPSB1c2VTdGF0ZSh0cnVlKTtcbiAgY29uc3QgW2hhc0J1c2luZXNzRGV0YWlscywgc2V0SGFzQnVzaW5lc3NEZXRhaWxzXSA9IHVzZVN0YXRlKGZhbHNlKTtcbiAgY29uc3QgW3VzZXJSb2xlLCBzZXRVc2VyUm9sZV0gPSB1c2VTdGF0ZTxzdHJpbmc+KCd1c2VyJyk7XG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICAvLyBTZXQgdXAgYXV0aCBzdGF0ZSBsaXN0ZW5lclxuICAgIGNvbnN0IHsgZGF0YTogeyBzdWJzY3JpcHRpb24gfSB9ID0gc3VwYWJhc2UuYXV0aC5vbkF1dGhTdGF0ZUNoYW5nZShcbiAgICAgIGFzeW5jIChldmVudCwgc2Vzc2lvbikgPT4ge1xuICAgICAgICBzZXRTZXNzaW9uKHNlc3Npb24pO1xuICAgICAgICBzZXRVc2VyKHNlc3Npb24/LnVzZXIgPz8gbnVsbCk7XG4gICAgICAgIFxuICAgICAgICBpZiAoc2Vzc2lvbj8udXNlcikge1xuICAgICAgICAgIC8vIENoZWNrIHVzZXIgcm9sZSBhbmQgYnVzaW5lc3MgZGV0YWlsc1xuICAgICAgICAgIHNldFRpbWVvdXQoYXN5bmMgKCkgPT4ge1xuICAgICAgICAgICAgYXdhaXQgY2hlY2tVc2VyRGF0YShzZXNzaW9uLnVzZXIuaWQpO1xuICAgICAgICAgIH0sIDApO1xuICAgICAgICB9IGVsc2Uge1xuICAgICAgICAgIHNldEhhc0J1c2luZXNzRGV0YWlscyhmYWxzZSk7XG4gICAgICAgICAgc2V0VXNlclJvbGUoJ3VzZXInKTtcbiAgICAgICAgfVxuICAgICAgICBzZXRJc0xvYWRpbmcoZmFsc2UpO1xuICAgICAgfVxuICAgICk7XG5cbiAgICAvLyBDaGVjayBmb3IgZXhpc3Rpbmcgc2Vzc2lvblxuICAgIHN1cGFiYXNlLmF1dGguZ2V0U2Vzc2lvbigpLnRoZW4oKHsgZGF0YTogeyBzZXNzaW9uIH0gfSkgPT4ge1xuICAgICAgc2V0U2Vzc2lvbihzZXNzaW9uKTtcbiAgICAgIHNldFVzZXIoc2Vzc2lvbj8udXNlciA/PyBudWxsKTtcbiAgICAgIFxuICAgICAgaWYgKHNlc3Npb24/LnVzZXIpIHtcbiAgICAgICAgY2hlY2tVc2VyRGF0YShzZXNzaW9uLnVzZXIuaWQpO1xuICAgICAgfSBlbHNlIHtcbiAgICAgICAgc2V0SXNMb2FkaW5nKGZhbHNlKTtcbiAgICAgIH1cbiAgICB9KTtcblxuICAgIHJldHVybiAoKSA9PiBzdWJzY3JpcHRpb24udW5zdWJzY3JpYmUoKTtcbiAgfSwgW10pO1xuXG4gIGNvbnN0IGNoZWNrVXNlckRhdGEgPSBhc3luYyAodXNlcklkOiBzdHJpbmcpID0+IHtcbiAgICB0cnkge1xuICAgICAgLy8gQ2hlY2sgdXNlciBwcm9maWxlIGFuZCByb2xlXG4gICAgICBjb25zdCB7IGRhdGE6IHByb2ZpbGUgfSA9IGF3YWl0IHN1cGFiYXNlXG4gICAgICAgIC5mcm9tKCdwcm9maWxlcycpXG4gICAgICAgIC5zZWxlY3QoJ3JvbGUnKVxuICAgICAgICAuZXEoJ2lkJywgdXNlcklkKVxuICAgICAgICAuc2luZ2xlKCk7XG5cbiAgICAgIGlmIChwcm9maWxlKSB7XG4gICAgICAgIHNldFVzZXJSb2xlKHByb2ZpbGUucm9sZSk7XG4gICAgICAgIFxuICAgICAgICAvLyBJZiB1c2VyIGlzIGFkbWluLCBkb24ndCBjaGVjayBidXNpbmVzcyBkZXRhaWxzXG4gICAgICAgIGlmIChwcm9maWxlLnJvbGUgPT09ICdhZG1pbicpIHtcbiAgICAgICAgICBzZXRIYXNCdXNpbmVzc0RldGFpbHModHJ1ZSk7XG4gICAgICAgICAgcmV0dXJuO1xuICAgICAgICB9XG4gICAgICB9XG5cbiAgICAgIC8vIENoZWNrIGJ1c2luZXNzIGRldGFpbHMgZm9yIHJlZ3VsYXIgdXNlcnNcbiAgICAgIGNvbnN0IHsgZGF0YTogYnVzaW5lc3MgfSA9IGF3YWl0IHN1cGFiYXNlXG4gICAgICAgIC5mcm9tKCdidXNpbmVzc19kZXRhaWxzJylcbiAgICAgICAgLnNlbGVjdCgnaWQnKVxuICAgICAgICAuZXEoJ3VzZXJfaWQnLCB1c2VySWQpXG4gICAgICAgIC5zaW5nbGUoKTtcblxuICAgICAgc2V0SGFzQnVzaW5lc3NEZXRhaWxzKCEhYnVzaW5lc3MpO1xuICAgIH0gY2F0Y2ggKGVycm9yKSB7XG4gICAgICBjb25zb2xlLmVycm9yKCdFcnJvciBjaGVja2luZyB1c2VyIGRhdGE6JywgZXJyb3IpO1xuICAgICAgc2V0SGFzQnVzaW5lc3NEZXRhaWxzKGZhbHNlKTtcbiAgICB9XG4gIH07XG5cbiAgY29uc3QgaGFuZGxlQXV0aFN1Y2Nlc3MgPSAoKSA9PiB7XG4gICAgLy8gQXV0aCBzdGF0ZSBjaGFuZ2Ugd2lsbCBiZSBoYW5kbGVkIGJ5IHRoZSBsaXN0ZW5lclxuICB9O1xuXG4gIGNvbnN0IGhhbmRsZUJ1c2luZXNzU2V0dXBDb21wbGV0ZSA9ICgpID0+IHtcbiAgICBzZXRIYXNCdXNpbmVzc0RldGFpbHModHJ1ZSk7XG4gIH07XG5cbiAgY29uc3QgaGFuZGxlTG9nb3V0ID0gYXN5bmMgKCkgPT4ge1xuICAgIGF3YWl0IHN1cGFiYXNlLmF1dGguc2lnbk91dCgpO1xuICB9O1xuXG4gIGlmIChpc0xvYWRpbmcpIHtcbiAgICByZXR1cm4gKFxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJtaW4taC1zY3JlZW4gYmctZ3JhZGllbnQtdG8tYnIgZnJvbS1vcmFuZ2UtNTAgdG8tYmx1ZS01MCBmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlclwiPlxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtY2VudGVyXCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJhbmltYXRlLXNwaW4gcm91bmRlZC1mdWxsIGgtMTIgdy0xMiBib3JkZXItYi0yIGJvcmRlci1vcmFuZ2UtNjAwIG14LWF1dG9cIj48L2Rpdj5cbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJtdC00IHRleHQtZ3JheS02MDBcIj5Mb2FkaW5nLi4uPC9wPlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvZGl2PlxuICAgICk7XG4gIH1cblxuICBpZiAoIXNlc3Npb24gfHwgIXVzZXIpIHtcbiAgICByZXR1cm4gPEF1dGhQYWdlIG9uQXV0aFN1Y2Nlc3M9e2hhbmRsZUF1dGhTdWNjZXNzfSAvPjtcbiAgfVxuXG4gIC8vIEFkbWluIHVzZXJzIGdvIGRpcmVjdGx5IHRvIGFkbWluIHBhbmVsXG4gIGlmICh1c2VyUm9sZSA9PT0gJ2FkbWluJykge1xuICAgIHJldHVybiA8QWRtaW5QYW5lbCB1c2VyPXt1c2VyLmVtYWlsIHx8ICcnfSBvbkxvZ291dD17aGFuZGxlTG9nb3V0fSAvPjtcbiAgfVxuXG4gIC8vIFJlZ3VsYXIgdXNlcnMgbmVlZCB0byBjb21wbGV0ZSBidXNpbmVzcyBzZXR1cCBmaXJzdFxuICBpZiAoIWhhc0J1c2luZXNzRGV0YWlscykge1xuICAgIHJldHVybiA8QnVzaW5lc3NTZXR1cCBvbkNvbXBsZXRlPXtoYW5kbGVCdXNpbmVzc1NldHVwQ29tcGxldGV9IC8+O1xuICB9XG5cbiAgLy8gU2hvdyBtYWluIGRhc2hib2FyZCBmb3IgcmVndWxhciB1c2Vyc1xuICByZXR1cm4gPERhc2hib2FyZCB1c2VyPXt1c2VyLmVtYWlsIHx8ICcnfSBvbkxvZ291dD17aGFuZGxlTG9nb3V0fSAvPjtcbn07XG5cbmV4cG9ydCBkZWZhdWx0IEluZGV4O1xuIl0sImZpbGUiOiJDOi9Vc2Vycy9ZaWlvbi0xNS9EZXNrdG9wL0FJIHByb2plY3RzL2NhdGFsb2ctY3JhZnQtc2hhcmUtbWFpbi9jYXRhbG9nLWNyYWZ0LXNoYXJlLW1haW4vc3JjL3BhZ2VzL0luZGV4LnRzeCJ9

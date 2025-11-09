@@ -1,0 +1,47 @@
+[
+  {
+    "domain": "efps.gujarat.gov.in",
+    "httpOnly": true,
+    "name": "__RequestVerificationToken_L3dlYkJpbGxpbmdBcHAx0",
+    "path": "/",
+    "sameSite": "Lax",
+    "secure": true,
+    "value": "rIvfoJOh3kvt_hYdaWwGufynZBPTeNbvpjZ9Tph0ckPJxw8WlB2b6wAAvDUCODOF7vTpqg2"
+  },
+  {
+    "domain": "efps.gujarat.gov.in",
+    "httpOnly": true,
+    "name": "AuthToken",
+    "path": "/",
+    "sameSite": "Lax",
+    "secure": true,
+    "value": "4k0pwf5e2pnwxselziqveyud"
+  },
+  {
+    "domain": "efps.gujarat.gov.in",
+    "httpOnly": true,
+    "name": "__RequestVerificationToken_L2xvZ2lucm91dGluZ21hbmFnZXI1",
+    "path": "/",
+    "sameSite": "Lax",
+    "secure": true,
+    "value": "A4XLvlXiDnuWvBF6DeNAowwjNHW6Bb0hoGNXWFc1DpEvLvAeNN-FEb6STkcDxJ74s4YH-Q2"
+  },
+  {
+    "domain": "efps.gujarat.gov.in",
+    "httpOnly": true,
+    "name": "__RequestVerificationToken_L2Rhc2hib2FyZA2",
+    "path": "/",
+    "sameSite": "Lax",
+    "secure": true,
+    "value": "vodSBoZD3kxgc1TrxzAg0kOHnQoTlNybpnNT2nkft_DIZ5U7Ma8sLvNRA37BsFI8FwKtmw2"
+  },
+  {
+    "domain": "efps.gujarat.gov.in",
+    "httpOnly": true,
+    "name": "ASP.NET_SessionId",
+    "path": "/",
+    "sameSite": "Lax",
+    "secure": true,
+    "value": "i1xudalh3buyhf121nuzs2z4"
+  }
+]

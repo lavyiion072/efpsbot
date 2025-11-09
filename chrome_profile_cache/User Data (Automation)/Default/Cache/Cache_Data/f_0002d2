@@ -1,0 +1,1580 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/AnalyticsDashboard.tsx");if (!window.$RefreshReg$) throw new Error("React refresh preamble was not loaded. Something is wrong.");
+const prevRefreshReg = window.$RefreshReg$;
+const prevRefreshSig = window.$RefreshSig$;
+window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx");
+window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+
+import * as RefreshRuntime from "/@react-refresh";
+
+import __vite__cjsImport1_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=eaacd760"; const _jsxDEV = __vite__cjsImport1_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport2_react from "/node_modules/.vite/deps/react.js?v=eaacd760"; const useState = __vite__cjsImport2_react["useState"]; const useEffect = __vite__cjsImport2_react["useEffect"];
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "/src/components/ui/card.tsx";
+import { Badge } from "/src/components/ui/badge.tsx";
+import { Button } from "/src/components/ui/button.tsx";
+import { BarChart, QrCode, Link, User, RefreshCw, TrendingUp } from "/node_modules/.vite/deps/lucide-react.js?v=eaacd760";
+import { BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "/node_modules/.vite/deps/recharts.js?v=eaacd760";
+import { supabase } from "/src/integrations/supabase/client.ts";
+export const AnalyticsDashboard = ()=>{
+    _s();
+    const [dashboardData, setDashboardData] = useState({
+        totalViews: 0,
+        totalScans: 0,
+        totalOrders: 0,
+        totalRevenue: 0,
+        activeCatalogs: 0,
+        avgScanRate: 0,
+        weeklyData: [],
+        catalogData: []
+    });
+    const [isLoading, setIsLoading] = useState(true);
+    const [lastUpdated, setLastUpdated] = useState(new Date());
+    useEffect(()=>{
+        fetchDashboardData();
+        // Auto-refresh every 60 seconds
+        const interval = setInterval(fetchDashboardData, 60000);
+        return ()=>clearInterval(interval);
+    }, []);
+    const fetchDashboardData = async ()=>{
+        try {
+            console.log('Fetching dashboard data...');
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) return;
+            // Get user's catalogs
+            const { data: catalogs } = await supabase.from('catalogs').select('*').eq('user_id', user.id).eq('is_active', true);
+            // Get orders for revenue calculation
+            const { data: orders } = await supabase.from('orders').select(`
+          *,
+          catalogs!inner(user_id, title)
+        `).eq('catalogs.user_id', user.id);
+            // Get analytics data for the last 7 days
+            const { data: analytics } = await supabase.from('catalog_analytics').select('*').in('catalog_id', catalogs?.map((c)=>c.id) || []).gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+            if (catalogs) {
+                const totalViews = catalogs.reduce((sum, cat)=>sum + (cat.view_count || 0), 0);
+                const totalScans = catalogs.reduce((sum, cat)=>sum + (cat.scan_count || 0), 0);
+                const totalOrders = orders?.length || 0;
+                const totalRevenue = orders?.reduce((sum, order)=>sum + Number(order.total_amount), 0) || 0;
+                const activeCatalogs = catalogs.length;
+                const avgScanRate = totalViews > 0 ? totalScans / totalViews * 100 : 0;
+                // Generate weekly data
+                const weekdays = [
+                    'Mon',
+                    'Tue',
+                    'Wed',
+                    'Thu',
+                    'Fri',
+                    'Sat',
+                    'Sun'
+                ];
+                const weeklyData = weekdays.map((day, index)=>{
+                    const date = new Date();
+                    date.setDate(date.getDate() - (6 - index));
+                    const dayStr = date.toISOString().split('T')[0];
+                    const dayAnalytics = analytics?.filter((a)=>a.created_at.startsWith(dayStr)) || [];
+                    const dayOrders = orders?.filter((o)=>o.created_at.startsWith(dayStr)) || [];
+                    return {
+                        name: day,
+                        views: dayAnalytics.filter((a)=>a.event_type === 'view').length,
+                        scans: dayAnalytics.filter((a)=>a.event_type === 'scan').length,
+                        orders: dayOrders.length
+                    };
+                });
+                // Generate catalog performance data
+                const colors = [
+                    '#3B82F6',
+                    '#8B5CF6',
+                    '#10B981',
+                    '#F59E0B',
+                    '#EF4444'
+                ];
+                const catalogData = catalogs.slice(0, 5).map((catalog, index)=>{
+                    const catalogOrders = orders?.filter((o)=>o.catalog_id === catalog.id) || [];
+                    const catalogRevenue = catalogOrders.reduce((sum, order)=>sum + Number(order.total_amount), 0);
+                    return {
+                        name: catalog.title.length > 15 ? catalog.title.substring(0, 15) + '...' : catalog.title,
+                        views: catalog.view_count || 0,
+                        scans: catalog.scan_count || 0,
+                        orders: catalogOrders.length,
+                        revenue: catalogRevenue,
+                        color: colors[index % colors.length]
+                    };
+                });
+                setDashboardData({
+                    totalViews,
+                    totalScans,
+                    totalOrders,
+                    totalRevenue,
+                    activeCatalogs,
+                    avgScanRate,
+                    weeklyData,
+                    catalogData
+                });
+                setLastUpdated(new Date());
+                console.log('Dashboard data updated successfully');
+            }
+        } catch (error) {
+            console.error('Error fetching dashboard data:', error);
+        } finally{
+            setIsLoading(false);
+        }
+    };
+    if (isLoading) {
+        return /*#__PURE__*/ _jsxDEV("div", {
+            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:138:6",
+            "data-lov-name": "div",
+            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+            "data-component-line": "138",
+            "data-component-file": "AnalyticsDashboard.tsx",
+            "data-component-name": "div",
+            "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20justify-center%20min-h-96%22%7D",
+            className: "flex items-center justify-center min-h-96",
+            children: /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:139:8",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                "data-component-line": "139",
+                "data-component-file": "AnalyticsDashboard.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22animate-spin%20rounded-full%20h-8%20w-8%20border-b-2%20border-orange-600%22%7D",
+                className: "animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"
+            }, void 0, false, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                lineNumber: 139,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+            lineNumber: 138,
+            columnNumber: 7
+        }, this);
+    }
+    return /*#__PURE__*/ _jsxDEV("div", {
+        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:145:4",
+        "data-lov-name": "div",
+        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+        "data-component-line": "145",
+        "data-component-file": "AnalyticsDashboard.tsx",
+        "data-component-name": "div",
+        "data-component-content": "%7B%22className%22%3A%22space-y-4%20lg%3Aspace-y-6%20p-4%20lg%3Ap-0%22%7D",
+        className: "space-y-4 lg:space-y-6 p-4 lg:p-0",
+        children: [
+            /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:147:6",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                "data-component-line": "147",
+                "data-component-file": "AnalyticsDashboard.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20sm%3Aflex-row%20justify-between%20items-start%20sm%3Aitems-center%20gap-4%22%7D",
+                className: "flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4",
+                children: [
+                    /*#__PURE__*/ _jsxDEV("div", {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:148:8",
+                        "data-lov-name": "div",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "148",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "div",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV("h1", {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:149:10",
+                                "data-lov-name": "h1",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "149",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "h1",
+                                "data-component-content": "%7B%22text%22%3A%22Live%20Analytics%20Dashboard%22%2C%22className%22%3A%22text-xl%20lg%3Atext-3xl%20font-bold%20text-gray-900%22%7D",
+                                className: "text-xl lg:text-3xl font-bold text-gray-900",
+                                children: "Live Analytics Dashboard"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 149,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV("p", {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:150:10",
+                                "data-lov-name": "p",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "150",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "p",
+                                "data-component-content": "%7B%22text%22%3A%22Track%20your%20catalog%20performance%20and%20engagement%20in%20real-time%22%2C%22className%22%3A%22text-sm%20lg%3Atext-base%20text-gray-600%20mt-1%22%7D",
+                                className: "text-sm lg:text-base text-gray-600 mt-1",
+                                children: "Track your catalog performance and engagement in real-time"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 150,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 148,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV("div", {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:152:8",
+                        "data-lov-name": "div",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "152",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "div",
+                        "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20sm%3Aflex-row%20items-start%20sm%3Aitems-center%20gap-2%22%7D",
+                        className: "flex flex-col sm:flex-row items-start sm:items-center gap-2",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV("span", {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:153:10",
+                                "data-lov-name": "span",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "153",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "span",
+                                "data-component-content": "%7B%22text%22%3A%22Updated%3A%22%2C%22className%22%3A%22text-xs%20text-gray-500%22%7D",
+                                className: "text-xs text-gray-500",
+                                children: [
+                                    "Updated: ",
+                                    lastUpdated.toLocaleTimeString()
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 153,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(Button, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:154:10",
+                                "data-lov-name": "Button",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "154",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "Button",
+                                "data-component-content": "%7B%22text%22%3A%22Refresh%22%2C%22className%22%3A%22h-8%22%7D",
+                                onClick: fetchDashboardData,
+                                variant: "outline",
+                                size: "sm",
+                                className: "h-8",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(RefreshCw, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:160:12",
+                                        "data-lov-name": "RefreshCw",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "160",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "RefreshCw",
+                                        "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20mr-1%22%7D",
+                                        className: "h-3 w-3 mr-1"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 160,
+                                        columnNumber: 13
+                                    }, this),
+                                    "Refresh"
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 154,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 152,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                lineNumber: 147,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:167:6",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                "data-component-line": "167",
+                "data-component-file": "AnalyticsDashboard.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22grid%20grid-cols-2%20lg%3Agrid-cols-5%20gap-3%20lg%3Agap-6%22%7D",
+                className: "grid grid-cols-2 lg:grid-cols-5 gap-3 lg:gap-6",
+                children: [
+                    /*#__PURE__*/ _jsxDEV(Card, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:168:8",
+                        "data-lov-name": "Card",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "168",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "Card",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:169:10",
+                                "data-lov-name": "CardHeader",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "169",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardHeader",
+                                "data-component-content": "%7B%22className%22%3A%22flex%20flex-row%20items-center%20justify-between%20space-y-0%20pb-2%20p-3%20lg%3Ap-6%22%7D",
+                                className: "flex flex-row items-center justify-between space-y-0 pb-2 p-3 lg:p-6",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:170:12",
+                                        "data-lov-name": "CardTitle",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "170",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardTitle",
+                                        "data-component-content": "%7B%22text%22%3A%22Total%20Views%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%20font-medium%22%7D",
+                                        className: "text-xs lg:text-sm font-medium",
+                                        children: "Total Views"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 170,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV(User, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:171:12",
+                                        "data-lov-name": "User",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "171",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "User",
+                                        "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20lg%3Ah-4%20lg%3Aw-4%20text-muted-foreground%22%7D",
+                                        className: "h-3 w-3 lg:h-4 lg:w-4 text-muted-foreground"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 171,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 169,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardContent, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:173:10",
+                                "data-lov-name": "CardContent",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "173",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardContent",
+                                "data-component-content": "%7B%22className%22%3A%22p-3%20lg%3Ap-6%20pt-0%22%7D",
+                                className: "p-3 lg:p-6 pt-0",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:174:12",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "174",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22text-lg%20lg%3Atext-2xl%20font-bold%22%7D",
+                                        className: "text-lg lg:text-2xl font-bold",
+                                        children: dashboardData.totalViews.toLocaleString()
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 174,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("p", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:175:12",
+                                        "data-lov-name": "p",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "175",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "p",
+                                        "data-component-content": "%7B%22text%22%3A%22Live%20tracking%22%2C%22className%22%3A%22text-xs%20text-muted-foreground%22%7D",
+                                        className: "text-xs text-muted-foreground",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(TrendingUp, {
+                                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:176:14",
+                                                "data-lov-name": "TrendingUp",
+                                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                "data-component-line": "176",
+                                                "data-component-file": "AnalyticsDashboard.tsx",
+                                                "data-component-name": "TrendingUp",
+                                                "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20inline%20mr-1%22%7D",
+                                                className: "h-3 w-3 inline mr-1"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                lineNumber: 176,
+                                                columnNumber: 15
+                                            }, this),
+                                            "Live tracking"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 175,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 173,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 168,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(Card, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:182:8",
+                        "data-lov-name": "Card",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "182",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "Card",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:183:10",
+                                "data-lov-name": "CardHeader",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "183",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardHeader",
+                                "data-component-content": "%7B%22className%22%3A%22flex%20flex-row%20items-center%20justify-between%20space-y-0%20pb-2%20p-3%20lg%3Ap-6%22%7D",
+                                className: "flex flex-row items-center justify-between space-y-0 pb-2 p-3 lg:p-6",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:184:12",
+                                        "data-lov-name": "CardTitle",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "184",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardTitle",
+                                        "data-component-content": "%7B%22text%22%3A%22QR%20Scans%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%20font-medium%22%7D",
+                                        className: "text-xs lg:text-sm font-medium",
+                                        children: "QR Scans"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 184,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV(QrCode, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:185:12",
+                                        "data-lov-name": "QrCode",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "185",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "QrCode",
+                                        "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20lg%3Ah-4%20lg%3Aw-4%20text-muted-foreground%22%7D",
+                                        className: "h-3 w-3 lg:h-4 lg:w-4 text-muted-foreground"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 185,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 183,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardContent, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:187:10",
+                                "data-lov-name": "CardContent",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "187",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardContent",
+                                "data-component-content": "%7B%22className%22%3A%22p-3%20lg%3Ap-6%20pt-0%22%7D",
+                                className: "p-3 lg:p-6 pt-0",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:188:12",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "188",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22text-lg%20lg%3Atext-2xl%20font-bold%22%7D",
+                                        className: "text-lg lg:text-2xl font-bold",
+                                        children: dashboardData.totalScans
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 188,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("p", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:189:12",
+                                        "data-lov-name": "p",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "189",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "p",
+                                        "data-component-content": "%7B%22text%22%3A%22Real-time%20scans%22%2C%22className%22%3A%22text-xs%20text-muted-foreground%22%7D",
+                                        className: "text-xs text-muted-foreground",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(TrendingUp, {
+                                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:190:14",
+                                                "data-lov-name": "TrendingUp",
+                                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                "data-component-line": "190",
+                                                "data-component-file": "AnalyticsDashboard.tsx",
+                                                "data-component-name": "TrendingUp",
+                                                "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20inline%20mr-1%22%7D",
+                                                className: "h-3 w-3 inline mr-1"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                lineNumber: 190,
+                                                columnNumber: 15
+                                            }, this),
+                                            "Real-time scans"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 189,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 187,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 182,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(Card, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:196:8",
+                        "data-lov-name": "Card",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "196",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "Card",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:197:10",
+                                "data-lov-name": "CardHeader",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "197",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardHeader",
+                                "data-component-content": "%7B%22className%22%3A%22flex%20flex-row%20items-center%20justify-between%20space-y-0%20pb-2%20p-3%20lg%3Ap-6%22%7D",
+                                className: "flex flex-row items-center justify-between space-y-0 pb-2 p-3 lg:p-6",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:198:12",
+                                        "data-lov-name": "CardTitle",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "198",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardTitle",
+                                        "data-component-content": "%7B%22text%22%3A%22Total%20Orders%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%20font-medium%22%7D",
+                                        className: "text-xs lg:text-sm font-medium",
+                                        children: "Total Orders"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 198,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV(BarChart, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:199:12",
+                                        "data-lov-name": "BarChart",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "199",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "BarChart",
+                                        "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20lg%3Ah-4%20lg%3Aw-4%20text-muted-foreground%22%7D",
+                                        className: "h-3 w-3 lg:h-4 lg:w-4 text-muted-foreground"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 199,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 197,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardContent, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:201:10",
+                                "data-lov-name": "CardContent",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "201",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardContent",
+                                "data-component-content": "%7B%22className%22%3A%22p-3%20lg%3Ap-6%20pt-0%22%7D",
+                                className: "p-3 lg:p-6 pt-0",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:202:12",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "202",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22className%22%3A%22text-lg%20lg%3Atext-2xl%20font-bold%22%7D",
+                                        className: "text-lg lg:text-2xl font-bold",
+                                        children: dashboardData.totalOrders
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 202,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("p", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:203:12",
+                                        "data-lov-name": "p",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "203",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "p",
+                                        "data-component-content": "%7B%22text%22%3A%22Orders%20placed%22%2C%22className%22%3A%22text-xs%20text-muted-foreground%22%7D",
+                                        className: "text-xs text-muted-foreground",
+                                        children: "Orders placed"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 203,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 201,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 196,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(Card, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:209:8",
+                        "data-lov-name": "Card",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "209",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "Card",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:210:10",
+                                "data-lov-name": "CardHeader",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "210",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardHeader",
+                                "data-component-content": "%7B%22className%22%3A%22flex%20flex-row%20items-center%20justify-between%20space-y-0%20pb-2%20p-3%20lg%3Ap-6%22%7D",
+                                className: "flex flex-row items-center justify-between space-y-0 pb-2 p-3 lg:p-6",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:211:12",
+                                        "data-lov-name": "CardTitle",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "211",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardTitle",
+                                        "data-component-content": "%7B%22text%22%3A%22Revenue%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%20font-medium%22%7D",
+                                        className: "text-xs lg:text-sm font-medium",
+                                        children: "Revenue"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 211,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV(TrendingUp, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:212:12",
+                                        "data-lov-name": "TrendingUp",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "212",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "TrendingUp",
+                                        "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20lg%3Ah-4%20lg%3Aw-4%20text-muted-foreground%22%7D",
+                                        className: "h-3 w-3 lg:h-4 lg:w-4 text-muted-foreground"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 212,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 210,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardContent, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:214:10",
+                                "data-lov-name": "CardContent",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "214",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardContent",
+                                "data-component-content": "%7B%22className%22%3A%22p-3%20lg%3Ap-6%20pt-0%22%7D",
+                                className: "p-3 lg:p-6 pt-0",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:215:12",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "215",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22text%22%3A%22%E2%82%B9%22%2C%22className%22%3A%22text-lg%20lg%3Atext-2xl%20font-bold%22%7D",
+                                        className: "text-lg lg:text-2xl font-bold",
+                                        children: [
+                                            "₹",
+                                            dashboardData.totalRevenue.toFixed(0)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 215,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("p", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:216:12",
+                                        "data-lov-name": "p",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "216",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "p",
+                                        "data-component-content": "%7B%22text%22%3A%22Total%20earned%22%2C%22className%22%3A%22text-xs%20text-muted-foreground%22%7D",
+                                        className: "text-xs text-muted-foreground",
+                                        children: "Total earned"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 216,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 214,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 209,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(Card, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:222:8",
+                        "data-lov-name": "Card",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "222",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "Card",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:223:10",
+                                "data-lov-name": "CardHeader",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "223",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardHeader",
+                                "data-component-content": "%7B%22className%22%3A%22flex%20flex-row%20items-center%20justify-between%20space-y-0%20pb-2%20p-3%20lg%3Ap-6%22%7D",
+                                className: "flex flex-row items-center justify-between space-y-0 pb-2 p-3 lg:p-6",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:224:12",
+                                        "data-lov-name": "CardTitle",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "224",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardTitle",
+                                        "data-component-content": "%7B%22text%22%3A%22Scan%20Rate%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%20font-medium%22%7D",
+                                        className: "text-xs lg:text-sm font-medium",
+                                        children: "Scan Rate"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 224,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV(Link, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:225:12",
+                                        "data-lov-name": "Link",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "225",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "Link",
+                                        "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20lg%3Ah-4%20lg%3Aw-4%20text-muted-foreground%22%7D",
+                                        className: "h-3 w-3 lg:h-4 lg:w-4 text-muted-foreground"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 225,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 223,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardContent, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:227:10",
+                                "data-lov-name": "CardContent",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "227",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardContent",
+                                "data-component-content": "%7B%22className%22%3A%22p-3%20lg%3Ap-6%20pt-0%22%7D",
+                                className: "p-3 lg:p-6 pt-0",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV("div", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:228:12",
+                                        "data-lov-name": "div",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "228",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "div",
+                                        "data-component-content": "%7B%22text%22%3A%22%25%22%2C%22className%22%3A%22text-lg%20lg%3Atext-2xl%20font-bold%22%7D",
+                                        className: "text-lg lg:text-2xl font-bold",
+                                        children: [
+                                            dashboardData.avgScanRate.toFixed(1),
+                                            "%"
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 228,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV("p", {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:231:12",
+                                        "data-lov-name": "p",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "231",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "p",
+                                        "data-component-content": "%7B%22text%22%3A%22Avg.%20conversion%22%2C%22className%22%3A%22text-xs%20text-muted-foreground%22%7D",
+                                        className: "text-xs text-muted-foreground",
+                                        children: "Avg. conversion"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 231,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 227,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 222,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                lineNumber: 167,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:239:6",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                "data-component-line": "239",
+                "data-component-file": "AnalyticsDashboard.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22grid%20grid-cols-1%20lg%3Agrid-cols-2%20gap-4%20lg%3Agap-6%22%7D",
+                className: "grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6",
+                children: [
+                    /*#__PURE__*/ _jsxDEV(Card, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:241:8",
+                        "data-lov-name": "Card",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "241",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "Card",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:242:10",
+                                "data-lov-name": "CardHeader",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "242",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardHeader",
+                                "data-component-content": "%7B%22className%22%3A%22p-4%20lg%3Ap-6%22%7D",
+                                className: "p-4 lg:p-6",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:243:12",
+                                        "data-lov-name": "CardTitle",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "243",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardTitle",
+                                        "data-component-content": "%7B%22text%22%3A%22Weekly%20Engagement%22%2C%22className%22%3A%22text-sm%20lg%3Atext-base%22%7D",
+                                        className: "text-sm lg:text-base",
+                                        children: "Weekly Engagement"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 243,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV(CardDescription, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:244:12",
+                                        "data-lov-name": "CardDescription",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "244",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardDescription",
+                                        "data-component-content": "%7B%22text%22%3A%22Views%2C%20scans%20and%20orders%20over%20the%20last%207%20days%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%22%7D",
+                                        className: "text-xs lg:text-sm",
+                                        children: "Views, scans and orders over the last 7 days"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 244,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 242,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardContent, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:246:10",
+                                "data-lov-name": "CardContent",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "246",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardContent",
+                                "data-component-content": "%7B%22className%22%3A%22p-4%20lg%3Ap-6%20pt-0%22%7D",
+                                className: "p-4 lg:p-6 pt-0",
+                                children: /*#__PURE__*/ _jsxDEV("div", {
+                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:247:12",
+                                    "data-lov-name": "div",
+                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                    "data-component-line": "247",
+                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                    "data-component-name": "div",
+                                    "data-component-content": "%7B%22className%22%3A%22h-48%20lg%3Ah-72%22%7D",
+                                    className: "h-48 lg:h-72",
+                                    children: /*#__PURE__*/ _jsxDEV(ResponsiveContainer, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:248:14",
+                                        "data-lov-name": "ResponsiveContainer",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "248",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "ResponsiveContainer",
+                                        "data-component-content": "%7B%7D",
+                                        width: "100%",
+                                        height: "100%",
+                                        children: /*#__PURE__*/ _jsxDEV(RechartsBarChart, {
+                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:249:16",
+                                            "data-lov-name": "RechartsBarChart",
+                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                            "data-component-line": "249",
+                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                            "data-component-name": "RechartsBarChart",
+                                            "data-component-content": "%7B%7D",
+                                            data: dashboardData.weeklyData,
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV(CartesianGrid, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:250:18",
+                                                    "data-lov-name": "CartesianGrid",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "250",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "CartesianGrid",
+                                                    "data-component-content": "%7B%7D",
+                                                    strokeDasharray: "3 3"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 250,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(XAxis, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:251:18",
+                                                    "data-lov-name": "XAxis",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "251",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "XAxis",
+                                                    "data-component-content": "%7B%7D",
+                                                    dataKey: "name",
+                                                    fontSize: 12
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 251,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(YAxis, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:252:18",
+                                                    "data-lov-name": "YAxis",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "252",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "YAxis",
+                                                    "data-component-content": "%7B%7D",
+                                                    fontSize: 12
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 252,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(Tooltip, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:253:18",
+                                                    "data-lov-name": "Tooltip",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "253",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "Tooltip",
+                                                    "data-component-content": "%7B%7D"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 253,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(Bar, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:254:18",
+                                                    "data-lov-name": "Bar",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "254",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "Bar",
+                                                    "data-component-content": "%7B%7D",
+                                                    dataKey: "views",
+                                                    fill: "#3B82F6",
+                                                    name: "Views"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 254,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(Bar, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:255:18",
+                                                    "data-lov-name": "Bar",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "255",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "Bar",
+                                                    "data-component-content": "%7B%7D",
+                                                    dataKey: "scans",
+                                                    fill: "#8B5CF6",
+                                                    name: "QR Scans"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 255,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(Bar, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:256:18",
+                                                    "data-lov-name": "Bar",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "256",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "Bar",
+                                                    "data-component-content": "%7B%7D",
+                                                    dataKey: "orders",
+                                                    fill: "#10B981",
+                                                    name: "Orders"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 256,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                            lineNumber: 249,
+                                            columnNumber: 17
+                                        }, this)
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 248,
+                                        columnNumber: 15
+                                    }, this)
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                    lineNumber: 247,
+                                    columnNumber: 13
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 246,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 241,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(Card, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:264:8",
+                        "data-lov-name": "Card",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "264",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "Card",
+                        "data-component-content": "%7B%7D",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:265:10",
+                                "data-lov-name": "CardHeader",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "265",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardHeader",
+                                "data-component-content": "%7B%22className%22%3A%22p-4%20lg%3Ap-6%22%7D",
+                                className: "p-4 lg:p-6",
+                                children: [
+                                    /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:266:12",
+                                        "data-lov-name": "CardTitle",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "266",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardTitle",
+                                        "data-component-content": "%7B%22text%22%3A%22Catalog%20Performance%22%2C%22className%22%3A%22text-sm%20lg%3Atext-base%22%7D",
+                                        className: "text-sm lg:text-base",
+                                        children: "Catalog Performance"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 266,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ _jsxDEV(CardDescription, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:267:12",
+                                        "data-lov-name": "CardDescription",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "267",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "CardDescription",
+                                        "data-component-content": "%7B%22text%22%3A%22Views%20distribution%20across%20catalogs%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%22%7D",
+                                        className: "text-xs lg:text-sm",
+                                        children: "Views distribution across catalogs"
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 267,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 265,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardContent, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:269:10",
+                                "data-lov-name": "CardContent",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "269",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardContent",
+                                "data-component-content": "%7B%22className%22%3A%22p-4%20lg%3Ap-6%20pt-0%22%7D",
+                                className: "p-4 lg:p-6 pt-0",
+                                children: /*#__PURE__*/ _jsxDEV("div", {
+                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:270:12",
+                                    "data-lov-name": "div",
+                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                    "data-component-line": "270",
+                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                    "data-component-name": "div",
+                                    "data-component-content": "%7B%22className%22%3A%22h-48%20lg%3Ah-72%22%7D",
+                                    className: "h-48 lg:h-72",
+                                    children: /*#__PURE__*/ _jsxDEV(ResponsiveContainer, {
+                                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:271:14",
+                                        "data-lov-name": "ResponsiveContainer",
+                                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                        "data-component-line": "271",
+                                        "data-component-file": "AnalyticsDashboard.tsx",
+                                        "data-component-name": "ResponsiveContainer",
+                                        "data-component-content": "%7B%7D",
+                                        width: "100%",
+                                        height: "100%",
+                                        children: /*#__PURE__*/ _jsxDEV(PieChart, {
+                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:272:16",
+                                            "data-lov-name": "PieChart",
+                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                            "data-component-line": "272",
+                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                            "data-component-name": "PieChart",
+                                            "data-component-content": "%7B%7D",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV(Pie, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:273:18",
+                                                    "data-lov-name": "Pie",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "273",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "Pie",
+                                                    "data-component-content": "%7B%7D",
+                                                    data: dashboardData.catalogData,
+                                                    cx: "50%",
+                                                    cy: "50%",
+                                                    outerRadius: 60,
+                                                    dataKey: "views",
+                                                    label: ({ name, value })=>`${name}: ${value}`,
+                                                    fontSize: 10,
+                                                    children: dashboardData.catalogData.map((entry, index)=>/*#__PURE__*/ _jsxDEV(Cell, {
+                                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:283:22",
+                                                            "data-lov-name": "Cell",
+                                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                            "data-component-line": "283",
+                                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                                            "data-component-name": "Cell",
+                                                            "data-component-content": "%7B%7D",
+                                                            fill: entry.color
+                                                        }, `cell-${index}`, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                            lineNumber: 283,
+                                                            columnNumber: 23
+                                                        }, this))
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 273,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(Tooltip, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:286:18",
+                                                    "data-lov-name": "Tooltip",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "286",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "Tooltip",
+                                                    "data-component-content": "%7B%7D"
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 286,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                            lineNumber: 272,
+                                            columnNumber: 17
+                                        }, this)
+                                    }, void 0, false, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                        lineNumber: 271,
+                                        columnNumber: 15
+                                    }, this)
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                    lineNumber: 270,
+                                    columnNumber: 13
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 269,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 264,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                lineNumber: 239,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV(Card, {
+                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:295:6",
+                "data-lov-name": "Card",
+                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                "data-component-line": "295",
+                "data-component-file": "AnalyticsDashboard.tsx",
+                "data-component-name": "Card",
+                "data-component-content": "%7B%7D",
+                children: [
+                    /*#__PURE__*/ _jsxDEV(CardHeader, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:296:8",
+                        "data-lov-name": "CardHeader",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "296",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "CardHeader",
+                        "data-component-content": "%7B%22className%22%3A%22p-4%20lg%3Ap-6%22%7D",
+                        className: "p-4 lg:p-6",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:297:10",
+                                "data-lov-name": "CardTitle",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "297",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardTitle",
+                                "data-component-content": "%7B%22text%22%3A%22Catalog%20Details%22%2C%22className%22%3A%22text-sm%20lg%3Atext-base%22%7D",
+                                className: "text-sm lg:text-base",
+                                children: "Catalog Details"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 297,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV(CardDescription, {
+                                "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:298:10",
+                                "data-lov-name": "CardDescription",
+                                "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                "data-component-line": "298",
+                                "data-component-file": "AnalyticsDashboard.tsx",
+                                "data-component-name": "CardDescription",
+                                "data-component-content": "%7B%22text%22%3A%22Detailed%20performance%20metrics%20for%20each%20catalog%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%22%7D",
+                                className: "text-xs lg:text-sm",
+                                children: "Detailed performance metrics for each catalog"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                lineNumber: 298,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 296,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ _jsxDEV(CardContent, {
+                        "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:300:8",
+                        "data-lov-name": "CardContent",
+                        "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                        "data-component-line": "300",
+                        "data-component-file": "AnalyticsDashboard.tsx",
+                        "data-component-name": "CardContent",
+                        "data-component-content": "%7B%22className%22%3A%22p-4%20lg%3Ap-6%20pt-0%22%7D",
+                        className: "p-4 lg:p-6 pt-0",
+                        children: /*#__PURE__*/ _jsxDEV("div", {
+                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:301:10",
+                            "data-lov-name": "div",
+                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                            "data-component-line": "301",
+                            "data-component-file": "AnalyticsDashboard.tsx",
+                            "data-component-name": "div",
+                            "data-component-content": "%7B%22className%22%3A%22space-y-3%20lg%3Aspace-y-4%22%7D",
+                            className: "space-y-3 lg:space-y-4",
+                            children: dashboardData.catalogData.map((catalog, index)=>/*#__PURE__*/ _jsxDEV("div", {
+                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:303:14",
+                                    "data-lov-name": "div",
+                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                    "data-component-line": "303",
+                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                    "data-component-name": "div",
+                                    "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20lg%3Aflex-row%20lg%3Aitems-center%20justify-between%20p-3%20lg%3Ap-4%20border%20rounded-lg%20gap-3%22%7D",
+                                    className: "flex flex-col lg:flex-row lg:items-center justify-between p-3 lg:p-4 border rounded-lg gap-3",
+                                    children: [
+                                        /*#__PURE__*/ _jsxDEV("div", {
+                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:304:16",
+                                            "data-lov-name": "div",
+                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                            "data-component-line": "304",
+                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                            "data-component-name": "div",
+                                            "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20space-x-3%20lg%3Aspace-x-4%20min-w-0%20flex-1%22%7D",
+                                            className: "flex items-center space-x-3 lg:space-x-4 min-w-0 flex-1",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:305:18",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "305",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22w-3%20h-3%20lg%3Aw-4%20lg%3Ah-4%20rounded-full%20flex-shrink-0%22%7D",
+                                                    className: "w-3 h-3 lg:w-4 lg:h-4 rounded-full flex-shrink-0",
+                                                    style: {
+                                                        backgroundColor: catalog.color
+                                                    }
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 305,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:309:18",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "309",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22min-w-0%20flex-1%22%7D",
+                                                    className: "min-w-0 flex-1",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV("h3", {
+                                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:310:20",
+                                                            "data-lov-name": "h3",
+                                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                            "data-component-line": "310",
+                                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                                            "data-component-name": "h3",
+                                                            "data-component-content": "%7B%22className%22%3A%22text-sm%20lg%3Atext-base%20font-semibold%20truncate%22%7D",
+                                                            className: "text-sm lg:text-base font-semibold truncate",
+                                                            children: catalog.name
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                            lineNumber: 310,
+                                                            columnNumber: 21
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV("p", {
+                                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:311:20",
+                                                            "data-lov-name": "p",
+                                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                            "data-component-line": "311",
+                                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                                            "data-component-name": "p",
+                                                            "data-component-content": "%7B%22text%22%3A%22views%20%E2%80%A2%20scans%20%E2%80%A2%20orders%22%2C%22className%22%3A%22text-xs%20lg%3Atext-sm%20text-gray-600%22%7D",
+                                                            className: "text-xs lg:text-sm text-gray-600",
+                                                            children: [
+                                                                catalog.views,
+                                                                " views • ",
+                                                                catalog.scans,
+                                                                " scans • ",
+                                                                catalog.orders,
+                                                                " orders"
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                            lineNumber: 311,
+                                                            columnNumber: 21
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 309,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                            lineNumber: 304,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ _jsxDEV("div", {
+                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:316:16",
+                                            "data-lov-name": "div",
+                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                            "data-component-line": "316",
+                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                            "data-component-name": "div",
+                                            "data-component-content": "%7B%22className%22%3A%22flex%20flex-row%20lg%3Aflex-col%20items-start%20lg%3Aitems-end%20space-x-4%20lg%3Aspace-x-0%20lg%3Aspace-y-1%22%7D",
+                                            className: "flex flex-row lg:flex-col items-start lg:items-end space-x-4 lg:space-x-0 lg:space-y-1",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV(Badge, {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:317:18",
+                                                    "data-lov-name": "Badge",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "317",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "Badge",
+                                                    "data-component-content": "%7B%22text%22%3A%22%25%20scan%20rate%22%2C%22className%22%3A%22text-xs%22%7D",
+                                                    variant: "secondary",
+                                                    className: "text-xs",
+                                                    children: [
+                                                        catalog.views > 0 ? (catalog.scans / catalog.views * 100).toFixed(1) : '0',
+                                                        "% scan rate"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 317,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV("div", {
+                                                    "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:320:18",
+                                                    "data-lov-name": "div",
+                                                    "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                    "data-component-line": "320",
+                                                    "data-component-file": "AnalyticsDashboard.tsx",
+                                                    "data-component-name": "div",
+                                                    "data-component-content": "%7B%22className%22%3A%22text-right%22%7D",
+                                                    className: "text-right",
+                                                    children: [
+                                                        /*#__PURE__*/ _jsxDEV("div", {
+                                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:321:20",
+                                                            "data-lov-name": "div",
+                                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                            "data-component-line": "321",
+                                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                                            "data-component-name": "div",
+                                                            "data-component-content": "%7B%22text%22%3A%22%E2%82%B9%22%2C%22className%22%3A%22text-sm%20lg%3Atext-base%20font-semibold%22%7D",
+                                                            className: "text-sm lg:text-base font-semibold",
+                                                            children: [
+                                                                "₹",
+                                                                catalog.revenue.toFixed(0)
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                            lineNumber: 321,
+                                                            columnNumber: 21
+                                                        }, this),
+                                                        /*#__PURE__*/ _jsxDEV("div", {
+                                                            "data-lov-id": "src\\components\\AnalyticsDashboard.tsx:322:20",
+                                                            "data-lov-name": "div",
+                                                            "data-component-path": "src\\components\\AnalyticsDashboard.tsx",
+                                                            "data-component-line": "322",
+                                                            "data-component-file": "AnalyticsDashboard.tsx",
+                                                            "data-component-name": "div",
+                                                            "data-component-content": "%7B%22text%22%3A%22revenue%22%2C%22className%22%3A%22text-xs%20text-gray-600%22%7D",
+                                                            className: "text-xs text-gray-600",
+                                                            children: "revenue"
+                                                        }, void 0, false, {
+                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                            lineNumber: 322,
+                                                            columnNumber: 21
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                                    lineNumber: 320,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                            lineNumber: 316,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, index, true, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                                    lineNumber: 303,
+                                    columnNumber: 15
+                                }, this))
+                        }, void 0, false, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                            lineNumber: 301,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                        lineNumber: 300,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+                lineNumber: 295,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx",
+        lineNumber: 145,
+        columnNumber: 5
+    }, this);
+};
+_s(AnalyticsDashboard, "9C6EA6guF1BsTddMlqFpsp4IsgE=");
+_c = AnalyticsDashboard;
+var _c;
+$RefreshReg$(_c, "AnalyticsDashboard");
+
+
+window.$RefreshReg$ = prevRefreshReg;
+window.$RefreshSig$ = prevRefreshSig;
+
+RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+  RefreshRuntime.registerExportsForReactRefresh("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx", currentExports);
+  import.meta.hot.accept((nextExports) => {
+    if (!nextExports) return;
+    const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AnalyticsDashboard.tsx", currentExports, nextExports);
+    if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+  });
+});
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6Ijs7Ozs7Ozs7OztBQUNBLFNBQVNBLFFBQVEsRUFBRUMsU0FBUyxRQUFRLFFBQU87QUFDM0MsU0FBU0MsSUFBSSxFQUFFQyxXQUFXLEVBQUVDLGVBQWUsRUFBRUMsVUFBVSxFQUFFQyxTQUFTLFFBQVEsdUJBQXNCO0FBQ2hHLFNBQVNDLEtBQUssUUFBUSx3QkFBdUI7QUFDN0MsU0FBU0MsTUFBTSxRQUFRLHlCQUF3QjtBQUMvQyxTQUFTQyxRQUFRLEVBQUVDLE1BQU0sRUFBRUMsSUFBSSxFQUFFQyxJQUFJLEVBQUVDLFNBQVMsRUFBRUMsVUFBVSxRQUFRLGVBQWM7QUFDbEYsU0FBU0wsWUFBWU0sZ0JBQWdCLEVBQUVDLEdBQUcsRUFBRUMsS0FBSyxFQUFFQyxLQUFLLEVBQUVDLGFBQWEsRUFBRUMsT0FBTyxFQUFFQyxtQkFBbUIsRUFBbUJDLFFBQVEsRUFBRUMsR0FBRyxFQUFFQyxJQUFJLFFBQVEsV0FBVTtBQUM3SixTQUFTQyxRQUFRLFFBQVEsaUNBQWdDO0FBYXpELE9BQU8sTUFBTUMscUJBQXFCOztJQUNoQyxNQUFNLENBQUNDLGVBQWVDLGlCQUFpQixHQUFHNUIsU0FBd0I7UUFDaEU2QixZQUFZO1FBQ1pDLFlBQVk7UUFDWkMsYUFBYTtRQUNiQyxjQUFjO1FBQ2RDLGdCQUFnQjtRQUNoQkMsYUFBYTtRQUNiQyxZQUFZLEVBQUU7UUFDZEMsYUFBYSxFQUFDO0lBQ2hCO0lBQ0EsTUFBTSxDQUFDQyxXQUFXQyxhQUFhLEdBQUd0QyxTQUFTO0lBQzNDLE1BQU0sQ0FBQ3VDLGFBQWFDLGVBQWUsR0FBR3hDLFNBQWUsSUFBSXlDO0lBRXpEeEMsVUFBVTtRQUNSeUM7UUFFQSxnQ0FBK0I7UUFDL0IsTUFBTUMsV0FBV0MsWUFBWUYsb0JBQW9CO1FBRWpELE9BQU8sSUFBTUcsY0FBY0Y7SUFDN0IsR0FBRyxFQUFFO0lBRUwsTUFBTUQscUJBQXFCO1FBQ3pCLElBQUk7WUFDRkksUUFBUUMsR0FBRyxDQUFDO1lBQ1osTUFBTSxFQUFFQyxNQUFNLEVBQUVDLElBQUksRUFBRSxFQUFFLEdBQUcsTUFBTXhCLFNBQVN5QixJQUFJLENBQUNDLE9BQU87WUFDdEQsSUFBSSxDQUFDRixNQUFNO1lBRVgsc0JBQXFCO1lBQ3JCLE1BQU0sRUFBRUQsTUFBTUksUUFBUSxFQUFFLEdBQUcsTUFBTTNCLFNBQzlCNEIsSUFBSSxDQUFDLFlBQ0xDLE1BQU0sQ0FBQyxLQUNQQyxFQUFFLENBQUMsV0FBV04sS0FBS08sRUFBRSxFQUNyQkQsRUFBRSxDQUFDLGFBQWE7WUFFbkIscUNBQW9DO1lBQ3BDLE1BQU0sRUFBRVAsTUFBTVMsTUFBTSxFQUFFLEdBQUcsTUFBTWhDLFNBQzVCNEIsSUFBSSxDQUFDLFVBQ0xDLE1BQU0sQ0FBQzs7O1FBR1IsQ0FBQyxFQUNBQyxFQUFFLENBQUMsb0JBQW9CTixLQUFLTyxFQUFFO1lBRWpDLHlDQUF3QztZQUN4QyxNQUFNLEVBQUVSLE1BQU1VLFNBQVMsRUFBRSxHQUFHLE1BQU1qQyxTQUMvQjRCLElBQUksQ0FBQyxxQkFDTEMsTUFBTSxDQUFDLEtBQ1BLLEVBQUUsQ0FBQyxjQUFjUCxVQUFVUSxJQUFJQyxLQUFLQSxFQUFFTCxFQUFFLEtBQUssRUFBRSxFQUMvQ00sR0FBRyxDQUFDLGNBQWMsSUFBSXJCLEtBQUtBLEtBQUtzQixHQUFHLEtBQUssSUFBSSxLQUFLLEtBQUssS0FBSyxNQUFNQyxXQUFXO1lBRS9FLElBQUlaLFVBQVU7Z0JBQ1osTUFBTXZCLGFBQWF1QixTQUFTYSxNQUFNLENBQUMsQ0FBQ0MsS0FBS0MsTUFBUUQsTUFBT0MsS0FBSUMsVUFBVSxJQUFJLElBQUk7Z0JBQzlFLE1BQU10QyxhQUFhc0IsU0FBU2EsTUFBTSxDQUFDLENBQUNDLEtBQUtDLE1BQVFELE1BQU9DLEtBQUlFLFVBQVUsSUFBSSxJQUFJO2dCQUM5RSxNQUFNdEMsY0FBYzBCLFFBQVFhLFVBQVU7Z0JBQ3RDLE1BQU10QyxlQUFleUIsUUFBUVEsT0FBTyxDQUFDQyxLQUFLSyxRQUFVTCxNQUFNTSxPQUFPRCxNQUFNRSxZQUFZLEdBQUcsTUFBTTtnQkFDNUYsTUFBTXhDLGlCQUFpQm1CLFNBQVNrQixNQUFNO2dCQUN0QyxNQUFNcEMsY0FBY0wsYUFBYSxJQUFLLEFBQUNDLGFBQWFELGFBQWMsTUFBTztnQkFFekUsdUJBQXNCO2dCQUN0QixNQUFNNkMsV0FBVztvQkFBQztvQkFBTztvQkFBTztvQkFBTztvQkFBTztvQkFBTztvQkFBTztpQkFBTTtnQkFDbEUsTUFBTXZDLGFBQWF1QyxTQUFTZCxHQUFHLENBQUMsQ0FBQ2UsS0FBS0M7b0JBQ3BDLE1BQU1DLE9BQU8sSUFBSXBDO29CQUNqQm9DLEtBQUtDLE9BQU8sQ0FBQ0QsS0FBS0UsT0FBTyxLQUFNLEtBQUlILEtBQUk7b0JBQ3ZDLE1BQU1JLFNBQVNILEtBQUtiLFdBQVcsR0FBR2lCLEtBQUssQ0FBQyxJQUFJLENBQUMsRUFBRTtvQkFFL0MsTUFBTUMsZUFBZXhCLFdBQVd5QixPQUFPQyxLQUFLQSxFQUFFQyxVQUFVLENBQUNDLFVBQVUsQ0FBQ04sWUFBWSxFQUFFO29CQUNsRixNQUFNTyxZQUFZOUIsUUFBUTBCLE9BQU9LLEtBQUtBLEVBQUVILFVBQVUsQ0FBQ0MsVUFBVSxDQUFDTixZQUFZLEVBQUU7b0JBRTVFLE9BQU87d0JBQ0xTLE1BQU1kO3dCQUNOZSxPQUFPUixhQUFhQyxNQUFNLENBQUNDLEtBQUtBLEVBQUVPLFVBQVUsS0FBSyxRQUFRckIsTUFBTTt3QkFDL0RzQixPQUFPVixhQUFhQyxNQUFNLENBQUNDLEtBQUtBLEVBQUVPLFVBQVUsS0FBSyxRQUFRckIsTUFBTTt3QkFDL0RiLFFBQVE4QixVQUFVakIsTUFBSztvQkFDekI7Z0JBQ0Y7Z0JBRUEsb0NBQW1DO2dCQUNuQyxNQUFNdUIsU0FBUztvQkFBQztvQkFBVztvQkFBVztvQkFBVztvQkFBVztpQkFBVTtnQkFDdEUsTUFBTXpELGNBQWNnQixTQUFTMEMsS0FBSyxDQUFDLEdBQUcsR0FBR2xDLEdBQUcsQ0FBQyxDQUFDbUMsU0FBU25CO29CQUNyRCxNQUFNb0IsZ0JBQWdCdkMsUUFBUTBCLE9BQU9LLEtBQUtBLEVBQUVTLFVBQVUsS0FBS0YsUUFBUXZDLEVBQUUsS0FBSyxFQUFFO29CQUM1RSxNQUFNMEMsaUJBQWlCRixjQUFjL0IsTUFBTSxDQUFDLENBQUNDLEtBQUtLLFFBQVVMLE1BQU1NLE9BQU9ELE1BQU1FLFlBQVksR0FBRztvQkFFOUYsT0FBTzt3QkFDTGdCLE1BQU1NLFFBQVFJLEtBQUssQ0FBQzdCLE1BQU0sR0FBRyxLQUFLeUIsUUFBUUksS0FBSyxDQUFDQyxTQUFTLENBQUMsR0FBRyxNQUFNLFFBQVFMLFFBQVFJLEtBQUs7d0JBQ3hGVCxPQUFPSyxRQUFRM0IsVUFBVSxJQUFJO3dCQUM3QndCLE9BQU9HLFFBQVExQixVQUFVLElBQUk7d0JBQzdCWixRQUFRdUMsY0FBYzFCLE1BQU07d0JBQzVCK0IsU0FBU0g7d0JBQ1RJLE9BQU9ULE1BQU0sQ0FBQ2pCLFFBQVFpQixPQUFPdkIsTUFBTTtvQkFDckM7Z0JBQ0Y7Z0JBRUExQyxpQkFBaUI7b0JBQ2ZDO29CQUNBQztvQkFDQUM7b0JBQ0FDO29CQUNBQztvQkFDQUM7b0JBQ0FDO29CQUNBQztnQkFDRjtnQkFFQUksZUFBZSxJQUFJQztnQkFDbkJLLFFBQVFDLEdBQUcsQ0FBQztZQUNkO1FBQ0YsRUFBRSxPQUFPd0QsT0FBTztZQUNkekQsUUFBUXlELEtBQUssQ0FBQyxrQ0FBa0NBO1FBQ2xELFNBQVU7WUFDUmpFLGFBQWE7UUFDZjtJQUNGO0lBRUEsSUFBSUQsV0FBVztRQUNiLHFCQUNFLFFBQUNtRTtZQUFFQyxlQUFBO1lBQUFDLGlCQUFBO1lBQUFDLHVCQUFBO1lBQUFDLHVCQUFBO1lBQUFDLHVCQUFBO1lBQUFDLHVCQUFBO1lBQUFDLDBCQUFBO1lBQUVDLFdBQVU7c0JBQ2Isc0JBQUNSO2dCQUFFQyxlQUFBO2dCQUFBQyxpQkFBQTtnQkFBQUMsdUJBQUE7Z0JBQUFDLHVCQUFBO2dCQUFBQyx1QkFBQTtnQkFBQUMsdUJBQUE7Z0JBQUFDLDBCQUFBO2dCQUFFQyxXQUFVOzs7Ozs7Ozs7OztJQUdyQjtJQUVBLHFCQUNFLFFBQUNSO1FBQUVDLGVBQUE7UUFBQUMsaUJBQUE7UUFBQUMsdUJBQUE7UUFBQUMsdUJBQUE7UUFBQUMsdUJBQUE7UUFBQUMsdUJBQUE7UUFBQUMsMEJBQUE7UUFBRUMsV0FBVTs7MEJBRWIsUUFBQ1I7Z0JBQUVDLGVBQUE7Z0JBQUFDLGlCQUFBO2dCQUFBQyx1QkFBQTtnQkFBQUMsdUJBQUE7Z0JBQUFDLHVCQUFBO2dCQUFBQyx1QkFBQTtnQkFBQUMsMEJBQUE7Z0JBQUVDLFdBQVU7O2tDQUNiLFFBQUNSO3dCQUFFQyxlQUFBO3dCQUFBQyxpQkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLDBCQUFBOzswQ0FDRCxRQUFDRTtnQ0FBQ1IsZUFBQTtnQ0FBQUMsaUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQywwQkFBQTtnQ0FBRUMsV0FBVTswQ0FBOEM7Ozs7OzswQ0FDNUQsUUFBQ0U7Z0NBQUFULGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7MENBQTBDOzs7Ozs7Ozs7Ozs7a0NBRXpELFFBQUNSO3dCQUFFQyxlQUFBO3dCQUFBQyxpQkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLDBCQUFBO3dCQUFFQyxXQUFVOzswQ0FDYixRQUFDRztnQ0FBR1YsZUFBQTtnQ0FBQUMsaUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQywwQkFBQTtnQ0FBRUMsV0FBVTs7b0NBQXdCO29DQUFVekUsWUFBWTZFLGtCQUFrQjs7Ozs7OzswQ0FDaEYsUUFBQzVHO2dDQUFLaUcsZUFBQTtnQ0FBQUMsaUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQywwQkFBQTtnQ0FDSk0sU0FBUzNFO2dDQUNUNEUsU0FBUTtnQ0FDUkMsTUFBSztnQ0FDTFAsV0FBVTs7a0RBRVYsUUFBQ25HO3dDQUFRNEYsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTs7Ozs7O29DQUFnQjs7Ozs7Ozs7Ozs7Ozs7Ozs7OzswQkFPM0MsUUFBQ1I7Z0JBQUVDLGVBQUE7Z0JBQUFDLGlCQUFBO2dCQUFBQyx1QkFBQTtnQkFBQUMsdUJBQUE7Z0JBQUFDLHVCQUFBO2dCQUFBQyx1QkFBQTtnQkFBQUMsMEJBQUE7Z0JBQUVDLFdBQVU7O2tDQUNiLFFBQUM5Rzt3QkFBR3VHLGVBQUE7d0JBQUFDLGlCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsMEJBQUE7OzBDQUNGLFFBQUMxRztnQ0FBU29HLGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7O2tEQUNwQixRQUFDMUc7d0NBQVFtRyxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVO2tEQUFpQzs7Ozs7O2tEQUN0RCxRQUFDcEc7d0NBQUc2RixlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVOzs7Ozs7Ozs7Ozs7MENBRWxCLFFBQUM3RztnQ0FBVXNHLGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7O2tEQUNyQixRQUFDUjt3Q0FBRUMsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTtrREFBaUNyRixjQUFjRSxVQUFVLENBQUMyRixjQUFjOzs7Ozs7a0RBQ3ZGLFFBQUNOO3dDQUFBVCxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVOzswREFDWCxRQUFDbEc7Z0RBQVMyRixlQUFBO2dEQUFBQyxpQkFBQTtnREFBQUMsdUJBQUE7Z0RBQUFDLHVCQUFBO2dEQUFBQyx1QkFBQTtnREFBQUMsdUJBQUE7Z0RBQUFDLDBCQUFBO2dEQUFFQyxXQUFVOzs7Ozs7NENBQXVCOzs7Ozs7Ozs7Ozs7Ozs7Ozs7O2tDQU1uRCxRQUFDOUc7d0JBQUd1RyxlQUFBO3dCQUFBQyxpQkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLDBCQUFBOzswQ0FDRixRQUFDMUc7Z0NBQVNvRyxlQUFBO2dDQUFBQyxpQkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLDBCQUFBO2dDQUFFQyxXQUFVOztrREFDcEIsUUFBQzFHO3dDQUFRbUcsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTtrREFBaUM7Ozs7OztrREFDdEQsUUFBQ3RHO3dDQUFLK0YsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTs7Ozs7Ozs7Ozs7OzBDQUVwQixRQUFDN0c7Z0NBQVVzRyxlQUFBO2dDQUFBQyxpQkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLDBCQUFBO2dDQUFFQyxXQUFVOztrREFDckIsUUFBQ1I7d0NBQUVDLGVBQUE7d0NBQUFDLGlCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsMEJBQUE7d0NBQUVDLFdBQVU7a0RBQWlDckYsY0FBY0csVUFBVTs7Ozs7O2tEQUN4RSxRQUFDb0Y7d0NBQUFULGVBQUE7d0NBQUFDLGlCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsMEJBQUE7d0NBQUVDLFdBQVU7OzBEQUNYLFFBQUNsRztnREFBUzJGLGVBQUE7Z0RBQUFDLGlCQUFBO2dEQUFBQyx1QkFBQTtnREFBQUMsdUJBQUE7Z0RBQUFDLHVCQUFBO2dEQUFBQyx1QkFBQTtnREFBQUMsMEJBQUE7Z0RBQUVDLFdBQVU7Ozs7Ozs0Q0FBdUI7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7a0NBTW5ELFFBQUM5Rzt3QkFBR3VHLGVBQUE7d0JBQUFDLGlCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsMEJBQUE7OzBDQUNGLFFBQUMxRztnQ0FBU29HLGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7O2tEQUNwQixRQUFDMUc7d0NBQVFtRyxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVO2tEQUFpQzs7Ozs7O2tEQUN0RCxRQUFDdkc7d0NBQU9nRyxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVOzs7Ozs7Ozs7Ozs7MENBRXRCLFFBQUM3RztnQ0FBVXNHLGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7O2tEQUNyQixRQUFDUjt3Q0FBRUMsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTtrREFBaUNyRixjQUFjSSxXQUFXOzs7Ozs7a0RBQ3pFLFFBQUNtRjt3Q0FBQVQsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTtrREFBK0I7Ozs7Ozs7Ozs7Ozs7Ozs7OztrQ0FNaEQsUUFBQzlHO3dCQUFHdUcsZUFBQTt3QkFBQUMsaUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQywwQkFBQTs7MENBQ0YsUUFBQzFHO2dDQUFTb0csZUFBQTtnQ0FBQUMsaUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQywwQkFBQTtnQ0FBRUMsV0FBVTs7a0RBQ3BCLFFBQUMxRzt3Q0FBUW1HLGVBQUE7d0NBQUFDLGlCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsMEJBQUE7d0NBQUVDLFdBQVU7a0RBQWlDOzs7Ozs7a0RBQ3RELFFBQUNsRzt3Q0FBUzJGLGVBQUE7d0NBQUFDLGlCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsMEJBQUE7d0NBQUVDLFdBQVU7Ozs7Ozs7Ozs7OzswQ0FFeEIsUUFBQzdHO2dDQUFVc0csZUFBQTtnQ0FBQUMsaUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQywwQkFBQTtnQ0FBRUMsV0FBVTs7a0RBQ3JCLFFBQUNSO3dDQUFFQyxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVOzs0Q0FBZ0M7NENBQUVyRixjQUFjSyxZQUFZLENBQUN5RixPQUFPLENBQUM7Ozs7Ozs7a0RBQ3BGLFFBQUNQO3dDQUFBVCxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVO2tEQUErQjs7Ozs7Ozs7Ozs7Ozs7Ozs7O2tDQU1oRCxRQUFDOUc7d0JBQUd1RyxlQUFBO3dCQUFBQyxpQkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLDBCQUFBOzswQ0FDRixRQUFDMUc7Z0NBQVNvRyxlQUFBO2dDQUFBQyxpQkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLDBCQUFBO2dDQUFFQyxXQUFVOztrREFDcEIsUUFBQzFHO3dDQUFRbUcsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTtrREFBaUM7Ozs7OztrREFDdEQsUUFBQ3JHO3dDQUFHOEYsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTs7Ozs7Ozs7Ozs7OzBDQUVsQixRQUFDN0c7Z0NBQVVzRyxlQUFBO2dDQUFBQyxpQkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLDBCQUFBO2dDQUFFQyxXQUFVOztrREFDckIsUUFBQ1I7d0NBQUVDLGVBQUE7d0NBQUFDLGlCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsMEJBQUE7d0NBQUVDLFdBQVU7OzRDQUNackYsY0FBY08sV0FBVyxDQUFDdUYsT0FBTyxDQUFDOzRDQUFHOzs7Ozs7O2tEQUV4QyxRQUFDUDt3Q0FBQVQsZUFBQTt3Q0FBQUMsaUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQywwQkFBQTt3Q0FBRUMsV0FBVTtrREFBK0I7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OzswQkFRbEQsUUFBQ1I7Z0JBQUVDLGVBQUE7Z0JBQUFDLGlCQUFBO2dCQUFBQyx1QkFBQTtnQkFBQUMsdUJBQUE7Z0JBQUFDLHVCQUFBO2dCQUFBQyx1QkFBQTtnQkFBQUMsMEJBQUE7Z0JBQUVDLFdBQVU7O2tDQUViLFFBQUM5Rzt3QkFBR3VHLGVBQUE7d0JBQUFDLGlCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsMEJBQUE7OzBDQUNGLFFBQUMxRztnQ0FBU29HLGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7O2tEQUNwQixRQUFDMUc7d0NBQVFtRyxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVO2tEQUF1Qjs7Ozs7O2tEQUM1QyxRQUFDNUc7d0NBQWNxRyxlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFQyxXQUFVO2tEQUFxQjs7Ozs7Ozs7Ozs7OzBDQUVsRCxRQUFDN0c7Z0NBQVVzRyxlQUFBO2dDQUFBQyxpQkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLDBCQUFBO2dDQUFFQyxXQUFVOzBDQUNyQixzQkFBQ1I7b0NBQUVDLGVBQUE7b0NBQUFDLGlCQUFBO29DQUFBQyx1QkFBQTtvQ0FBQUMsdUJBQUE7b0NBQUFDLHVCQUFBO29DQUFBQyx1QkFBQTtvQ0FBQUMsMEJBQUE7b0NBQUVDLFdBQVU7OENBQ2Isc0JBQUMzRjt3Q0FBa0JvRixlQUFBO3dDQUFBQyxpQkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLDBCQUFBO3dDQUFFVyxPQUFNO3dDQUFPQyxRQUFPO2tEQUN2QyxzQkFBQzVHOzRDQUFlMEYsZUFBQTs0Q0FBQUMsaUJBQUE7NENBQUFDLHVCQUFBOzRDQUFBQyx1QkFBQTs0Q0FBQUMsdUJBQUE7NENBQUFDLHVCQUFBOzRDQUFBQywwQkFBQTs0Q0FBRS9ELE1BQU1yQixjQUFjUSxVQUFVOzs4REFDOUMsUUFBQ2hCO29EQUFZc0YsZUFBQTtvREFBQUMsaUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQywwQkFBQTtvREFBRWEsaUJBQWdCOzs7Ozs7OERBQy9CLFFBQUMzRztvREFBSXdGLGVBQUE7b0RBQUFDLGlCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsMEJBQUE7b0RBQUVjLFNBQVE7b0RBQU9DLFVBQVU7Ozs7Ozs4REFDaEMsUUFBQzVHO29EQUFJdUYsZUFBQTtvREFBQUMsaUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQywwQkFBQTtvREFBRWUsVUFBVTs7Ozs7OzhEQUNqQixRQUFDMUc7b0RBQU1xRixlQUFBO29EQUFBQyxpQkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLDBCQUFBOzs7Ozs7OERBQ1AsUUFBQy9GO29EQUFFeUYsZUFBQTtvREFBQUMsaUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQywwQkFBQTtvREFBRWMsU0FBUTtvREFBUUUsTUFBSztvREFBVXRDLE1BQUs7Ozs7Ozs4REFDekMsUUFBQ3pFO29EQUFFeUYsZUFBQTtvREFBQUMsaUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQywwQkFBQTtvREFBRWMsU0FBUTtvREFBUUUsTUFBSztvREFBVXRDLE1BQUs7Ozs7Ozs4REFDekMsUUFBQ3pFO29EQUFFeUYsZUFBQTtvREFBQUMsaUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQywwQkFBQTtvREFBRWMsU0FBUTtvREFBU0UsTUFBSztvREFBVXRDLE1BQUs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztrQ0FRcEQsUUFBQ3ZGO3dCQUFHdUcsZUFBQTt3QkFBQUMsaUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQywwQkFBQTs7MENBQ0YsUUFBQzFHO2dDQUFTb0csZUFBQTtnQ0FBQUMsaUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQywwQkFBQTtnQ0FBRUMsV0FBVTs7a0RBQ3BCLFFBQUMxRzt3Q0FBUW1HLGVBQUE7d0NBQUFDLGlCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsMEJBQUE7d0NBQUVDLFdBQVU7a0RBQXVCOzs7Ozs7a0RBQzVDLFFBQUM1Rzt3Q0FBY3FHLGVBQUE7d0NBQUFDLGlCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsMEJBQUE7d0NBQUVDLFdBQVU7a0RBQXFCOzs7Ozs7Ozs7Ozs7MENBRWxELFFBQUM3RztnQ0FBVXNHLGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7MENBQ3JCLHNCQUFDUjtvQ0FBRUMsZUFBQTtvQ0FBQUMsaUJBQUE7b0NBQUFDLHVCQUFBO29DQUFBQyx1QkFBQTtvQ0FBQUMsdUJBQUE7b0NBQUFDLHVCQUFBO29DQUFBQywwQkFBQTtvQ0FBRUMsV0FBVTs4Q0FDYixzQkFBQzNGO3dDQUFrQm9GLGVBQUE7d0NBQUFDLGlCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsdUJBQUE7d0NBQUFDLHVCQUFBO3dDQUFBQyx1QkFBQTt3Q0FBQUMsMEJBQUE7d0NBQUVXLE9BQU07d0NBQU9DLFFBQU87a0RBQ3ZDLHNCQUFDckc7NENBQU9tRixlQUFBOzRDQUFBQyxpQkFBQTs0Q0FBQUMsdUJBQUE7NENBQUFDLHVCQUFBOzRDQUFBQyx1QkFBQTs0Q0FBQUMsdUJBQUE7NENBQUFDLDBCQUFBOzs4REFDTixRQUFDeEY7b0RBQUVrRixlQUFBO29EQUFBQyxpQkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLDBCQUFBO29EQUNEL0QsTUFBTXJCLGNBQWNTLFdBQVc7b0RBQy9CNEYsSUFBRztvREFDSEMsSUFBRztvREFDSEMsYUFBYTtvREFDYkwsU0FBUTtvREFDUk0sT0FBTyxDQUFDLEVBQUUxQyxJQUFJLEVBQUUyQyxLQUFLLEVBQUUsR0FBSyxHQUFHM0MsS0FBSyxFQUFFLEVBQUUyQyxPQUFPO29EQUMvQ04sVUFBVTs4REFFVG5HLGNBQWNTLFdBQVcsQ0FBQ3dCLEdBQUcsQ0FBQyxDQUFDeUUsT0FBT3pELHNCQUNyQyxRQUFDcEQ7NERBQUdpRixlQUFBOzREQUFBQyxpQkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLHVCQUFBOzREQUFBQyx1QkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLDBCQUFBOzREQUF3QmdCLE1BQU1NLE1BQU0vQixLQUFLOzJEQUFsQyxDQUFDLEtBQUssRUFBRTFCLE9BQU87Ozs7Ozs7Ozs7OERBRzlCLFFBQUN4RDtvREFBTXFGLGVBQUE7b0RBQUFDLGlCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsMEJBQUE7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OzswQkFTbkIsUUFBQzdHO2dCQUFHdUcsZUFBQTtnQkFBQUMsaUJBQUE7Z0JBQUFDLHVCQUFBO2dCQUFBQyx1QkFBQTtnQkFBQUMsdUJBQUE7Z0JBQUFDLHVCQUFBO2dCQUFBQywwQkFBQTs7a0NBQ0YsUUFBQzFHO3dCQUFTb0csZUFBQTt3QkFBQUMsaUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQywwQkFBQTt3QkFBRUMsV0FBVTs7MENBQ3BCLFFBQUMxRztnQ0FBUW1HLGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7MENBQXVCOzs7Ozs7MENBQzVDLFFBQUM1RztnQ0FBY3FHLGVBQUE7Z0NBQUFDLGlCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsdUJBQUE7Z0NBQUFDLHVCQUFBO2dDQUFBQyx1QkFBQTtnQ0FBQUMsMEJBQUE7Z0NBQUVDLFdBQVU7MENBQXFCOzs7Ozs7Ozs7Ozs7a0NBRWxELFFBQUM3Rzt3QkFBVXNHLGVBQUE7d0JBQUFDLGlCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsdUJBQUE7d0JBQUFDLHVCQUFBO3dCQUFBQyx1QkFBQTt3QkFBQUMsMEJBQUE7d0JBQUVDLFdBQVU7a0NBQ3JCLHNCQUFDUjs0QkFBRUMsZUFBQTs0QkFBQUMsaUJBQUE7NEJBQUFDLHVCQUFBOzRCQUFBQyx1QkFBQTs0QkFBQUMsdUJBQUE7NEJBQUFDLHVCQUFBOzRCQUFBQywwQkFBQTs0QkFBRUMsV0FBVTtzQ0FDWnJGLGNBQWNTLFdBQVcsQ0FBQ3dCLEdBQUcsQ0FBQyxDQUFDbUMsU0FBU25CLHNCQUN2QyxRQUFDNEI7b0NBQUVDLGVBQUE7b0NBQUFDLGlCQUFBO29DQUFBQyx1QkFBQTtvQ0FBQUMsdUJBQUE7b0NBQUFDLHVCQUFBO29DQUFBQyx1QkFBQTtvQ0FBQUMsMEJBQUE7b0NBQWNDLFdBQVU7O3NEQUN6QixRQUFDUjs0Q0FBRUMsZUFBQTs0Q0FBQUMsaUJBQUE7NENBQUFDLHVCQUFBOzRDQUFBQyx1QkFBQTs0Q0FBQUMsdUJBQUE7NENBQUFDLHVCQUFBOzRDQUFBQywwQkFBQTs0Q0FBRUMsV0FBVTs7OERBQ2IsUUFBQ1I7b0RBQUVDLGVBQUE7b0RBQUFDLGlCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsMEJBQUE7b0RBQ0RDLFdBQVU7b0RBQ1ZzQixPQUFPO3dEQUFFQyxpQkFBaUJ4QyxRQUFRTyxLQUFLO29EQUFDOzs7Ozs7OERBRTFDLFFBQUNFO29EQUFFQyxlQUFBO29EQUFBQyxpQkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLDBCQUFBO29EQUFFQyxXQUFVOztzRUFDYixRQUFDd0I7NERBQUMvQixlQUFBOzREQUFBQyxpQkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLHVCQUFBOzREQUFBQyx1QkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLDBCQUFBOzREQUFFQyxXQUFVO3NFQUErQ2pCLFFBQVFOLElBQUk7Ozs7OztzRUFDekUsUUFBQ3lCOzREQUFBVCxlQUFBOzREQUFBQyxpQkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLHVCQUFBOzREQUFBQyx1QkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLDBCQUFBOzREQUFFQyxXQUFVOztnRUFDVmpCLFFBQVFMLEtBQUs7Z0VBQUM7Z0VBQVVLLFFBQVFILEtBQUs7Z0VBQUM7Z0VBQVVHLFFBQVF0QyxNQUFNO2dFQUFDOzs7Ozs7Ozs7Ozs7Ozs7Ozs7O3NEQUl0RSxRQUFDK0M7NENBQUVDLGVBQUE7NENBQUFDLGlCQUFBOzRDQUFBQyx1QkFBQTs0Q0FBQUMsdUJBQUE7NENBQUFDLHVCQUFBOzRDQUFBQyx1QkFBQTs0Q0FBQUMsMEJBQUE7NENBQUVDLFdBQVU7OzhEQUNiLFFBQUN6RztvREFBSWtHLGVBQUE7b0RBQUFDLGlCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsMEJBQUE7b0RBQUVPLFNBQVE7b0RBQVlOLFdBQVU7O3dEQUNsQ2pCLFFBQVFMLEtBQUssR0FBRyxJQUFJLEFBQUMsQ0FBQ0ssUUFBUUgsS0FBSyxHQUFHRyxRQUFRTCxLQUFLLEdBQUksR0FBRSxFQUFHK0IsT0FBTyxDQUFDLEtBQUs7d0RBQUk7Ozs7Ozs7OERBRWhGLFFBQUNqQjtvREFBRUMsZUFBQTtvREFBQUMsaUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQyx1QkFBQTtvREFBQUMsdUJBQUE7b0RBQUFDLHVCQUFBO29EQUFBQywwQkFBQTtvREFBRUMsV0FBVTs7c0VBQ2IsUUFBQ1I7NERBQUVDLGVBQUE7NERBQUFDLGlCQUFBOzREQUFBQyx1QkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLHVCQUFBOzREQUFBQyx1QkFBQTs0REFBQUMsMEJBQUE7NERBQUVDLFdBQVU7O2dFQUFxQztnRUFBRWpCLFFBQVFNLE9BQU8sQ0FBQ29CLE9BQU8sQ0FBQzs7Ozs7OztzRUFDOUUsUUFBQ2pCOzREQUFFQyxlQUFBOzREQUFBQyxpQkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLHVCQUFBOzREQUFBQyx1QkFBQTs0REFBQUMsdUJBQUE7NERBQUFDLDBCQUFBOzREQUFFQyxXQUFVO3NFQUF3Qjs7Ozs7Ozs7Ozs7Ozs7Ozs7OzttQ0FuQm5DcEM7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztBQTZCeEIsRUFBQztHQXZUWWxEO0tBQUFBIiwibmFtZXMiOlsidXNlU3RhdGUiLCJ1c2VFZmZlY3QiLCJDYXJkIiwiQ2FyZENvbnRlbnQiLCJDYXJkRGVzY3JpcHRpb24iLCJDYXJkSGVhZGVyIiwiQ2FyZFRpdGxlIiwiQmFkZ2UiLCJCdXR0b24iLCJCYXJDaGFydCIsIlFyQ29kZSIsIkxpbmsiLCJVc2VyIiwiUmVmcmVzaEN3IiwiVHJlbmRpbmdVcCIsIlJlY2hhcnRzQmFyQ2hhcnQiLCJCYXIiLCJYQXhpcyIsIllBeGlzIiwiQ2FydGVzaWFuR3JpZCIsIlRvb2x0aXAiLCJSZXNwb25zaXZlQ29udGFpbmVyIiwiUGllQ2hhcnQiLCJQaWUiLCJDZWxsIiwic3VwYWJhc2UiLCJBbmFseXRpY3NEYXNoYm9hcmQiLCJkYXNoYm9hcmREYXRhIiwic2V0RGFzaGJvYXJkRGF0YSIsInRvdGFsVmlld3MiLCJ0b3RhbFNjYW5zIiwidG90YWxPcmRlcnMiLCJ0b3RhbFJldmVudWUiLCJhY3RpdmVDYXRhbG9ncyIsImF2Z1NjYW5SYXRlIiwid2Vla2x5RGF0YSIsImNhdGFsb2dEYXRhIiwiaXNMb2FkaW5nIiwic2V0SXNMb2FkaW5nIiwibGFzdFVwZGF0ZWQiLCJzZXRMYXN0VXBkYXRlZCIsIkRhdGUiLCJmZXRjaERhc2hib2FyZERhdGEiLCJpbnRlcnZhbCIsInNldEludGVydmFsIiwiY2xlYXJJbnRlcnZhbCIsImNvbnNvbGUiLCJsb2ciLCJkYXRhIiwidXNlciIsImF1dGgiLCJnZXRVc2VyIiwiY2F0YWxvZ3MiLCJmcm9tIiwic2VsZWN0IiwiZXEiLCJpZCIsIm9yZGVycyIsImFuYWx5dGljcyIsImluIiwibWFwIiwiYyIsImd0ZSIsIm5vdyIsInRvSVNPU3RyaW5nIiwicmVkdWNlIiwic3VtIiwiY2F0Iiwidmlld19jb3VudCIsInNjYW5fY291bnQiLCJsZW5ndGgiLCJvcmRlciIsIk51bWJlciIsInRvdGFsX2Ftb3VudCIsIndlZWtkYXlzIiwiZGF5IiwiaW5kZXgiLCJkYXRlIiwic2V0RGF0ZSIsImdldERhdGUiLCJkYXlTdHIiLCJzcGxpdCIsImRheUFuYWx5dGljcyIsImZpbHRlciIsImEiLCJjcmVhdGVkX2F0Iiwic3RhcnRzV2l0aCIsImRheU9yZGVycyIsIm8iLCJuYW1lIiwidmlld3MiLCJldmVudF90eXBlIiwic2NhbnMiLCJjb2xvcnMiLCJzbGljZSIsImNhdGFsb2ciLCJjYXRhbG9nT3JkZXJzIiwiY2F0YWxvZ19pZCIsImNhdGFsb2dSZXZlbnVlIiwidGl0bGUiLCJzdWJzdHJpbmciLCJyZXZlbnVlIiwiY29sb3IiLCJlcnJvciIsImRpdiIsImRhdGEtbG92LWlkIiwiZGF0YS1sb3YtbmFtZSIsImRhdGEtY29tcG9uZW50LXBhdGgiLCJkYXRhLWNvbXBvbmVudC1saW5lIiwiZGF0YS1jb21wb25lbnQtZmlsZSIsImRhdGEtY29tcG9uZW50LW5hbWUiLCJkYXRhLWNvbXBvbmVudC1jb250ZW50IiwiY2xhc3NOYW1lIiwiaDEiLCJwIiwic3BhbiIsInRvTG9jYWxlVGltZVN0cmluZyIsIm9uQ2xpY2siLCJ2YXJpYW50Iiwic2l6ZSIsInRvTG9jYWxlU3RyaW5nIiwidG9GaXhlZCIsIndpZHRoIiwiaGVpZ2h0Iiwic3Ryb2tlRGFzaGFycmF5IiwiZGF0YUtleSIsImZvbnRTaXplIiwiZmlsbCIsImN4IiwiY3kiLCJvdXRlclJhZGl1cyIsImxhYmVsIiwidmFsdWUiLCJlbnRyeSIsInN0eWxlIiwiYmFja2dyb3VuZENvbG9yIiwiaDMiXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiQW5hbHl0aWNzRGFzaGJvYXJkLnRzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJcbmltcG9ydCB7IHVzZVN0YXRlLCB1c2VFZmZlY3QgfSBmcm9tIFwicmVhY3RcIjtcbmltcG9ydCB7IENhcmQsIENhcmRDb250ZW50LCBDYXJkRGVzY3JpcHRpb24sIENhcmRIZWFkZXIsIENhcmRUaXRsZSB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvY2FyZFwiO1xuaW1wb3J0IHsgQmFkZ2UgfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2JhZGdlXCI7XG5pbXBvcnQgeyBCdXR0b24gfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2J1dHRvblwiO1xuaW1wb3J0IHsgQmFyQ2hhcnQsIFFyQ29kZSwgTGluaywgVXNlciwgUmVmcmVzaEN3LCBUcmVuZGluZ1VwIH0gZnJvbSBcImx1Y2lkZS1yZWFjdFwiO1xuaW1wb3J0IHsgQmFyQ2hhcnQgYXMgUmVjaGFydHNCYXJDaGFydCwgQmFyLCBYQXhpcywgWUF4aXMsIENhcnRlc2lhbkdyaWQsIFRvb2x0aXAsIFJlc3BvbnNpdmVDb250YWluZXIsIExpbmVDaGFydCwgTGluZSwgUGllQ2hhcnQsIFBpZSwgQ2VsbCB9IGZyb20gXCJyZWNoYXJ0c1wiO1xuaW1wb3J0IHsgc3VwYWJhc2UgfSBmcm9tIFwiQC9pbnRlZ3JhdGlvbnMvc3VwYWJhc2UvY2xpZW50XCI7XG5cbmludGVyZmFjZSBEYXNoYm9hcmREYXRhIHtcbiAgdG90YWxWaWV3czogbnVtYmVyO1xuICB0b3RhbFNjYW5zOiBudW1iZXI7XG4gIHRvdGFsT3JkZXJzOiBudW1iZXI7XG4gIHRvdGFsUmV2ZW51ZTogbnVtYmVyO1xuICBhY3RpdmVDYXRhbG9nczogbnVtYmVyO1xuICBhdmdTY2FuUmF0ZTogbnVtYmVyO1xuICB3ZWVrbHlEYXRhOiBBcnJheTx7IG5hbWU6IHN0cmluZzsgdmlld3M6IG51bWJlcjsgc2NhbnM6IG51bWJlcjsgb3JkZXJzOiBudW1iZXIgfT47XG4gIGNhdGFsb2dEYXRhOiBBcnJheTx7IG5hbWU6IHN0cmluZzsgdmlld3M6IG51bWJlcjsgc2NhbnM6IG51bWJlcjsgb3JkZXJzOiBudW1iZXI7IHJldmVudWU6IG51bWJlcjsgY29sb3I6IHN0cmluZyB9Pjtcbn1cblxuZXhwb3J0IGNvbnN0IEFuYWx5dGljc0Rhc2hib2FyZCA9ICgpID0+IHtcbiAgY29uc3QgW2Rhc2hib2FyZERhdGEsIHNldERhc2hib2FyZERhdGFdID0gdXNlU3RhdGU8RGFzaGJvYXJkRGF0YT4oe1xuICAgIHRvdGFsVmlld3M6IDAsXG4gICAgdG90YWxTY2FuczogMCxcbiAgICB0b3RhbE9yZGVyczogMCxcbiAgICB0b3RhbFJldmVudWU6IDAsXG4gICAgYWN0aXZlQ2F0YWxvZ3M6IDAsXG4gICAgYXZnU2NhblJhdGU6IDAsXG4gICAgd2Vla2x5RGF0YTogW10sXG4gICAgY2F0YWxvZ0RhdGE6IFtdXG4gIH0pO1xuICBjb25zdCBbaXNMb2FkaW5nLCBzZXRJc0xvYWRpbmddID0gdXNlU3RhdGUodHJ1ZSk7XG4gIGNvbnN0IFtsYXN0VXBkYXRlZCwgc2V0TGFzdFVwZGF0ZWRdID0gdXNlU3RhdGU8RGF0ZT4obmV3IERhdGUoKSk7XG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBmZXRjaERhc2hib2FyZERhdGEoKTtcbiAgICBcbiAgICAvLyBBdXRvLXJlZnJlc2ggZXZlcnkgNjAgc2Vjb25kc1xuICAgIGNvbnN0IGludGVydmFsID0gc2V0SW50ZXJ2YWwoZmV0Y2hEYXNoYm9hcmREYXRhLCA2MDAwMCk7XG4gICAgXG4gICAgcmV0dXJuICgpID0+IGNsZWFySW50ZXJ2YWwoaW50ZXJ2YWwpO1xuICB9LCBbXSk7XG5cbiAgY29uc3QgZmV0Y2hEYXNoYm9hcmREYXRhID0gYXN5bmMgKCkgPT4ge1xuICAgIHRyeSB7XG4gICAgICBjb25zb2xlLmxvZygnRmV0Y2hpbmcgZGFzaGJvYXJkIGRhdGEuLi4nKTtcbiAgICAgIGNvbnN0IHsgZGF0YTogeyB1c2VyIH0gfSA9IGF3YWl0IHN1cGFiYXNlLmF1dGguZ2V0VXNlcigpO1xuICAgICAgaWYgKCF1c2VyKSByZXR1cm47XG5cbiAgICAgIC8vIEdldCB1c2VyJ3MgY2F0YWxvZ3NcbiAgICAgIGNvbnN0IHsgZGF0YTogY2F0YWxvZ3MgfSA9IGF3YWl0IHN1cGFiYXNlXG4gICAgICAgIC5mcm9tKCdjYXRhbG9ncycpXG4gICAgICAgIC5zZWxlY3QoJyonKVxuICAgICAgICAuZXEoJ3VzZXJfaWQnLCB1c2VyLmlkKVxuICAgICAgICAuZXEoJ2lzX2FjdGl2ZScsIHRydWUpO1xuXG4gICAgICAvLyBHZXQgb3JkZXJzIGZvciByZXZlbnVlIGNhbGN1bGF0aW9uXG4gICAgICBjb25zdCB7IGRhdGE6IG9yZGVycyB9ID0gYXdhaXQgc3VwYWJhc2VcbiAgICAgICAgLmZyb20oJ29yZGVycycpXG4gICAgICAgIC5zZWxlY3QoYFxuICAgICAgICAgICosXG4gICAgICAgICAgY2F0YWxvZ3MhaW5uZXIodXNlcl9pZCwgdGl0bGUpXG4gICAgICAgIGApXG4gICAgICAgIC5lcSgnY2F0YWxvZ3MudXNlcl9pZCcsIHVzZXIuaWQpO1xuXG4gICAgICAvLyBHZXQgYW5hbHl0aWNzIGRhdGEgZm9yIHRoZSBsYXN0IDcgZGF5c1xuICAgICAgY29uc3QgeyBkYXRhOiBhbmFseXRpY3MgfSA9IGF3YWl0IHN1cGFiYXNlXG4gICAgICAgIC5mcm9tKCdjYXRhbG9nX2FuYWx5dGljcycpXG4gICAgICAgIC5zZWxlY3QoJyonKVxuICAgICAgICAuaW4oJ2NhdGFsb2dfaWQnLCBjYXRhbG9ncz8ubWFwKGMgPT4gYy5pZCkgfHwgW10pXG4gICAgICAgIC5ndGUoJ2NyZWF0ZWRfYXQnLCBuZXcgRGF0ZShEYXRlLm5vdygpIC0gNyAqIDI0ICogNjAgKiA2MCAqIDEwMDApLnRvSVNPU3RyaW5nKCkpO1xuXG4gICAgICBpZiAoY2F0YWxvZ3MpIHtcbiAgICAgICAgY29uc3QgdG90YWxWaWV3cyA9IGNhdGFsb2dzLnJlZHVjZSgoc3VtLCBjYXQpID0+IHN1bSArIChjYXQudmlld19jb3VudCB8fCAwKSwgMCk7XG4gICAgICAgIGNvbnN0IHRvdGFsU2NhbnMgPSBjYXRhbG9ncy5yZWR1Y2UoKHN1bSwgY2F0KSA9PiBzdW0gKyAoY2F0LnNjYW5fY291bnQgfHwgMCksIDApO1xuICAgICAgICBjb25zdCB0b3RhbE9yZGVycyA9IG9yZGVycz8ubGVuZ3RoIHx8IDA7XG4gICAgICAgIGNvbnN0IHRvdGFsUmV2ZW51ZSA9IG9yZGVycz8ucmVkdWNlKChzdW0sIG9yZGVyKSA9PiBzdW0gKyBOdW1iZXIob3JkZXIudG90YWxfYW1vdW50KSwgMCkgfHwgMDtcbiAgICAgICAgY29uc3QgYWN0aXZlQ2F0YWxvZ3MgPSBjYXRhbG9ncy5sZW5ndGg7XG4gICAgICAgIGNvbnN0IGF2Z1NjYW5SYXRlID0gdG90YWxWaWV3cyA+IDAgPyAoKHRvdGFsU2NhbnMgLyB0b3RhbFZpZXdzKSAqIDEwMCkgOiAwO1xuXG4gICAgICAgIC8vIEdlbmVyYXRlIHdlZWtseSBkYXRhXG4gICAgICAgIGNvbnN0IHdlZWtkYXlzID0gWydNb24nLCAnVHVlJywgJ1dlZCcsICdUaHUnLCAnRnJpJywgJ1NhdCcsICdTdW4nXTtcbiAgICAgICAgY29uc3Qgd2Vla2x5RGF0YSA9IHdlZWtkYXlzLm1hcCgoZGF5LCBpbmRleCkgPT4ge1xuICAgICAgICAgIGNvbnN0IGRhdGUgPSBuZXcgRGF0ZSgpO1xuICAgICAgICAgIGRhdGUuc2V0RGF0ZShkYXRlLmdldERhdGUoKSAtICg2IC0gaW5kZXgpKTtcbiAgICAgICAgICBjb25zdCBkYXlTdHIgPSBkYXRlLnRvSVNPU3RyaW5nKCkuc3BsaXQoJ1QnKVswXTtcbiAgICAgICAgICBcbiAgICAgICAgICBjb25zdCBkYXlBbmFseXRpY3MgPSBhbmFseXRpY3M/LmZpbHRlcihhID0+IGEuY3JlYXRlZF9hdC5zdGFydHNXaXRoKGRheVN0cikpIHx8IFtdO1xuICAgICAgICAgIGNvbnN0IGRheU9yZGVycyA9IG9yZGVycz8uZmlsdGVyKG8gPT4gby5jcmVhdGVkX2F0LnN0YXJ0c1dpdGgoZGF5U3RyKSkgfHwgW107XG4gICAgICAgICAgXG4gICAgICAgICAgcmV0dXJuIHtcbiAgICAgICAgICAgIG5hbWU6IGRheSxcbiAgICAgICAgICAgIHZpZXdzOiBkYXlBbmFseXRpY3MuZmlsdGVyKGEgPT4gYS5ldmVudF90eXBlID09PSAndmlldycpLmxlbmd0aCxcbiAgICAgICAgICAgIHNjYW5zOiBkYXlBbmFseXRpY3MuZmlsdGVyKGEgPT4gYS5ldmVudF90eXBlID09PSAnc2NhbicpLmxlbmd0aCxcbiAgICAgICAgICAgIG9yZGVyczogZGF5T3JkZXJzLmxlbmd0aFxuICAgICAgICAgIH07XG4gICAgICAgIH0pO1xuXG4gICAgICAgIC8vIEdlbmVyYXRlIGNhdGFsb2cgcGVyZm9ybWFuY2UgZGF0YVxuICAgICAgICBjb25zdCBjb2xvcnMgPSBbJyMzQjgyRjYnLCAnIzhCNUNGNicsICcjMTBCOTgxJywgJyNGNTlFMEInLCAnI0VGNDQ0NCddO1xuICAgICAgICBjb25zdCBjYXRhbG9nRGF0YSA9IGNhdGFsb2dzLnNsaWNlKDAsIDUpLm1hcCgoY2F0YWxvZywgaW5kZXgpID0+IHtcbiAgICAgICAgICBjb25zdCBjYXRhbG9nT3JkZXJzID0gb3JkZXJzPy5maWx0ZXIobyA9PiBvLmNhdGFsb2dfaWQgPT09IGNhdGFsb2cuaWQpIHx8IFtdO1xuICAgICAgICAgIGNvbnN0IGNhdGFsb2dSZXZlbnVlID0gY2F0YWxvZ09yZGVycy5yZWR1Y2UoKHN1bSwgb3JkZXIpID0+IHN1bSArIE51bWJlcihvcmRlci50b3RhbF9hbW91bnQpLCAwKTtcbiAgICAgICAgICBcbiAgICAgICAgICByZXR1cm4ge1xuICAgICAgICAgICAgbmFtZTogY2F0YWxvZy50aXRsZS5sZW5ndGggPiAxNSA/IGNhdGFsb2cudGl0bGUuc3Vic3RyaW5nKDAsIDE1KSArICcuLi4nIDogY2F0YWxvZy50aXRsZSxcbiAgICAgICAgICAgIHZpZXdzOiBjYXRhbG9nLnZpZXdfY291bnQgfHwgMCxcbiAgICAgICAgICAgIHNjYW5zOiBjYXRhbG9nLnNjYW5fY291bnQgfHwgMCxcbiAgICAgICAgICAgIG9yZGVyczogY2F0YWxvZ09yZGVycy5sZW5ndGgsXG4gICAgICAgICAgICByZXZlbnVlOiBjYXRhbG9nUmV2ZW51ZSxcbiAgICAgICAgICAgIGNvbG9yOiBjb2xvcnNbaW5kZXggJSBjb2xvcnMubGVuZ3RoXVxuICAgICAgICAgIH07XG4gICAgICAgIH0pO1xuXG4gICAgICAgIHNldERhc2hib2FyZERhdGEoe1xuICAgICAgICAgIHRvdGFsVmlld3MsXG4gICAgICAgICAgdG90YWxTY2FucyxcbiAgICAgICAgICB0b3RhbE9yZGVycyxcbiAgICAgICAgICB0b3RhbFJldmVudWUsXG4gICAgICAgICAgYWN0aXZlQ2F0YWxvZ3MsXG4gICAgICAgICAgYXZnU2NhblJhdGUsXG4gICAgICAgICAgd2Vla2x5RGF0YSxcbiAgICAgICAgICBjYXRhbG9nRGF0YVxuICAgICAgICB9KTtcbiAgICAgICAgXG4gICAgICAgIHNldExhc3RVcGRhdGVkKG5ldyBEYXRlKCkpO1xuICAgICAgICBjb25zb2xlLmxvZygnRGFzaGJvYXJkIGRhdGEgdXBkYXRlZCBzdWNjZXNzZnVsbHknKTtcbiAgICAgIH1cbiAgICB9IGNhdGNoIChlcnJvcikge1xuICAgICAgY29uc29sZS5lcnJvcignRXJyb3IgZmV0Y2hpbmcgZGFzaGJvYXJkIGRhdGE6JywgZXJyb3IpO1xuICAgIH0gZmluYWxseSB7XG4gICAgICBzZXRJc0xvYWRpbmcoZmFsc2UpO1xuICAgIH1cbiAgfTtcblxuICBpZiAoaXNMb2FkaW5nKSB7XG4gICAgcmV0dXJuIChcbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgbWluLWgtOTZcIj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJhbmltYXRlLXNwaW4gcm91bmRlZC1mdWxsIGgtOCB3LTggYm9yZGVyLWItMiBib3JkZXItb3JhbmdlLTYwMFwiPjwvZGl2PlxuICAgICAgPC9kaXY+XG4gICAgKTtcbiAgfVxuXG4gIHJldHVybiAoXG4gICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTQgbGc6c3BhY2UteS02IHAtNCBsZzpwLTBcIj5cbiAgICAgIHsvKiBIZWFkZXIgKi99XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggZmxleC1jb2wgc206ZmxleC1yb3cganVzdGlmeS1iZXR3ZWVuIGl0ZW1zLXN0YXJ0IHNtOml0ZW1zLWNlbnRlciBnYXAtNFwiPlxuICAgICAgICA8ZGl2PlxuICAgICAgICAgIDxoMSBjbGFzc05hbWU9XCJ0ZXh0LXhsIGxnOnRleHQtM3hsIGZvbnQtYm9sZCB0ZXh0LWdyYXktOTAwXCI+TGl2ZSBBbmFseXRpY3MgRGFzaGJvYXJkPC9oMT5cbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXNtIGxnOnRleHQtYmFzZSB0ZXh0LWdyYXktNjAwIG10LTFcIj5UcmFjayB5b3VyIGNhdGFsb2cgcGVyZm9ybWFuY2UgYW5kIGVuZ2FnZW1lbnQgaW4gcmVhbC10aW1lPC9wPlxuICAgICAgICA8L2Rpdj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtY29sIHNtOmZsZXgtcm93IGl0ZW1zLXN0YXJ0IHNtOml0ZW1zLWNlbnRlciBnYXAtMlwiPlxuICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1ncmF5LTUwMFwiPlVwZGF0ZWQ6IHtsYXN0VXBkYXRlZC50b0xvY2FsZVRpbWVTdHJpbmcoKX08L3NwYW4+XG4gICAgICAgICAgPEJ1dHRvbiBcbiAgICAgICAgICAgIG9uQ2xpY2s9e2ZldGNoRGFzaGJvYXJkRGF0YX1cbiAgICAgICAgICAgIHZhcmlhbnQ9XCJvdXRsaW5lXCJcbiAgICAgICAgICAgIHNpemU9XCJzbVwiXG4gICAgICAgICAgICBjbGFzc05hbWU9XCJoLThcIlxuICAgICAgICAgID5cbiAgICAgICAgICAgIDxSZWZyZXNoQ3cgY2xhc3NOYW1lPVwiaC0zIHctMyBtci0xXCIgLz5cbiAgICAgICAgICAgIFJlZnJlc2hcbiAgICAgICAgICA8L0J1dHRvbj5cbiAgICAgICAgPC9kaXY+XG4gICAgICA8L2Rpdj5cblxuICAgICAgey8qIE92ZXJ2aWV3IENhcmRzICovfVxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJncmlkIGdyaWQtY29scy0yIGxnOmdyaWQtY29scy01IGdhcC0zIGxnOmdhcC02XCI+XG4gICAgICAgIDxDYXJkPlxuICAgICAgICAgIDxDYXJkSGVhZGVyIGNsYXNzTmFtZT1cImZsZXggZmxleC1yb3cgaXRlbXMtY2VudGVyIGp1c3RpZnktYmV0d2VlbiBzcGFjZS15LTAgcGItMiBwLTMgbGc6cC02XCI+XG4gICAgICAgICAgICA8Q2FyZFRpdGxlIGNsYXNzTmFtZT1cInRleHQteHMgbGc6dGV4dC1zbSBmb250LW1lZGl1bVwiPlRvdGFsIFZpZXdzPC9DYXJkVGl0bGU+XG4gICAgICAgICAgICA8VXNlciBjbGFzc05hbWU9XCJoLTMgdy0zIGxnOmgtNCBsZzp3LTQgdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCIgLz5cbiAgICAgICAgICA8L0NhcmRIZWFkZXI+XG4gICAgICAgICAgPENhcmRDb250ZW50IGNsYXNzTmFtZT1cInAtMyBsZzpwLTYgcHQtMFwiPlxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LWxnIGxnOnRleHQtMnhsIGZvbnQtYm9sZFwiPntkYXNoYm9hcmREYXRhLnRvdGFsVmlld3MudG9Mb2NhbGVTdHJpbmcoKX08L2Rpdj5cbiAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCI+XG4gICAgICAgICAgICAgIDxUcmVuZGluZ1VwIGNsYXNzTmFtZT1cImgtMyB3LTMgaW5saW5lIG1yLTFcIiAvPlxuICAgICAgICAgICAgICBMaXZlIHRyYWNraW5nXG4gICAgICAgICAgICA8L3A+XG4gICAgICAgICAgPC9DYXJkQ29udGVudD5cbiAgICAgICAgPC9DYXJkPlxuXG4gICAgICAgIDxDYXJkPlxuICAgICAgICAgIDxDYXJkSGVhZGVyIGNsYXNzTmFtZT1cImZsZXggZmxleC1yb3cgaXRlbXMtY2VudGVyIGp1c3RpZnktYmV0d2VlbiBzcGFjZS15LTAgcGItMiBwLTMgbGc6cC02XCI+XG4gICAgICAgICAgICA8Q2FyZFRpdGxlIGNsYXNzTmFtZT1cInRleHQteHMgbGc6dGV4dC1zbSBmb250LW1lZGl1bVwiPlFSIFNjYW5zPC9DYXJkVGl0bGU+XG4gICAgICAgICAgICA8UXJDb2RlIGNsYXNzTmFtZT1cImgtMyB3LTMgbGc6aC00IGxnOnctNCB0ZXh0LW11dGVkLWZvcmVncm91bmRcIiAvPlxuICAgICAgICAgIDwvQ2FyZEhlYWRlcj5cbiAgICAgICAgICA8Q2FyZENvbnRlbnQgY2xhc3NOYW1lPVwicC0zIGxnOnAtNiBwdC0wXCI+XG4gICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtbGcgbGc6dGV4dC0yeGwgZm9udC1ib2xkXCI+e2Rhc2hib2FyZERhdGEudG90YWxTY2Fuc308L2Rpdj5cbiAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCI+XG4gICAgICAgICAgICAgIDxUcmVuZGluZ1VwIGNsYXNzTmFtZT1cImgtMyB3LTMgaW5saW5lIG1yLTFcIiAvPlxuICAgICAgICAgICAgICBSZWFsLXRpbWUgc2NhbnNcbiAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICA8L0NhcmRDb250ZW50PlxuICAgICAgICA8L0NhcmQ+XG5cbiAgICAgICAgPENhcmQ+XG4gICAgICAgICAgPENhcmRIZWFkZXIgY2xhc3NOYW1lPVwiZmxleCBmbGV4LXJvdyBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIHNwYWNlLXktMCBwYi0yIHAtMyBsZzpwLTZcIj5cbiAgICAgICAgICAgIDxDYXJkVGl0bGUgY2xhc3NOYW1lPVwidGV4dC14cyBsZzp0ZXh0LXNtIGZvbnQtbWVkaXVtXCI+VG90YWwgT3JkZXJzPC9DYXJkVGl0bGU+XG4gICAgICAgICAgICA8QmFyQ2hhcnQgY2xhc3NOYW1lPVwiaC0zIHctMyBsZzpoLTQgbGc6dy00IHRleHQtbXV0ZWQtZm9yZWdyb3VuZFwiIC8+XG4gICAgICAgICAgPC9DYXJkSGVhZGVyPlxuICAgICAgICAgIDxDYXJkQ29udGVudCBjbGFzc05hbWU9XCJwLTMgbGc6cC02IHB0LTBcIj5cbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC1sZyBsZzp0ZXh0LTJ4bCBmb250LWJvbGRcIj57ZGFzaGJvYXJkRGF0YS50b3RhbE9yZGVyc308L2Rpdj5cbiAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCI+XG4gICAgICAgICAgICAgIE9yZGVycyBwbGFjZWRcbiAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICA8L0NhcmRDb250ZW50PlxuICAgICAgICA8L0NhcmQ+XG5cbiAgICAgICAgPENhcmQ+XG4gICAgICAgICAgPENhcmRIZWFkZXIgY2xhc3NOYW1lPVwiZmxleCBmbGV4LXJvdyBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIHNwYWNlLXktMCBwYi0yIHAtMyBsZzpwLTZcIj5cbiAgICAgICAgICAgIDxDYXJkVGl0bGUgY2xhc3NOYW1lPVwidGV4dC14cyBsZzp0ZXh0LXNtIGZvbnQtbWVkaXVtXCI+UmV2ZW51ZTwvQ2FyZFRpdGxlPlxuICAgICAgICAgICAgPFRyZW5kaW5nVXAgY2xhc3NOYW1lPVwiaC0zIHctMyBsZzpoLTQgbGc6dy00IHRleHQtbXV0ZWQtZm9yZWdyb3VuZFwiIC8+XG4gICAgICAgICAgPC9DYXJkSGVhZGVyPlxuICAgICAgICAgIDxDYXJkQ29udGVudCBjbGFzc05hbWU9XCJwLTMgbGc6cC02IHB0LTBcIj5cbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC1sZyBsZzp0ZXh0LTJ4bCBmb250LWJvbGRcIj7igrl7ZGFzaGJvYXJkRGF0YS50b3RhbFJldmVudWUudG9GaXhlZCgwKX08L2Rpdj5cbiAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1tdXRlZC1mb3JlZ3JvdW5kXCI+XG4gICAgICAgICAgICAgIFRvdGFsIGVhcm5lZFxuICAgICAgICAgICAgPC9wPlxuICAgICAgICAgIDwvQ2FyZENvbnRlbnQ+XG4gICAgICAgIDwvQ2FyZD5cblxuICAgICAgICA8Q2FyZD5cbiAgICAgICAgICA8Q2FyZEhlYWRlciBjbGFzc05hbWU9XCJmbGV4IGZsZXgtcm93IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW4gc3BhY2UteS0wIHBiLTIgcC0zIGxnOnAtNlwiPlxuICAgICAgICAgICAgPENhcmRUaXRsZSBjbGFzc05hbWU9XCJ0ZXh0LXhzIGxnOnRleHQtc20gZm9udC1tZWRpdW1cIj5TY2FuIFJhdGU8L0NhcmRUaXRsZT5cbiAgICAgICAgICAgIDxMaW5rIGNsYXNzTmFtZT1cImgtMyB3LTMgbGc6aC00IGxnOnctNCB0ZXh0LW11dGVkLWZvcmVncm91bmRcIiAvPlxuICAgICAgICAgIDwvQ2FyZEhlYWRlcj5cbiAgICAgICAgICA8Q2FyZENvbnRlbnQgY2xhc3NOYW1lPVwicC0zIGxnOnAtNiBwdC0wXCI+XG4gICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtbGcgbGc6dGV4dC0yeGwgZm9udC1ib2xkXCI+XG4gICAgICAgICAgICAgIHtkYXNoYm9hcmREYXRhLmF2Z1NjYW5SYXRlLnRvRml4ZWQoMSl9JVxuICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXhzIHRleHQtbXV0ZWQtZm9yZWdyb3VuZFwiPlxuICAgICAgICAgICAgICBBdmcuIGNvbnZlcnNpb25cbiAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICA8L0NhcmRDb250ZW50PlxuICAgICAgICA8L0NhcmQ+XG4gICAgICA8L2Rpdj5cblxuICAgICAgey8qIENoYXJ0cyBSb3cgKi99XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImdyaWQgZ3JpZC1jb2xzLTEgbGc6Z3JpZC1jb2xzLTIgZ2FwLTQgbGc6Z2FwLTZcIj5cbiAgICAgICAgey8qIFdlZWtseSBFbmdhZ2VtZW50ICovfVxuICAgICAgICA8Q2FyZD5cbiAgICAgICAgICA8Q2FyZEhlYWRlciBjbGFzc05hbWU9XCJwLTQgbGc6cC02XCI+XG4gICAgICAgICAgICA8Q2FyZFRpdGxlIGNsYXNzTmFtZT1cInRleHQtc20gbGc6dGV4dC1iYXNlXCI+V2Vla2x5IEVuZ2FnZW1lbnQ8L0NhcmRUaXRsZT5cbiAgICAgICAgICAgIDxDYXJkRGVzY3JpcHRpb24gY2xhc3NOYW1lPVwidGV4dC14cyBsZzp0ZXh0LXNtXCI+Vmlld3MsIHNjYW5zIGFuZCBvcmRlcnMgb3ZlciB0aGUgbGFzdCA3IGRheXM8L0NhcmREZXNjcmlwdGlvbj5cbiAgICAgICAgICA8L0NhcmRIZWFkZXI+XG4gICAgICAgICAgPENhcmRDb250ZW50IGNsYXNzTmFtZT1cInAtNCBsZzpwLTYgcHQtMFwiPlxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJoLTQ4IGxnOmgtNzJcIj5cbiAgICAgICAgICAgICAgPFJlc3BvbnNpdmVDb250YWluZXIgd2lkdGg9XCIxMDAlXCIgaGVpZ2h0PVwiMTAwJVwiPlxuICAgICAgICAgICAgICAgIDxSZWNoYXJ0c0JhckNoYXJ0IGRhdGE9e2Rhc2hib2FyZERhdGEud2Vla2x5RGF0YX0+XG4gICAgICAgICAgICAgICAgICA8Q2FydGVzaWFuR3JpZCBzdHJva2VEYXNoYXJyYXk9XCIzIDNcIiAvPlxuICAgICAgICAgICAgICAgICAgPFhBeGlzIGRhdGFLZXk9XCJuYW1lXCIgZm9udFNpemU9ezEyfSAvPlxuICAgICAgICAgICAgICAgICAgPFlBeGlzIGZvbnRTaXplPXsxMn0gLz5cbiAgICAgICAgICAgICAgICAgIDxUb29sdGlwIC8+XG4gICAgICAgICAgICAgICAgICA8QmFyIGRhdGFLZXk9XCJ2aWV3c1wiIGZpbGw9XCIjM0I4MkY2XCIgbmFtZT1cIlZpZXdzXCIgLz5cbiAgICAgICAgICAgICAgICAgIDxCYXIgZGF0YUtleT1cInNjYW5zXCIgZmlsbD1cIiM4QjVDRjZcIiBuYW1lPVwiUVIgU2NhbnNcIiAvPlxuICAgICAgICAgICAgICAgICAgPEJhciBkYXRhS2V5PVwib3JkZXJzXCIgZmlsbD1cIiMxMEI5ODFcIiBuYW1lPVwiT3JkZXJzXCIgLz5cbiAgICAgICAgICAgICAgICA8L1JlY2hhcnRzQmFyQ2hhcnQ+XG4gICAgICAgICAgICAgIDwvUmVzcG9uc2l2ZUNvbnRhaW5lcj5cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDwvQ2FyZENvbnRlbnQ+XG4gICAgICAgIDwvQ2FyZD5cblxuICAgICAgICB7LyogQ2F0YWxvZyBQZXJmb3JtYW5jZSAqL31cbiAgICAgICAgPENhcmQ+XG4gICAgICAgICAgPENhcmRIZWFkZXIgY2xhc3NOYW1lPVwicC00IGxnOnAtNlwiPlxuICAgICAgICAgICAgPENhcmRUaXRsZSBjbGFzc05hbWU9XCJ0ZXh0LXNtIGxnOnRleHQtYmFzZVwiPkNhdGFsb2cgUGVyZm9ybWFuY2U8L0NhcmRUaXRsZT5cbiAgICAgICAgICAgIDxDYXJkRGVzY3JpcHRpb24gY2xhc3NOYW1lPVwidGV4dC14cyBsZzp0ZXh0LXNtXCI+Vmlld3MgZGlzdHJpYnV0aW9uIGFjcm9zcyBjYXRhbG9nczwvQ2FyZERlc2NyaXB0aW9uPlxuICAgICAgICAgIDwvQ2FyZEhlYWRlcj5cbiAgICAgICAgICA8Q2FyZENvbnRlbnQgY2xhc3NOYW1lPVwicC00IGxnOnAtNiBwdC0wXCI+XG4gICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImgtNDggbGc6aC03MlwiPlxuICAgICAgICAgICAgICA8UmVzcG9uc2l2ZUNvbnRhaW5lciB3aWR0aD1cIjEwMCVcIiBoZWlnaHQ9XCIxMDAlXCI+XG4gICAgICAgICAgICAgICAgPFBpZUNoYXJ0PlxuICAgICAgICAgICAgICAgICAgPFBpZVxuICAgICAgICAgICAgICAgICAgICBkYXRhPXtkYXNoYm9hcmREYXRhLmNhdGFsb2dEYXRhfVxuICAgICAgICAgICAgICAgICAgICBjeD1cIjUwJVwiXG4gICAgICAgICAgICAgICAgICAgIGN5PVwiNTAlXCJcbiAgICAgICAgICAgICAgICAgICAgb3V0ZXJSYWRpdXM9ezYwfVxuICAgICAgICAgICAgICAgICAgICBkYXRhS2V5PVwidmlld3NcIlxuICAgICAgICAgICAgICAgICAgICBsYWJlbD17KHsgbmFtZSwgdmFsdWUgfSkgPT4gYCR7bmFtZX06ICR7dmFsdWV9YH1cbiAgICAgICAgICAgICAgICAgICAgZm9udFNpemU9ezEwfVxuICAgICAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgICAgICB7ZGFzaGJvYXJkRGF0YS5jYXRhbG9nRGF0YS5tYXAoKGVudHJ5LCBpbmRleCkgPT4gKFxuICAgICAgICAgICAgICAgICAgICAgIDxDZWxsIGtleT17YGNlbGwtJHtpbmRleH1gfSBmaWxsPXtlbnRyeS5jb2xvcn0gLz5cbiAgICAgICAgICAgICAgICAgICAgKSl9XG4gICAgICAgICAgICAgICAgICA8L1BpZT5cbiAgICAgICAgICAgICAgICAgIDxUb29sdGlwIC8+XG4gICAgICAgICAgICAgICAgPC9QaWVDaGFydD5cbiAgICAgICAgICAgICAgPC9SZXNwb25zaXZlQ29udGFpbmVyPlxuICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgPC9DYXJkQ29udGVudD5cbiAgICAgICAgPC9DYXJkPlxuICAgICAgPC9kaXY+XG5cbiAgICAgIHsvKiBEZXRhaWxlZCBDYXRhbG9nIFN0YXRzICovfVxuICAgICAgPENhcmQ+XG4gICAgICAgIDxDYXJkSGVhZGVyIGNsYXNzTmFtZT1cInAtNCBsZzpwLTZcIj5cbiAgICAgICAgICA8Q2FyZFRpdGxlIGNsYXNzTmFtZT1cInRleHQtc20gbGc6dGV4dC1iYXNlXCI+Q2F0YWxvZyBEZXRhaWxzPC9DYXJkVGl0bGU+XG4gICAgICAgICAgPENhcmREZXNjcmlwdGlvbiBjbGFzc05hbWU9XCJ0ZXh0LXhzIGxnOnRleHQtc21cIj5EZXRhaWxlZCBwZXJmb3JtYW5jZSBtZXRyaWNzIGZvciBlYWNoIGNhdGFsb2c8L0NhcmREZXNjcmlwdGlvbj5cbiAgICAgICAgPC9DYXJkSGVhZGVyPlxuICAgICAgICA8Q2FyZENvbnRlbnQgY2xhc3NOYW1lPVwicC00IGxnOnAtNiBwdC0wXCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTMgbGc6c3BhY2UteS00XCI+XG4gICAgICAgICAgICB7ZGFzaGJvYXJkRGF0YS5jYXRhbG9nRGF0YS5tYXAoKGNhdGFsb2csIGluZGV4KSA9PiAoXG4gICAgICAgICAgICAgIDxkaXYga2V5PXtpbmRleH0gY2xhc3NOYW1lPVwiZmxleCBmbGV4LWNvbCBsZzpmbGV4LXJvdyBsZzppdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIHAtMyBsZzpwLTQgYm9yZGVyIHJvdW5kZWQtbGcgZ2FwLTNcIj5cbiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtY2VudGVyIHNwYWNlLXgtMyBsZzpzcGFjZS14LTQgbWluLXctMCBmbGV4LTFcIj5cbiAgICAgICAgICAgICAgICAgIDxkaXYgXG4gICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cInctMyBoLTMgbGc6dy00IGxnOmgtNCByb3VuZGVkLWZ1bGwgZmxleC1zaHJpbmstMFwiIFxuICAgICAgICAgICAgICAgICAgICBzdHlsZT17eyBiYWNrZ3JvdW5kQ29sb3I6IGNhdGFsb2cuY29sb3IgfX1cbiAgICAgICAgICAgICAgICAgIC8+XG4gICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1pbi13LTAgZmxleC0xXCI+XG4gICAgICAgICAgICAgICAgICAgIDxoMyBjbGFzc05hbWU9XCJ0ZXh0LXNtIGxnOnRleHQtYmFzZSBmb250LXNlbWlib2xkIHRydW5jYXRlXCI+e2NhdGFsb2cubmFtZX08L2gzPlxuICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXhzIGxnOnRleHQtc20gdGV4dC1ncmF5LTYwMFwiPlxuICAgICAgICAgICAgICAgICAgICAgIHtjYXRhbG9nLnZpZXdzfSB2aWV3cyDigKIge2NhdGFsb2cuc2NhbnN9IHNjYW5zIOKAoiB7Y2F0YWxvZy5vcmRlcnN9IG9yZGVyc1xuICAgICAgICAgICAgICAgICAgICA8L3A+XG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggZmxleC1yb3cgbGc6ZmxleC1jb2wgaXRlbXMtc3RhcnQgbGc6aXRlbXMtZW5kIHNwYWNlLXgtNCBsZzpzcGFjZS14LTAgbGc6c3BhY2UteS0xXCI+XG4gICAgICAgICAgICAgICAgICA8QmFkZ2UgdmFyaWFudD1cInNlY29uZGFyeVwiIGNsYXNzTmFtZT1cInRleHQteHNcIj5cbiAgICAgICAgICAgICAgICAgICAge2NhdGFsb2cudmlld3MgPiAwID8gKChjYXRhbG9nLnNjYW5zIC8gY2F0YWxvZy52aWV3cykgKiAxMDApLnRvRml4ZWQoMSkgOiAnMCd9JSBzY2FuIHJhdGVcbiAgICAgICAgICAgICAgICAgIDwvQmFkZ2U+XG4gICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtcmlnaHRcIj5cbiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LXNtIGxnOnRleHQtYmFzZSBmb250LXNlbWlib2xkXCI+4oK5e2NhdGFsb2cucmV2ZW51ZS50b0ZpeGVkKDApfTwvZGl2PlxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1ncmF5LTYwMFwiPnJldmVudWU8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICkpfVxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICA8L0NhcmRDb250ZW50PlxuICAgICAgPC9DYXJkPlxuICAgIDwvZGl2PlxuICApO1xufTtcbiJdLCJmaWxlIjoiQzovVXNlcnMvWWlpb24tMTUvRGVza3RvcC9BSSBwcm9qZWN0cy9jYXRhbG9nLWNyYWZ0LXNoYXJlLW1haW4vY2F0YWxvZy1jcmFmdC1zaGFyZS1tYWluL3NyYy9jb21wb25lbnRzL0FuYWx5dGljc0Rhc2hib2FyZC50c3gifQ==

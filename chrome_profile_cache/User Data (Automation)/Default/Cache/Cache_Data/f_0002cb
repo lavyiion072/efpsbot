@@ -1,0 +1,1237 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/AdminCatalogManager.tsx");if (!window.$RefreshReg$) throw new Error("React refresh preamble was not loaded. Something is wrong.");
+const prevRefreshReg = window.$RefreshReg$;
+const prevRefreshSig = window.$RefreshSig$;
+window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx");
+window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+
+import * as RefreshRuntime from "/@react-refresh";
+
+import __vite__cjsImport1_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=eaacd760"; const _jsxDEV = __vite__cjsImport1_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport2_react from "/node_modules/.vite/deps/react.js?v=eaacd760"; const useState = __vite__cjsImport2_react["useState"]; const useEffect = __vite__cjsImport2_react["useEffect"];
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "/src/components/ui/card.tsx";
+import { Button } from "/src/components/ui/button.tsx";
+import { Badge } from "/src/components/ui/badge.tsx";
+import { Input } from "/src/components/ui/input.tsx";
+import { Textarea } from "/src/components/ui/textarea.tsx";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "/src/components/ui/table.tsx";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "/src/components/ui/dialog.tsx";
+import { Search, Eye, Ban, CheckCircle, Trash2, AlertTriangle } from "/node_modules/.vite/deps/lucide-react.js?v=eaacd760";
+import { supabase } from "/src/integrations/supabase/client.ts";
+import { useToast } from "/src/hooks/use-toast.ts";
+export const AdminCatalogManager = ()=>{
+    _s();
+    const [catalogs, setCatalogs] = useState([]);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [isLoading, setIsLoading] = useState(true);
+    const [blockingCatalog, setBlockingCatalog] = useState(null);
+    const [blockReason, setBlockReason] = useState("");
+    const { toast } = useToast();
+    useEffect(()=>{
+        fetchCatalogs();
+    }, []);
+    const fetchCatalogs = async ()=>{
+        try {
+            console.log("AdminCatalogManager: Fetching catalogs...");
+            // Fetch catalogs first
+            const { data: catalogsData, error: catalogsError } = await supabase.from("catalogs").select("*").order("created_at", {
+                ascending: false
+            });
+            if (catalogsError) {
+                console.error("AdminCatalogManager: Error fetching catalogs:", catalogsError);
+                throw catalogsError;
+            }
+            console.log("AdminCatalogManager: Raw catalogs data:", catalogsData);
+            // Fetch profiles separately
+            const { data: profilesData, error: profilesError } = await supabase.from("profiles").select("id, email, full_name");
+            if (profilesError) {
+                console.error("AdminCatalogManager: Error fetching profiles:", profilesError);
+            }
+            // Fetch business details separately
+            const { data: businessDetails, error: businessError } = await supabase.from("business_details").select("user_id, business_name");
+            if (businessError) {
+                console.error("AdminCatalogManager: Error fetching business details:", businessError);
+            }
+            // Combine the data
+            const combinedData = catalogsData?.map((catalog)=>{
+                const profile = profilesData?.find((p)=>p.id === catalog.user_id);
+                const businessDetail = businessDetails?.find((b)=>b.user_id === catalog.user_id);
+                return {
+                    id: catalog.id,
+                    title: catalog.title,
+                    description: catalog.description || "",
+                    created_at: catalog.created_at,
+                    updated_at: catalog.updated_at,
+                    view_count: catalog.view_count || 0,
+                    scan_count: catalog.scan_count || 0,
+                    is_active: catalog.is_active,
+                    user_email: profile?.email || "Unknown",
+                    business_name: businessDetail?.business_name || profile?.full_name || "Not specified",
+                    block_reason: catalog.block_reason || undefined,
+                    user_id: catalog.user_id || ""
+                };
+            }) || [];
+            console.log("AdminCatalogManager: Combined catalog data:", combinedData);
+            setCatalogs(combinedData);
+        } catch (error) {
+            console.error("Error fetching catalogs:", error);
+            toast({
+                title: "Error",
+                description: "Failed to load catalogs data",
+                variant: "destructive"
+            });
+        } finally{
+            setIsLoading(false);
+        }
+    };
+    const handleBlockCatalog = async (catalogId, reason)=>{
+        try {
+            const { error } = await supabase.from("catalogs").update({
+                is_active: false,
+                block_reason: reason,
+                updated_at: new Date().toISOString()
+            }).eq("id", catalogId);
+            if (error) throw error;
+            setCatalogs(catalogs.map((catalog)=>catalog.id === catalogId ? {
+                    ...catalog,
+                    is_active: false,
+                    block_reason: reason
+                } : catalog));
+            setBlockingCatalog(null);
+            setBlockReason("");
+            toast({
+                title: "Catalog Blocked",
+                description: "The catalog has been blocked successfully."
+            });
+        } catch (error) {
+            console.error("Error blocking catalog:", error);
+            toast({
+                title: "Error",
+                description: error.message,
+                variant: "destructive"
+            });
+        }
+    };
+    const handleUnblockCatalog = async (catalogId)=>{
+        try {
+            const { error } = await supabase.from("catalogs").update({
+                is_active: true,
+                block_reason: null,
+                updated_at: new Date().toISOString()
+            }).eq("id", catalogId);
+            if (error) throw error;
+            setCatalogs(catalogs.map((catalog)=>catalog.id === catalogId ? {
+                    ...catalog,
+                    is_active: true,
+                    block_reason: undefined
+                } : catalog));
+            toast({
+                title: "Catalog Unblocked",
+                description: "The catalog has been unblocked successfully."
+            });
+        } catch (error) {
+            console.error("Error unblocking catalog:", error);
+            toast({
+                title: "Error",
+                description: error.message,
+                variant: "destructive"
+            });
+        }
+    };
+    const handleDeleteCatalog = async (catalogId)=>{
+        if (!confirm("Are you sure you want to permanently delete this catalog? This action cannot be undone.")) {
+            return;
+        }
+        try {
+            // First delete catalog items
+            const { error: itemsError } = await supabase.from("catalog_items").delete().eq("catalog_id", catalogId);
+            if (itemsError) throw itemsError;
+            // Then delete analytics
+            const { error: analyticsError } = await supabase.from("catalog_analytics").delete().eq("catalog_id", catalogId);
+            if (analyticsError) throw analyticsError;
+            // Finally delete the catalog
+            const { error: catalogError } = await supabase.from("catalogs").delete().eq("id", catalogId);
+            if (catalogError) throw catalogError;
+            setCatalogs(catalogs.filter((catalog)=>catalog.id !== catalogId));
+            toast({
+                title: "Catalog Deleted",
+                description: "The catalog has been permanently deleted."
+            });
+        } catch (error) {
+            console.error("Error deleting catalog:", error);
+            toast({
+                title: "Error",
+                description: error.message,
+                variant: "destructive"
+            });
+        }
+    };
+    const filteredCatalogs = catalogs.filter((catalog)=>catalog.title.toLowerCase().includes(searchTerm.toLowerCase()) || catalog.user_email.toLowerCase().includes(searchTerm.toLowerCase()) || catalog.business_name.toLowerCase().includes(searchTerm.toLowerCase()));
+    if (isLoading) {
+        return /*#__PURE__*/ _jsxDEV("div", {
+            "data-lov-id": "src\\components\\AdminCatalogManager.tsx:233:6",
+            "data-lov-name": "div",
+            "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+            "data-component-line": "233",
+            "data-component-file": "AdminCatalogManager.tsx",
+            "data-component-name": "div",
+            "data-component-content": "%7B%22className%22%3A%22flex%20items-center%20justify-center%20min-h-96%22%7D",
+            className: "flex items-center justify-center min-h-96",
+            children: /*#__PURE__*/ _jsxDEV("div", {
+                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:234:8",
+                "data-lov-name": "div",
+                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                "data-component-line": "234",
+                "data-component-file": "AdminCatalogManager.tsx",
+                "data-component-name": "div",
+                "data-component-content": "%7B%22className%22%3A%22animate-spin%20rounded-full%20h-8%20w-8%20border-b-2%20border-blue-600%22%7D",
+                className: "animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"
+            }, void 0, false, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                lineNumber: 234,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+            lineNumber: 233,
+            columnNumber: 7
+        }, this);
+    }
+    return /*#__PURE__*/ _jsxDEV(Card, {
+        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:240:4",
+        "data-lov-name": "Card",
+        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+        "data-component-line": "240",
+        "data-component-file": "AdminCatalogManager.tsx",
+        "data-component-name": "Card",
+        "data-component-content": "%7B%22className%22%3A%22border-blue-200%22%7D",
+        className: "border-blue-200",
+        children: [
+            /*#__PURE__*/ _jsxDEV(CardHeader, {
+                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:241:6",
+                "data-lov-name": "CardHeader",
+                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                "data-component-line": "241",
+                "data-component-file": "AdminCatalogManager.tsx",
+                "data-component-name": "CardHeader",
+                "data-component-content": "%7B%7D",
+                children: /*#__PURE__*/ _jsxDEV("div", {
+                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:242:8",
+                    "data-lov-name": "div",
+                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                    "data-component-line": "242",
+                    "data-component-file": "AdminCatalogManager.tsx",
+                    "data-component-name": "div",
+                    "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20sm%3Aflex-row%20justify-between%20items-start%20sm%3Aitems-center%20gap-4%22%7D",
+                    className: "flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4",
+                    children: [
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            "data-lov-id": "src\\components\\AdminCatalogManager.tsx:243:10",
+                            "data-lov-name": "div",
+                            "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                            "data-component-line": "243",
+                            "data-component-file": "AdminCatalogManager.tsx",
+                            "data-component-name": "div",
+                            "data-component-content": "%7B%7D",
+                            children: [
+                                /*#__PURE__*/ _jsxDEV(CardTitle, {
+                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:244:12",
+                                    "data-lov-name": "CardTitle",
+                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                    "data-component-line": "244",
+                                    "data-component-file": "AdminCatalogManager.tsx",
+                                    "data-component-name": "CardTitle",
+                                    "data-component-content": "%7B%22text%22%3A%22Catalog%20Management%22%7D",
+                                    children: "Catalog Management"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                    lineNumber: 244,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV(CardDescription, {
+                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:245:12",
+                                    "data-lov-name": "CardDescription",
+                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                    "data-component-line": "245",
+                                    "data-component-file": "AdminCatalogManager.tsx",
+                                    "data-component-name": "CardDescription",
+                                    "data-component-content": "%7B%22text%22%3A%22Monitor%20and%20manage%20all%20user%20catalogs%22%7D",
+                                    children: "Monitor and manage all user catalogs"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                    lineNumber: 245,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                            lineNumber: 243,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ _jsxDEV("div", {
+                            "data-lov-id": "src\\components\\AdminCatalogManager.tsx:247:10",
+                            "data-lov-name": "div",
+                            "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                            "data-component-line": "247",
+                            "data-component-file": "AdminCatalogManager.tsx",
+                            "data-component-name": "div",
+                            "data-component-content": "%7B%22className%22%3A%22relative%20w-full%20sm%3Aw-64%22%7D",
+                            className: "relative w-full sm:w-64",
+                            children: [
+                                /*#__PURE__*/ _jsxDEV(Search, {
+                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:248:12",
+                                    "data-lov-name": "Search",
+                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                    "data-component-line": "248",
+                                    "data-component-file": "AdminCatalogManager.tsx",
+                                    "data-component-name": "Search",
+                                    "data-component-content": "%7B%22className%22%3A%22absolute%20left-3%20top-1%2F2%20transform%20-translate-y-1%2F2%20text-gray-400%20h-4%20w-4%22%7D",
+                                    className: "absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                    lineNumber: 248,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV(Input, {
+                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:249:12",
+                                    "data-lov-name": "Input",
+                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                    "data-component-line": "249",
+                                    "data-component-file": "AdminCatalogManager.tsx",
+                                    "data-component-name": "Input",
+                                    "data-component-content": "%7B%22placeholder%22%3A%22Search%20catalogs...%22%2C%22className%22%3A%22pl-10%22%7D",
+                                    placeholder: "Search catalogs...",
+                                    value: searchTerm,
+                                    onChange: (e)=>setSearchTerm(e.target.value),
+                                    className: "pl-10"
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                    lineNumber: 249,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                            lineNumber: 247,
+                            columnNumber: 11
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                    lineNumber: 242,
+                    columnNumber: 9
+                }, this)
+            }, void 0, false, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                lineNumber: 241,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ _jsxDEV(CardContent, {
+                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:258:6",
+                "data-lov-name": "CardContent",
+                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                "data-component-line": "258",
+                "data-component-file": "AdminCatalogManager.tsx",
+                "data-component-name": "CardContent",
+                "data-component-content": "%7B%7D",
+                children: [
+                    /*#__PURE__*/ _jsxDEV("div", {
+                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:259:8",
+                        "data-lov-name": "div",
+                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                        "data-component-line": "259",
+                        "data-component-file": "AdminCatalogManager.tsx",
+                        "data-component-name": "div",
+                        "data-component-content": "%7B%22className%22%3A%22overflow-x-auto%22%7D",
+                        className: "overflow-x-auto",
+                        children: /*#__PURE__*/ _jsxDEV(Table, {
+                            "data-lov-id": "src\\components\\AdminCatalogManager.tsx:260:10",
+                            "data-lov-name": "Table",
+                            "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                            "data-component-line": "260",
+                            "data-component-file": "AdminCatalogManager.tsx",
+                            "data-component-name": "Table",
+                            "data-component-content": "%7B%7D",
+                            children: [
+                                /*#__PURE__*/ _jsxDEV(TableHeader, {
+                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:261:12",
+                                    "data-lov-name": "TableHeader",
+                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                    "data-component-line": "261",
+                                    "data-component-file": "AdminCatalogManager.tsx",
+                                    "data-component-name": "TableHeader",
+                                    "data-component-content": "%7B%7D",
+                                    children: /*#__PURE__*/ _jsxDEV(TableRow, {
+                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:262:14",
+                                        "data-lov-name": "TableRow",
+                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                        "data-component-line": "262",
+                                        "data-component-file": "AdminCatalogManager.tsx",
+                                        "data-component-name": "TableRow",
+                                        "data-component-content": "%7B%7D",
+                                        children: [
+                                            /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:263:16",
+                                                "data-lov-name": "TableHead",
+                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                "data-component-line": "263",
+                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                "data-component-name": "TableHead",
+                                                "data-component-content": "%7B%22text%22%3A%22Catalog%22%2C%22className%22%3A%22min-w-%5B200px%5D%22%7D",
+                                                className: "min-w-[200px]",
+                                                children: "Catalog"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                lineNumber: 263,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:264:16",
+                                                "data-lov-name": "TableHead",
+                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                "data-component-line": "264",
+                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                "data-component-name": "TableHead",
+                                                "data-component-content": "%7B%22text%22%3A%22Owner%22%2C%22className%22%3A%22min-w-%5B150px%5D%22%7D",
+                                                className: "min-w-[150px]",
+                                                children: "Owner"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                lineNumber: 264,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:265:16",
+                                                "data-lov-name": "TableHead",
+                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                "data-component-line": "265",
+                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                "data-component-name": "TableHead",
+                                                "data-component-content": "%7B%22text%22%3A%22Business%22%2C%22className%22%3A%22min-w-%5B120px%5D%22%7D",
+                                                className: "min-w-[120px]",
+                                                children: "Business"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                lineNumber: 265,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:266:16",
+                                                "data-lov-name": "TableHead",
+                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                "data-component-line": "266",
+                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                "data-component-name": "TableHead",
+                                                "data-component-content": "%7B%22text%22%3A%22Stats%22%2C%22className%22%3A%22min-w-%5B100px%5D%22%7D",
+                                                className: "min-w-[100px]",
+                                                children: "Stats"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                lineNumber: 266,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:267:16",
+                                                "data-lov-name": "TableHead",
+                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                "data-component-line": "267",
+                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                "data-component-name": "TableHead",
+                                                "data-component-content": "%7B%22text%22%3A%22Status%22%2C%22className%22%3A%22min-w-%5B80px%5D%22%7D",
+                                                className: "min-w-[80px]",
+                                                children: "Status"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                lineNumber: 267,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ _jsxDEV(TableHead, {
+                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:268:16",
+                                                "data-lov-name": "TableHead",
+                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                "data-component-line": "268",
+                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                "data-component-name": "TableHead",
+                                                "data-component-content": "%7B%22text%22%3A%22Actions%22%2C%22className%22%3A%22min-w-%5B200px%5D%22%7D",
+                                                className: "min-w-[200px]",
+                                                children: "Actions"
+                                            }, void 0, false, {
+                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                lineNumber: 268,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                        lineNumber: 262,
+                                        columnNumber: 15
+                                    }, this)
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                    lineNumber: 261,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ _jsxDEV(TableBody, {
+                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:271:12",
+                                    "data-lov-name": "TableBody",
+                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                    "data-component-line": "271",
+                                    "data-component-file": "AdminCatalogManager.tsx",
+                                    "data-component-name": "TableBody",
+                                    "data-component-content": "%7B%7D",
+                                    children: filteredCatalogs.map((catalog)=>/*#__PURE__*/ _jsxDEV(TableRow, {
+                                            "data-lov-id": "src\\components\\AdminCatalogManager.tsx:273:16",
+                                            "data-lov-name": "TableRow",
+                                            "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                            "data-component-line": "273",
+                                            "data-component-file": "AdminCatalogManager.tsx",
+                                            "data-component-name": "TableRow",
+                                            "data-component-content": "%7B%7D",
+                                            children: [
+                                                /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:274:18",
+                                                    "data-lov-name": "TableCell",
+                                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                    "data-component-line": "274",
+                                                    "data-component-file": "AdminCatalogManager.tsx",
+                                                    "data-component-name": "TableCell",
+                                                    "data-component-content": "%7B%7D",
+                                                    children: /*#__PURE__*/ _jsxDEV("div", {
+                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:275:20",
+                                                        "data-lov-name": "div",
+                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                        "data-component-line": "275",
+                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                        "data-component-name": "div",
+                                                        "data-component-content": "%7B%7D",
+                                                        children: [
+                                                            /*#__PURE__*/ _jsxDEV("p", {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:276:22",
+                                                                "data-lov-name": "p",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "276",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "p",
+                                                                "data-component-content": "%7B%22className%22%3A%22font-medium%22%7D",
+                                                                className: "font-medium",
+                                                                children: catalog.title
+                                                            }, void 0, false, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 276,
+                                                                columnNumber: 23
+                                                            }, this),
+                                                            /*#__PURE__*/ _jsxDEV("p", {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:277:22",
+                                                                "data-lov-name": "p",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "277",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "p",
+                                                                "data-component-content": "%7B%22text%22%3A%22Created%3A%22%2C%22className%22%3A%22text-sm%20text-gray-500%22%7D",
+                                                                className: "text-sm text-gray-500",
+                                                                children: [
+                                                                    "Created: ",
+                                                                    new Date(catalog.created_at).toLocaleDateString()
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 277,
+                                                                columnNumber: 23
+                                                            }, this),
+                                                            catalog.block_reason && /*#__PURE__*/ _jsxDEV("p", {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:281:24",
+                                                                "data-lov-name": "p",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "281",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "p",
+                                                                "data-component-content": "%7B%22className%22%3A%22text-sm%20text-red-600%20mt-1%20break-words%22%7D",
+                                                                className: "text-sm text-red-600 mt-1 break-words",
+                                                                children: [
+                                                                    /*#__PURE__*/ _jsxDEV(AlertTriangle, {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:282:26",
+                                                                        "data-lov-name": "AlertTriangle",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "282",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "AlertTriangle",
+                                                                        "data-component-content": "%7B%22className%22%3A%22h-3%20w-3%20inline%20mr-1%22%7D",
+                                                                        className: "h-3 w-3 inline mr-1"
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 282,
+                                                                        columnNumber: 27
+                                                                    }, this),
+                                                                    catalog.block_reason
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 281,
+                                                                columnNumber: 25
+                                                            }, this)
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                        lineNumber: 275,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                    lineNumber: 274,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:288:18",
+                                                    "data-lov-name": "TableCell",
+                                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                    "data-component-line": "288",
+                                                    "data-component-file": "AdminCatalogManager.tsx",
+                                                    "data-component-name": "TableCell",
+                                                    "data-component-content": "%7B%7D",
+                                                    children: /*#__PURE__*/ _jsxDEV("p", {
+                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:289:20",
+                                                        "data-lov-name": "p",
+                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                        "data-component-line": "289",
+                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                        "data-component-name": "p",
+                                                        "data-component-content": "%7B%22className%22%3A%22text-sm%20break-words%22%7D",
+                                                        className: "text-sm break-words",
+                                                        children: catalog.user_email
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                        lineNumber: 289,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                    lineNumber: 288,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:291:18",
+                                                    "data-lov-name": "TableCell",
+                                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                    "data-component-line": "291",
+                                                    "data-component-file": "AdminCatalogManager.tsx",
+                                                    "data-component-name": "TableCell",
+                                                    "data-component-content": "%7B%7D",
+                                                    children: /*#__PURE__*/ _jsxDEV("p", {
+                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:292:20",
+                                                        "data-lov-name": "p",
+                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                        "data-component-line": "292",
+                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                        "data-component-name": "p",
+                                                        "data-component-content": "%7B%22className%22%3A%22break-words%22%7D",
+                                                        className: "break-words",
+                                                        children: catalog.business_name
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                        lineNumber: 292,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                    lineNumber: 291,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:294:18",
+                                                    "data-lov-name": "TableCell",
+                                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                    "data-component-line": "294",
+                                                    "data-component-file": "AdminCatalogManager.tsx",
+                                                    "data-component-name": "TableCell",
+                                                    "data-component-content": "%7B%7D",
+                                                    children: /*#__PURE__*/ _jsxDEV("div", {
+                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:295:20",
+                                                        "data-lov-name": "div",
+                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                        "data-component-line": "295",
+                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                        "data-component-name": "div",
+                                                        "data-component-content": "%7B%22className%22%3A%22text-sm%22%7D",
+                                                        className: "text-sm",
+                                                        children: [
+                                                            /*#__PURE__*/ _jsxDEV("p", {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:296:22",
+                                                                "data-lov-name": "p",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "296",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "p",
+                                                                "data-component-content": "%7B%22text%22%3A%22views%22%7D",
+                                                                children: [
+                                                                    catalog.view_count,
+                                                                    " views"
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 296,
+                                                                columnNumber: 23
+                                                            }, this),
+                                                            /*#__PURE__*/ _jsxDEV("p", {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:297:22",
+                                                                "data-lov-name": "p",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "297",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "p",
+                                                                "data-component-content": "%7B%22text%22%3A%22scans%22%7D",
+                                                                children: [
+                                                                    catalog.scan_count,
+                                                                    " scans"
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 297,
+                                                                columnNumber: 23
+                                                            }, this)
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                        lineNumber: 295,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                    lineNumber: 294,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:300:18",
+                                                    "data-lov-name": "TableCell",
+                                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                    "data-component-line": "300",
+                                                    "data-component-file": "AdminCatalogManager.tsx",
+                                                    "data-component-name": "TableCell",
+                                                    "data-component-content": "%7B%7D",
+                                                    children: /*#__PURE__*/ _jsxDEV(Badge, {
+                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:301:20",
+                                                        "data-lov-name": "Badge",
+                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                        "data-component-line": "301",
+                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                        "data-component-name": "Badge",
+                                                        "data-component-content": "%7B%7D",
+                                                        variant: catalog.is_active ? "default" : "destructive",
+                                                        children: catalog.is_active ? "Active" : "Blocked"
+                                                    }, void 0, false, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                        lineNumber: 301,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                    lineNumber: 300,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ _jsxDEV(TableCell, {
+                                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:305:18",
+                                                    "data-lov-name": "TableCell",
+                                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                    "data-component-line": "305",
+                                                    "data-component-file": "AdminCatalogManager.tsx",
+                                                    "data-component-name": "TableCell",
+                                                    "data-component-content": "%7B%7D",
+                                                    children: /*#__PURE__*/ _jsxDEV("div", {
+                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:306:20",
+                                                        "data-lov-name": "div",
+                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                        "data-component-line": "306",
+                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                        "data-component-name": "div",
+                                                        "data-component-content": "%7B%22className%22%3A%22flex%20flex-wrap%20gap-2%22%7D",
+                                                        className: "flex flex-wrap gap-2",
+                                                        children: [
+                                                            /*#__PURE__*/ _jsxDEV(Button, {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:307:22",
+                                                                "data-lov-name": "Button",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "307",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "Button",
+                                                                "data-component-content": "%7B%7D",
+                                                                variant: "outline",
+                                                                size: "sm",
+                                                                onClick: ()=>window.open(`/catalog/${catalog.id}`, '_blank'),
+                                                                children: [
+                                                                    /*#__PURE__*/ _jsxDEV(Eye, {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:312:24",
+                                                                        "data-lov-name": "Eye",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "312",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "Eye",
+                                                                        "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%22%7D",
+                                                                        className: "h-4 w-4"
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 312,
+                                                                        columnNumber: 25
+                                                                    }, this),
+                                                                    /*#__PURE__*/ _jsxDEV("span", {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:313:24",
+                                                                        "data-lov-name": "span",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "313",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "span",
+                                                                        "data-component-content": "%7B%22text%22%3A%22View%22%2C%22className%22%3A%22sr-only%20sm%3Anot-sr-only%20sm%3Aml-1%22%7D",
+                                                                        className: "sr-only sm:not-sr-only sm:ml-1",
+                                                                        children: "View"
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 313,
+                                                                        columnNumber: 25
+                                                                    }, this)
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 307,
+                                                                columnNumber: 23
+                                                            }, this),
+                                                            catalog.is_active ? /*#__PURE__*/ _jsxDEV(Dialog, {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:317:24",
+                                                                "data-lov-name": "Dialog",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "317",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "Dialog",
+                                                                "data-component-content": "%7B%7D",
+                                                                children: [
+                                                                    /*#__PURE__*/ _jsxDEV(DialogTrigger, {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:318:26",
+                                                                        "data-lov-name": "DialogTrigger",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "318",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "DialogTrigger",
+                                                                        "data-component-content": "%7B%7D",
+                                                                        asChild: true,
+                                                                        children: /*#__PURE__*/ _jsxDEV(Button, {
+                                                                            "data-lov-id": "src\\components\\AdminCatalogManager.tsx:319:28",
+                                                                            "data-lov-name": "Button",
+                                                                            "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                            "data-component-line": "319",
+                                                                            "data-component-file": "AdminCatalogManager.tsx",
+                                                                            "data-component-name": "Button",
+                                                                            "data-component-content": "%7B%7D",
+                                                                            variant: "destructive",
+                                                                            size: "sm",
+                                                                            onClick: ()=>setBlockingCatalog(catalog.id),
+                                                                            children: [
+                                                                                /*#__PURE__*/ _jsxDEV(Ban, {
+                                                                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:324:30",
+                                                                                    "data-lov-name": "Ban",
+                                                                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                    "data-component-line": "324",
+                                                                                    "data-component-file": "AdminCatalogManager.tsx",
+                                                                                    "data-component-name": "Ban",
+                                                                                    "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%22%7D",
+                                                                                    className: "h-4 w-4"
+                                                                                }, void 0, false, {
+                                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                    lineNumber: 324,
+                                                                                    columnNumber: 31
+                                                                                }, this),
+                                                                                /*#__PURE__*/ _jsxDEV("span", {
+                                                                                    "data-lov-id": "src\\components\\AdminCatalogManager.tsx:325:30",
+                                                                                    "data-lov-name": "span",
+                                                                                    "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                    "data-component-line": "325",
+                                                                                    "data-component-file": "AdminCatalogManager.tsx",
+                                                                                    "data-component-name": "span",
+                                                                                    "data-component-content": "%7B%22text%22%3A%22Block%22%2C%22className%22%3A%22sr-only%20sm%3Anot-sr-only%20sm%3Aml-1%22%7D",
+                                                                                    className: "sr-only sm:not-sr-only sm:ml-1",
+                                                                                    children: "Block"
+                                                                                }, void 0, false, {
+                                                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                    lineNumber: 325,
+                                                                                    columnNumber: 31
+                                                                                }, this)
+                                                                            ]
+                                                                        }, void 0, true, {
+                                                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                            lineNumber: 319,
+                                                                            columnNumber: 29
+                                                                        }, this)
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 318,
+                                                                        columnNumber: 27
+                                                                    }, this),
+                                                                    /*#__PURE__*/ _jsxDEV(DialogContent, {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:328:26",
+                                                                        "data-lov-name": "DialogContent",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "328",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "DialogContent",
+                                                                        "data-component-content": "%7B%22className%22%3A%22max-w-md%22%7D",
+                                                                        className: "max-w-md",
+                                                                        children: [
+                                                                            /*#__PURE__*/ _jsxDEV(DialogHeader, {
+                                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:329:28",
+                                                                                "data-lov-name": "DialogHeader",
+                                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                "data-component-line": "329",
+                                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                                "data-component-name": "DialogHeader",
+                                                                                "data-component-content": "%7B%7D",
+                                                                                children: [
+                                                                                    /*#__PURE__*/ _jsxDEV(DialogTitle, {
+                                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:330:30",
+                                                                                        "data-lov-name": "DialogTitle",
+                                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                        "data-component-line": "330",
+                                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                                        "data-component-name": "DialogTitle",
+                                                                                        "data-component-content": "%7B%22text%22%3A%22Block%20Catalog%22%7D",
+                                                                                        children: "Block Catalog"
+                                                                                    }, void 0, false, {
+                                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                        lineNumber: 330,
+                                                                                        columnNumber: 31
+                                                                                    }, this),
+                                                                                    /*#__PURE__*/ _jsxDEV(DialogDescription, {
+                                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:331:30",
+                                                                                        "data-lov-name": "DialogDescription",
+                                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                        "data-component-line": "331",
+                                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                                        "data-component-name": "DialogDescription",
+                                                                                        "data-component-content": "%7B%22text%22%3A%22Please%20provide%20a%20reason%20for%20blocking%20this%20catalog.%20This%20will%20be%20visible%20to%20the%20user.%22%7D",
+                                                                                        children: "Please provide a reason for blocking this catalog. This will be visible to the user."
+                                                                                    }, void 0, false, {
+                                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                        lineNumber: 331,
+                                                                                        columnNumber: 31
+                                                                                    }, this)
+                                                                                ]
+                                                                            }, void 0, true, {
+                                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                lineNumber: 329,
+                                                                                columnNumber: 29
+                                                                            }, this),
+                                                                            /*#__PURE__*/ _jsxDEV("div", {
+                                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:335:28",
+                                                                                "data-lov-name": "div",
+                                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                "data-component-line": "335",
+                                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                                "data-component-name": "div",
+                                                                                "data-component-content": "%7B%22className%22%3A%22space-y-4%22%7D",
+                                                                                className: "space-y-4",
+                                                                                children: [
+                                                                                    /*#__PURE__*/ _jsxDEV(Textarea, {
+                                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:336:30",
+                                                                                        "data-lov-name": "Textarea",
+                                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                        "data-component-line": "336",
+                                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                                        "data-component-name": "Textarea",
+                                                                                        "data-component-content": "%7B%22placeholder%22%3A%22Enter%20reason%20for%20blocking...%22%7D",
+                                                                                        placeholder: "Enter reason for blocking...",
+                                                                                        value: blockReason,
+                                                                                        onChange: (e)=>setBlockReason(e.target.value),
+                                                                                        rows: 3
+                                                                                    }, void 0, false, {
+                                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                        lineNumber: 336,
+                                                                                        columnNumber: 31
+                                                                                    }, this),
+                                                                                    /*#__PURE__*/ _jsxDEV("div", {
+                                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:342:30",
+                                                                                        "data-lov-name": "div",
+                                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                        "data-component-line": "342",
+                                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                                        "data-component-name": "div",
+                                                                                        "data-component-content": "%7B%22className%22%3A%22flex%20flex-col%20sm%3Aflex-row%20gap-2%22%7D",
+                                                                                        className: "flex flex-col sm:flex-row gap-2",
+                                                                                        children: [
+                                                                                            /*#__PURE__*/ _jsxDEV(Button, {
+                                                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:343:32",
+                                                                                                "data-lov-name": "Button",
+                                                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                                "data-component-line": "343",
+                                                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                                                "data-component-name": "Button",
+                                                                                                "data-component-content": "%7B%22text%22%3A%22Block%20Catalog%22%2C%22className%22%3A%22flex-1%22%7D",
+                                                                                                onClick: ()=>handleBlockCatalog(catalog.id, blockReason),
+                                                                                                disabled: !blockReason.trim(),
+                                                                                                variant: "destructive",
+                                                                                                className: "flex-1",
+                                                                                                children: "Block Catalog"
+                                                                                            }, void 0, false, {
+                                                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                                lineNumber: 343,
+                                                                                                columnNumber: 33
+                                                                                            }, this),
+                                                                                            /*#__PURE__*/ _jsxDEV(Button, {
+                                                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:351:32",
+                                                                                                "data-lov-name": "Button",
+                                                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                                                "data-component-line": "351",
+                                                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                                                "data-component-name": "Button",
+                                                                                                "data-component-content": "%7B%22text%22%3A%22Cancel%22%2C%22className%22%3A%22flex-1%22%7D",
+                                                                                                variant: "outline",
+                                                                                                onClick: ()=>{
+                                                                                                    setBlockingCatalog(null);
+                                                                                                    setBlockReason("");
+                                                                                                },
+                                                                                                className: "flex-1",
+                                                                                                children: "Cancel"
+                                                                                            }, void 0, false, {
+                                                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                                lineNumber: 351,
+                                                                                                columnNumber: 33
+                                                                                            }, this)
+                                                                                        ]
+                                                                                    }, void 0, true, {
+                                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                        lineNumber: 342,
+                                                                                        columnNumber: 31
+                                                                                    }, this)
+                                                                                ]
+                                                                            }, void 0, true, {
+                                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                                lineNumber: 335,
+                                                                                columnNumber: 29
+                                                                            }, this)
+                                                                        ]
+                                                                    }, void 0, true, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 328,
+                                                                        columnNumber: 27
+                                                                    }, this)
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 317,
+                                                                columnNumber: 25
+                                                            }, this) : /*#__PURE__*/ _jsxDEV(Button, {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:366:24",
+                                                                "data-lov-name": "Button",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "366",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "Button",
+                                                                "data-component-content": "%7B%7D",
+                                                                variant: "default",
+                                                                size: "sm",
+                                                                onClick: ()=>handleUnblockCatalog(catalog.id),
+                                                                children: [
+                                                                    /*#__PURE__*/ _jsxDEV(CheckCircle, {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:371:26",
+                                                                        "data-lov-name": "CheckCircle",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "371",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "CheckCircle",
+                                                                        "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%22%7D",
+                                                                        className: "h-4 w-4"
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 371,
+                                                                        columnNumber: 27
+                                                                    }, this),
+                                                                    /*#__PURE__*/ _jsxDEV("span", {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:372:26",
+                                                                        "data-lov-name": "span",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "372",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "span",
+                                                                        "data-component-content": "%7B%22text%22%3A%22Unblock%22%2C%22className%22%3A%22sr-only%20sm%3Anot-sr-only%20sm%3Aml-1%22%7D",
+                                                                        className: "sr-only sm:not-sr-only sm:ml-1",
+                                                                        children: "Unblock"
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 372,
+                                                                        columnNumber: 27
+                                                                    }, this)
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 366,
+                                                                columnNumber: 25
+                                                            }, this),
+                                                            /*#__PURE__*/ _jsxDEV(Button, {
+                                                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:376:22",
+                                                                "data-lov-name": "Button",
+                                                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                "data-component-line": "376",
+                                                                "data-component-file": "AdminCatalogManager.tsx",
+                                                                "data-component-name": "Button",
+                                                                "data-component-content": "%7B%7D",
+                                                                variant: "destructive",
+                                                                size: "sm",
+                                                                onClick: ()=>handleDeleteCatalog(catalog.id),
+                                                                children: [
+                                                                    /*#__PURE__*/ _jsxDEV(Trash2, {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:381:24",
+                                                                        "data-lov-name": "Trash2",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "381",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "Trash2",
+                                                                        "data-component-content": "%7B%22className%22%3A%22h-4%20w-4%22%7D",
+                                                                        className: "h-4 w-4"
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 381,
+                                                                        columnNumber: 25
+                                                                    }, this),
+                                                                    /*#__PURE__*/ _jsxDEV("span", {
+                                                                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:382:24",
+                                                                        "data-lov-name": "span",
+                                                                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                                                        "data-component-line": "382",
+                                                                        "data-component-file": "AdminCatalogManager.tsx",
+                                                                        "data-component-name": "span",
+                                                                        "data-component-content": "%7B%22text%22%3A%22Delete%22%2C%22className%22%3A%22sr-only%20sm%3Anot-sr-only%20sm%3Aml-1%22%7D",
+                                                                        className: "sr-only sm:not-sr-only sm:ml-1",
+                                                                        children: "Delete"
+                                                                    }, void 0, false, {
+                                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                        lineNumber: 382,
+                                                                        columnNumber: 25
+                                                                    }, this)
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                                lineNumber: 376,
+                                                                columnNumber: 23
+                                                            }, this)
+                                                        ]
+                                                    }, void 0, true, {
+                                                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                        lineNumber: 306,
+                                                        columnNumber: 21
+                                                    }, this)
+                                                }, void 0, false, {
+                                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                                    lineNumber: 305,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, catalog.id, true, {
+                                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                            lineNumber: 273,
+                                            columnNumber: 17
+                                        }, this))
+                                }, void 0, false, {
+                                    fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                    lineNumber: 271,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                            lineNumber: 260,
+                            columnNumber: 11
+                        }, this)
+                    }, void 0, false, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                        lineNumber: 259,
+                        columnNumber: 9
+                    }, this),
+                    filteredCatalogs.length === 0 && !isLoading && /*#__PURE__*/ _jsxDEV("div", {
+                        "data-lov-id": "src\\components\\AdminCatalogManager.tsx:393:10",
+                        "data-lov-name": "div",
+                        "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                        "data-component-line": "393",
+                        "data-component-file": "AdminCatalogManager.tsx",
+                        "data-component-name": "div",
+                        "data-component-content": "%7B%22className%22%3A%22text-center%20py-8%20text-gray-500%22%7D",
+                        className: "text-center py-8 text-gray-500",
+                        children: [
+                            /*#__PURE__*/ _jsxDEV(AlertTriangle, {
+                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:394:12",
+                                "data-lov-name": "AlertTriangle",
+                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                "data-component-line": "394",
+                                "data-component-file": "AdminCatalogManager.tsx",
+                                "data-component-name": "AlertTriangle",
+                                "data-component-content": "%7B%22className%22%3A%22h-12%20w-12%20mx-auto%20mb-4%20text-gray-400%22%7D",
+                                className: "h-12 w-12 mx-auto mb-4 text-gray-400"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                lineNumber: 394,
+                                columnNumber: 13
+                            }, this),
+                            /*#__PURE__*/ _jsxDEV("p", {
+                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:395:12",
+                                "data-lov-name": "p",
+                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                "data-component-line": "395",
+                                "data-component-file": "AdminCatalogManager.tsx",
+                                "data-component-name": "p",
+                                "data-component-content": "%7B%22text%22%3A%22No%20catalogs%20found%22%7D",
+                                children: "No catalogs found"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                lineNumber: 395,
+                                columnNumber: 13
+                            }, this),
+                            searchTerm && /*#__PURE__*/ _jsxDEV("p", {
+                                "data-lov-id": "src\\components\\AdminCatalogManager.tsx:397:14",
+                                "data-lov-name": "p",
+                                "data-component-path": "src\\components\\AdminCatalogManager.tsx",
+                                "data-component-line": "397",
+                                "data-component-file": "AdminCatalogManager.tsx",
+                                "data-component-name": "p",
+                                "data-component-content": "%7B%22text%22%3A%22Try%20adjusting%20your%20search%20terms%22%2C%22className%22%3A%22text-sm%20mt-2%22%7D",
+                                className: "text-sm mt-2",
+                                children: "Try adjusting your search terms"
+                            }, void 0, false, {
+                                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                                lineNumber: 397,
+                                columnNumber: 15
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                        lineNumber: 393,
+                        columnNumber: 11
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+                lineNumber: 258,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx",
+        lineNumber: 240,
+        columnNumber: 5
+    }, this);
+};
+_s(AdminCatalogManager, "oaOIQXjBgUn2/tQJIrzDptW8I4k=", false, function() {
+    return [
+        useToast
+    ];
+});
+_c = AdminCatalogManager;
+var _c;
+$RefreshReg$(_c, "AdminCatalogManager");
+
+
+window.$RefreshReg$ = prevRefreshReg;
+window.$RefreshSig$ = prevRefreshSig;
+
+RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+  RefreshRuntime.registerExportsForReactRefresh("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx", currentExports);
+  import.meta.hot.accept((nextExports) => {
+    if (!nextExports) return;
+    const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Yiion-15/Desktop/AI projects/catalog-craft-share-main/catalog-craft-share-main/src/components/AdminCatalogManager.tsx", currentExports, nextExports);
+    if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+  });
+});
+
+//# sourceMappingURL=data:application/json;base64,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cmRDb250ZW50IiwiQ2FyZERlc2NyaXB0aW9uIiwiQ2FyZEhlYWRlciIsIkNhcmRUaXRsZSIsIkJ1dHRvbiIsIkJhZGdlIiwiSW5wdXQiLCJUZXh0YXJlYSIsIlRhYmxlIiwiVGFibGVCb2R5IiwiVGFibGVDZWxsIiwiVGFibGVIZWFkIiwiVGFibGVIZWFkZXIiLCJUYWJsZVJvdyIsIkRpYWxvZyIsIkRpYWxvZ0NvbnRlbnQiLCJEaWFsb2dEZXNjcmlwdGlvbiIsIkRpYWxvZ0hlYWRlciIsIkRpYWxvZ1RpdGxlIiwiRGlhbG9nVHJpZ2dlciIsIlNlYXJjaCIsIkV5ZSIsIkJhbiIsIkNoZWNrQ2lyY2xlIiwiVHJhc2gyIiwiQWxlcnRUcmlhbmdsZSIsInN1cGFiYXNlIiwidXNlVG9hc3QiLCJBZG1pbkNhdGFsb2dNYW5hZ2VyIiwiY2F0YWxvZ3MiLCJzZXRDYXRhbG9ncyIsInNlYXJjaFRlcm0iLCJzZXRTZWFyY2hUZXJtIiwiaXNMb2FkaW5nIiwic2V0SXNMb2FkaW5nIiwiYmxvY2tpbmdDYXRhbG9nIiwic2V0QmxvY2tpbmdDYXRhbG9nIiwiYmxvY2tSZWFzb24iLCJzZXRCbG9ja1JlYXNvbiIsInRvYXN0IiwiZmV0Y2hDYXRhbG9ncyIsImNvbnNvbGUiLCJsb2ciLCJkYXRhIiwiY2F0YWxvZ3NEYXRhIiwiZXJyb3IiLCJjYXRhbG9nc0Vycm9yIiwiZnJvbSIsInNlbGVjdCIsIm9yZGVyIiwiYXNjZW5kaW5nIiwicHJvZmlsZXNEYXRhIiwicHJvZmlsZXNFcnJvciIsImJ1c2luZXNzRGV0YWlscyIsImJ1c2luZXNzRXJyb3IiLCJjb21iaW5lZERhdGEiLCJtYXAiLCJjYXRhbG9nIiwicHJvZmlsZSIsImZpbmQiLCJwIiwiaWQiLCJ1c2VyX2lkIiwiYnVzaW5lc3NEZXRhaWwiLCJiIiwidGl0bGUiLCJkZXNjcmlwdGlvbiIsImNyZWF0ZWRfYXQiLCJ1cGRhdGVkX2F0Iiwidmlld19jb3VudCIsInNjYW5fY291bnQiLCJpc19hY3RpdmUiLCJ1c2VyX2VtYWlsIiwiZW1haWwiLCJidXNpbmVzc19uYW1lIiwiZnVsbF9uYW1lIiwiYmxvY2tfcmVhc29uIiwidW5kZWZpbmVkIiwidmFyaWFudCIsImhhbmRsZUJsb2NrQ2F0YWxvZyIsImNhdGFsb2dJZCIsInJlYXNvbiIsInVwZGF0ZSIsIkRhdGUiLCJ0b0lTT1N0cmluZyIsImVxIiwibWVzc2FnZSIsImhhbmRsZVVuYmxvY2tDYXRhbG9nIiwiaGFuZGxlRGVsZXRlQ2F0YWxvZyIsImNvbmZpcm0iLCJpdGVtc0Vycm9yIiwiZGVsZXRlIiwiYW5hbHl0aWNzRXJyb3IiLCJjYXRhbG9nRXJyb3IiLCJmaWx0ZXIiLCJmaWx0ZXJlZENhdGFsb2dzIiwidG9Mb3dlckNhc2UiLCJpbmNsdWRlcyIsImRpdiIsImRhdGEtbG92LWlkIiwiZGF0YS1sb3YtbmFtZSIsImRhdGEtY29tcG9uZW50LXBhdGgiLCJkYXRhLWNvbXBvbmVudC1saW5lIiwiZGF0YS1jb21wb25lbnQtZmlsZSIsImRhdGEtY29tcG9uZW50LW5hbWUiLCJkYXRhLWNvbXBvbmVudC1jb250ZW50IiwiY2xhc3NOYW1lIiwicGxhY2Vob2xkZXIiLCJ2YWx1ZSIsIm9uQ2hhbmdlIiwiZSIsInRhcmdldCIsInRvTG9jYWxlRGF0ZVN0cmluZyIsInNpemUiLCJvbkNsaWNrIiwid2luZG93Iiwib3BlbiIsInNwYW4iLCJhc0NoaWxkIiwicm93cyIsImRpc2FibGVkIiwidHJpbSIsImxlbmd0aCJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJBZG1pbkNhdGFsb2dNYW5hZ2VyLnRzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VTdGF0ZSwgdXNlRWZmZWN0IH0gZnJvbSBcInJlYWN0XCI7XG5pbXBvcnQgeyBDYXJkLCBDYXJkQ29udGVudCwgQ2FyZERlc2NyaXB0aW9uLCBDYXJkSGVhZGVyLCBDYXJkVGl0bGUgfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL2NhcmRcIjtcbmltcG9ydCB7IEJ1dHRvbiB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvYnV0dG9uXCI7XG5pbXBvcnQgeyBCYWRnZSB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvYmFkZ2VcIjtcbmltcG9ydCB7IElucHV0IH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS9pbnB1dFwiO1xuaW1wb3J0IHsgVGV4dGFyZWEgfSBmcm9tIFwiQC9jb21wb25lbnRzL3VpL3RleHRhcmVhXCI7XG5pbXBvcnQgeyBUYWJsZSwgVGFibGVCb2R5LCBUYWJsZUNlbGwsIFRhYmxlSGVhZCwgVGFibGVIZWFkZXIsIFRhYmxlUm93IH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS90YWJsZVwiO1xuaW1wb3J0IHsgRGlhbG9nLCBEaWFsb2dDb250ZW50LCBEaWFsb2dEZXNjcmlwdGlvbiwgRGlhbG9nSGVhZGVyLCBEaWFsb2dUaXRsZSwgRGlhbG9nVHJpZ2dlciB9IGZyb20gXCJAL2NvbXBvbmVudHMvdWkvZGlhbG9nXCI7XG5pbXBvcnQgeyBTZWFyY2gsIEV5ZSwgQmFuLCBDaGVja0NpcmNsZSwgVHJhc2gyLCBBbGVydFRyaWFuZ2xlIH0gZnJvbSBcImx1Y2lkZS1yZWFjdFwiO1xuaW1wb3J0IHsgc3VwYWJhc2UgfSBmcm9tIFwiQC9pbnRlZ3JhdGlvbnMvc3VwYWJhc2UvY2xpZW50XCI7XG5pbXBvcnQgeyB1c2VUb2FzdCB9IGZyb20gXCJAL2hvb2tzL3VzZS10b2FzdFwiO1xuXG5pbnRlcmZhY2UgQ2F0YWxvZ0RhdGEge1xuICBpZDogc3RyaW5nO1xuICB0aXRsZTogc3RyaW5nO1xuICBkZXNjcmlwdGlvbjogc3RyaW5nO1xuICBjcmVhdGVkX2F0OiBzdHJpbmc7XG4gIHVwZGF0ZWRfYXQ6IHN0cmluZztcbiAgdmlld19jb3VudDogbnVtYmVyO1xuICBzY2FuX2NvdW50OiBudW1iZXI7XG4gIGlzX2FjdGl2ZTogYm9vbGVhbjtcbiAgdXNlcl9lbWFpbDogc3RyaW5nO1xuICBidXNpbmVzc19uYW1lOiBzdHJpbmc7XG4gIGJsb2NrX3JlYXNvbj86IHN0cmluZztcbiAgdXNlcl9pZDogc3RyaW5nO1xufVxuXG5leHBvcnQgY29uc3QgQWRtaW5DYXRhbG9nTWFuYWdlciA9ICgpID0+IHtcbiAgY29uc3QgW2NhdGFsb2dzLCBzZXRDYXRhbG9nc10gPSB1c2VTdGF0ZTxDYXRhbG9nRGF0YVtdPihbXSk7XG4gIGNvbnN0IFtzZWFyY2hUZXJtLCBzZXRTZWFyY2hUZXJtXSA9IHVzZVN0YXRlKFwiXCIpO1xuICBjb25zdCBbaXNMb2FkaW5nLCBzZXRJc0xvYWRpbmddID0gdXNlU3RhdGUodHJ1ZSk7XG4gIGNvbnN0IFtibG9ja2luZ0NhdGFsb2csIHNldEJsb2NraW5nQ2F0YWxvZ10gPSB1c2VTdGF0ZTxzdHJpbmcgfCBudWxsPihudWxsKTtcbiAgY29uc3QgW2Jsb2NrUmVhc29uLCBzZXRCbG9ja1JlYXNvbl0gPSB1c2VTdGF0ZShcIlwiKTtcbiAgY29uc3QgeyB0b2FzdCB9ID0gdXNlVG9hc3QoKTtcblxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGZldGNoQ2F0YWxvZ3MoKTtcbiAgfSwgW10pO1xuXG4gIGNvbnN0IGZldGNoQ2F0YWxvZ3MgPSBhc3luYyAoKSA9PiB7XG4gICAgdHJ5IHtcbiAgICAgIGNvbnNvbGUubG9nKFwiQWRtaW5DYXRhbG9nTWFuYWdlcjogRmV0Y2hpbmcgY2F0YWxvZ3MuLi5cIik7XG4gICAgICBcbiAgICAgIC8vIEZldGNoIGNhdGFsb2dzIGZpcnN0XG4gICAgICBjb25zdCB7IGRhdGE6IGNhdGFsb2dzRGF0YSwgZXJyb3I6IGNhdGFsb2dzRXJyb3IgfSA9IGF3YWl0IHN1cGFiYXNlXG4gICAgICAgIC5mcm9tKFwiY2F0YWxvZ3NcIilcbiAgICAgICAgLnNlbGVjdChcIipcIilcbiAgICAgICAgLm9yZGVyKFwiY3JlYXRlZF9hdFwiLCB7IGFzY2VuZGluZzogZmFsc2UgfSk7XG5cbiAgICAgIGlmIChjYXRhbG9nc0Vycm9yKSB7XG4gICAgICAgIGNvbnNvbGUuZXJyb3IoXCJBZG1pbkNhdGFsb2dNYW5hZ2VyOiBFcnJvciBmZXRjaGluZyBjYXRhbG9nczpcIiwgY2F0YWxvZ3NFcnJvcik7XG4gICAgICAgIHRocm93IGNhdGFsb2dzRXJyb3I7XG4gICAgICB9XG5cbiAgICAgIGNvbnNvbGUubG9nKFwiQWRtaW5DYXRhbG9nTWFuYWdlcjogUmF3IGNhdGFsb2dzIGRhdGE6XCIsIGNhdGFsb2dzRGF0YSk7XG5cbiAgICAgIC8vIEZldGNoIHByb2ZpbGVzIHNlcGFyYXRlbHlcbiAgICAgIGNvbnN0IHsgZGF0YTogcHJvZmlsZXNEYXRhLCBlcnJvcjogcHJvZmlsZXNFcnJvciB9ID0gYXdhaXQgc3VwYWJhc2VcbiAgICAgICAgLmZyb20oXCJwcm9maWxlc1wiKVxuICAgICAgICAuc2VsZWN0KFwiaWQsIGVtYWlsLCBmdWxsX25hbWVcIik7XG5cbiAgICAgIGlmIChwcm9maWxlc0Vycm9yKSB7XG4gICAgICAgIGNvbnNvbGUuZXJyb3IoXCJBZG1pbkNhdGFsb2dNYW5hZ2VyOiBFcnJvciBmZXRjaGluZyBwcm9maWxlczpcIiwgcHJvZmlsZXNFcnJvcik7XG4gICAgICB9XG5cbiAgICAgIC8vIEZldGNoIGJ1c2luZXNzIGRldGFpbHMgc2VwYXJhdGVseVxuICAgICAgY29uc3QgeyBkYXRhOiBidXNpbmVzc0RldGFpbHMsIGVycm9yOiBidXNpbmVzc0Vycm9yIH0gPSBhd2FpdCBzdXBhYmFzZVxuICAgICAgICAuZnJvbShcImJ1c2luZXNzX2RldGFpbHNcIilcbiAgICAgICAgLnNlbGVjdChcInVzZXJfaWQsIGJ1c2luZXNzX25hbWVcIik7XG5cbiAgICAgIGlmIChidXNpbmVzc0Vycm9yKSB7XG4gICAgICAgIGNvbnNvbGUuZXJyb3IoXCJBZG1pbkNhdGFsb2dNYW5hZ2VyOiBFcnJvciBmZXRjaGluZyBidXNpbmVzcyBkZXRhaWxzOlwiLCBidXNpbmVzc0Vycm9yKTtcbiAgICAgIH1cblxuICAgICAgLy8gQ29tYmluZSB0aGUgZGF0YVxuICAgICAgY29uc3QgY29tYmluZWREYXRhID0gY2F0YWxvZ3NEYXRhPy5tYXAoY2F0YWxvZyA9PiB7XG4gICAgICAgIGNvbnN0IHByb2ZpbGUgPSBwcm9maWxlc0RhdGE/LmZpbmQocCA9PiBwLmlkID09PSBjYXRhbG9nLnVzZXJfaWQpO1xuICAgICAgICBjb25zdCBidXNpbmVzc0RldGFpbCA9IGJ1c2luZXNzRGV0YWlscz8uZmluZChiID0+IGIudXNlcl9pZCA9PT0gY2F0YWxvZy51c2VyX2lkKTtcbiAgICAgICAgXG4gICAgICAgIHJldHVybiB7XG4gICAgICAgICAgaWQ6IGNhdGFsb2cuaWQsXG4gICAgICAgICAgdGl0bGU6IGNhdGFsb2cudGl0bGUsXG4gICAgICAgICAgZGVzY3JpcHRpb246IGNhdGFsb2cuZGVzY3JpcHRpb24gfHwgXCJcIixcbiAgICAgICAgICBjcmVhdGVkX2F0OiBjYXRhbG9nLmNyZWF0ZWRfYXQsXG4gICAgICAgICAgdXBkYXRlZF9hdDogY2F0YWxvZy51cGRhdGVkX2F0LFxuICAgICAgICAgIHZpZXdfY291bnQ6IGNhdGFsb2cudmlld19jb3VudCB8fCAwLFxuICAgICAgICAgIHNjYW5fY291bnQ6IGNhdGFsb2cuc2Nhbl9jb3VudCB8fCAwLFxuICAgICAgICAgIGlzX2FjdGl2ZTogY2F0YWxvZy5pc19hY3RpdmUsXG4gICAgICAgICAgdXNlcl9lbWFpbDogcHJvZmlsZT8uZW1haWwgfHwgXCJVbmtub3duXCIsXG4gICAgICAgICAgYnVzaW5lc3NfbmFtZTogYnVzaW5lc3NEZXRhaWw/LmJ1c2luZXNzX25hbWUgfHwgcHJvZmlsZT8uZnVsbF9uYW1lIHx8IFwiTm90IHNwZWNpZmllZFwiLFxuICAgICAgICAgIGJsb2NrX3JlYXNvbjogY2F0YWxvZy5ibG9ja19yZWFzb24gfHwgdW5kZWZpbmVkLFxuICAgICAgICAgIHVzZXJfaWQ6IGNhdGFsb2cudXNlcl9pZCB8fCBcIlwiXG4gICAgICAgIH07XG4gICAgICB9KSB8fCBbXTtcblxuICAgICAgY29uc29sZS5sb2coXCJBZG1pbkNhdGFsb2dNYW5hZ2VyOiBDb21iaW5lZCBjYXRhbG9nIGRhdGE6XCIsIGNvbWJpbmVkRGF0YSk7XG4gICAgICBzZXRDYXRhbG9ncyhjb21iaW5lZERhdGEpO1xuICAgIH0gY2F0Y2ggKGVycm9yKSB7XG4gICAgICBjb25zb2xlLmVycm9yKFwiRXJyb3IgZmV0Y2hpbmcgY2F0YWxvZ3M6XCIsIGVycm9yKTtcbiAgICAgIHRvYXN0KHtcbiAgICAgICAgdGl0bGU6IFwiRXJyb3JcIixcbiAgICAgICAgZGVzY3JpcHRpb246IFwiRmFpbGVkIHRvIGxvYWQgY2F0YWxvZ3MgZGF0YVwiLFxuICAgICAgICB2YXJpYW50OiBcImRlc3RydWN0aXZlXCIsXG4gICAgICB9KTtcbiAgICB9IGZpbmFsbHkge1xuICAgICAgc2V0SXNMb2FkaW5nKGZhbHNlKTtcbiAgICB9XG4gIH07XG5cbiAgY29uc3QgaGFuZGxlQmxvY2tDYXRhbG9nID0gYXN5bmMgKGNhdGFsb2dJZDogc3RyaW5nLCByZWFzb246IHN0cmluZykgPT4ge1xuICAgIHRyeSB7XG4gICAgICBjb25zdCB7IGVycm9yIH0gPSBhd2FpdCBzdXBhYmFzZVxuICAgICAgICAuZnJvbShcImNhdGFsb2dzXCIpXG4gICAgICAgIC51cGRhdGUoeyBcbiAgICAgICAgICBpc19hY3RpdmU6IGZhbHNlLFxuICAgICAgICAgIGJsb2NrX3JlYXNvbjogcmVhc29uLFxuICAgICAgICAgIHVwZGF0ZWRfYXQ6IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKVxuICAgICAgICB9KVxuICAgICAgICAuZXEoXCJpZFwiLCBjYXRhbG9nSWQpO1xuXG4gICAgICBpZiAoZXJyb3IpIHRocm93IGVycm9yO1xuXG4gICAgICBzZXRDYXRhbG9ncyhjYXRhbG9ncy5tYXAoY2F0YWxvZyA9PiBcbiAgICAgICAgY2F0YWxvZy5pZCA9PT0gY2F0YWxvZ0lkIFxuICAgICAgICAgID8geyAuLi5jYXRhbG9nLCBpc19hY3RpdmU6IGZhbHNlLCBibG9ja19yZWFzb246IHJlYXNvbiB9XG4gICAgICAgICAgOiBjYXRhbG9nXG4gICAgICApKTtcblxuICAgICAgc2V0QmxvY2tpbmdDYXRhbG9nKG51bGwpO1xuICAgICAgc2V0QmxvY2tSZWFzb24oXCJcIik7XG5cbiAgICAgIHRvYXN0KHtcbiAgICAgICAgdGl0bGU6IFwiQ2F0YWxvZyBCbG9ja2VkXCIsXG4gICAgICAgIGRlc2NyaXB0aW9uOiBcIlRoZSBjYXRhbG9nIGhhcyBiZWVuIGJsb2NrZWQgc3VjY2Vzc2Z1bGx5LlwiLFxuICAgICAgfSk7XG4gICAgfSBjYXRjaCAoZXJyb3I6IGFueSkge1xuICAgICAgY29uc29sZS5lcnJvcihcIkVycm9yIGJsb2NraW5nIGNhdGFsb2c6XCIsIGVycm9yKTtcbiAgICAgIHRvYXN0KHtcbiAgICAgICAgdGl0bGU6IFwiRXJyb3JcIixcbiAgICAgICAgZGVzY3JpcHRpb246IGVycm9yLm1lc3NhZ2UsXG4gICAgICAgIHZhcmlhbnQ6IFwiZGVzdHJ1Y3RpdmVcIixcbiAgICAgIH0pO1xuICAgIH1cbiAgfTtcblxuICBjb25zdCBoYW5kbGVVbmJsb2NrQ2F0YWxvZyA9IGFzeW5jIChjYXRhbG9nSWQ6IHN0cmluZykgPT4ge1xuICAgIHRyeSB7XG4gICAgICBjb25zdCB7IGVycm9yIH0gPSBhd2FpdCBzdXBhYmFzZVxuICAgICAgICAuZnJvbShcImNhdGFsb2dzXCIpXG4gICAgICAgIC51cGRhdGUoeyBcbiAgICAgICAgICBpc19hY3RpdmU6IHRydWUsXG4gICAgICAgICAgYmxvY2tfcmVhc29uOiBudWxsLFxuICAgICAgICAgIHVwZGF0ZWRfYXQ6IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKVxuICAgICAgICB9KVxuICAgICAgICAuZXEoXCJpZFwiLCBjYXRhbG9nSWQpO1xuXG4gICAgICBpZiAoZXJyb3IpIHRocm93IGVycm9yO1xuXG4gICAgICBzZXRDYXRhbG9ncyhjYXRhbG9ncy5tYXAoY2F0YWxvZyA9PiBcbiAgICAgICAgY2F0YWxvZy5pZCA9PT0gY2F0YWxvZ0lkIFxuICAgICAgICAgID8geyAuLi5jYXRhbG9nLCBpc19hY3RpdmU6IHRydWUsIGJsb2NrX3JlYXNvbjogdW5kZWZpbmVkIH1cbiAgICAgICAgICA6IGNhdGFsb2dcbiAgICAgICkpO1xuXG4gICAgICB0b2FzdCh7XG4gICAgICAgIHRpdGxlOiBcIkNhdGFsb2cgVW5ibG9ja2VkXCIsXG4gICAgICAgIGRlc2NyaXB0aW9uOiBcIlRoZSBjYXRhbG9nIGhhcyBiZWVuIHVuYmxvY2tlZCBzdWNjZXNzZnVsbHkuXCIsXG4gICAgICB9KTtcbiAgICB9IGNhdGNoIChlcnJvcjogYW55KSB7XG4gICAgICBjb25zb2xlLmVycm9yKFwiRXJyb3IgdW5ibG9ja2luZyBjYXRhbG9nOlwiLCBlcnJvcik7XG4gICAgICB0b2FzdCh7XG4gICAgICAgIHRpdGxlOiBcIkVycm9yXCIsXG4gICAgICAgIGRlc2NyaXB0aW9uOiBlcnJvci5tZXNzYWdlLFxuICAgICAgICB2YXJpYW50OiBcImRlc3RydWN0aXZlXCIsXG4gICAgICB9KTtcbiAgICB9XG4gIH07XG5cbiAgY29uc3QgaGFuZGxlRGVsZXRlQ2F0YWxvZyA9IGFzeW5jIChjYXRhbG9nSWQ6IHN0cmluZykgPT4ge1xuICAgIGlmICghY29uZmlybShcIkFyZSB5b3Ugc3VyZSB5b3Ugd2FudCB0byBwZXJtYW5lbnRseSBkZWxldGUgdGhpcyBjYXRhbG9nPyBUaGlzIGFjdGlvbiBjYW5ub3QgYmUgdW5kb25lLlwiKSkge1xuICAgICAgcmV0dXJuO1xuICAgIH1cblxuICAgIHRyeSB7XG4gICAgICAvLyBGaXJzdCBkZWxldGUgY2F0YWxvZyBpdGVtc1xuICAgICAgY29uc3QgeyBlcnJvcjogaXRlbXNFcnJvciB9ID0gYXdhaXQgc3VwYWJhc2VcbiAgICAgICAgLmZyb20oXCJjYXRhbG9nX2l0ZW1zXCIpXG4gICAgICAgIC5kZWxldGUoKVxuICAgICAgICAuZXEoXCJjYXRhbG9nX2lkXCIsIGNhdGFsb2dJZCk7XG5cbiAgICAgIGlmIChpdGVtc0Vycm9yKSB0aHJvdyBpdGVtc0Vycm9yO1xuXG4gICAgICAvLyBUaGVuIGRlbGV0ZSBhbmFseXRpY3NcbiAgICAgIGNvbnN0IHsgZXJyb3I6IGFuYWx5dGljc0Vycm9yIH0gPSBhd2FpdCBzdXBhYmFzZVxuICAgICAgICAuZnJvbShcImNhdGFsb2dfYW5hbHl0aWNzXCIpXG4gICAgICAgIC5kZWxldGUoKVxuICAgICAgICAuZXEoXCJjYXRhbG9nX2lkXCIsIGNhdGFsb2dJZCk7XG5cbiAgICAgIGlmIChhbmFseXRpY3NFcnJvcikgdGhyb3cgYW5hbHl0aWNzRXJyb3I7XG5cbiAgICAgIC8vIEZpbmFsbHkgZGVsZXRlIHRoZSBjYXRhbG9nXG4gICAgICBjb25zdCB7IGVycm9yOiBjYXRhbG9nRXJyb3IgfSA9IGF3YWl0IHN1cGFiYXNlXG4gICAgICAgIC5mcm9tKFwiY2F0YWxvZ3NcIilcbiAgICAgICAgLmRlbGV0ZSgpXG4gICAgICAgIC5lcShcImlkXCIsIGNhdGFsb2dJZCk7XG5cbiAgICAgIGlmIChjYXRhbG9nRXJyb3IpIHRocm93IGNhdGFsb2dFcnJvcjtcblxuICAgICAgc2V0Q2F0YWxvZ3MoY2F0YWxvZ3MuZmlsdGVyKGNhdGFsb2cgPT4gY2F0YWxvZy5pZCAhPT0gY2F0YWxvZ0lkKSk7XG5cbiAgICAgIHRvYXN0KHtcbiAgICAgICAgdGl0bGU6IFwiQ2F0YWxvZyBEZWxldGVkXCIsXG4gICAgICAgIGRlc2NyaXB0aW9uOiBcIlRoZSBjYXRhbG9nIGhhcyBiZWVuIHBlcm1hbmVudGx5IGRlbGV0ZWQuXCIsXG4gICAgICB9KTtcbiAgICB9IGNhdGNoIChlcnJvcjogYW55KSB7XG4gICAgICBjb25zb2xlLmVycm9yKFwiRXJyb3IgZGVsZXRpbmcgY2F0YWxvZzpcIiwgZXJyb3IpO1xuICAgICAgdG9hc3Qoe1xuICAgICAgICB0aXRsZTogXCJFcnJvclwiLFxuICAgICAgICBkZXNjcmlwdGlvbjogZXJyb3IubWVzc2FnZSxcbiAgICAgICAgdmFyaWFudDogXCJkZXN0cnVjdGl2ZVwiLFxuICAgICAgfSk7XG4gICAgfVxuICB9O1xuXG4gIGNvbnN0IGZpbHRlcmVkQ2F0YWxvZ3MgPSBjYXRhbG9ncy5maWx0ZXIoY2F0YWxvZyA9PiBcbiAgICBjYXRhbG9nLnRpdGxlLnRvTG93ZXJDYXNlKCkuaW5jbHVkZXMoc2VhcmNoVGVybS50b0xvd2VyQ2FzZSgpKSB8fFxuICAgIGNhdGFsb2cudXNlcl9lbWFpbC50b0xvd2VyQ2FzZSgpLmluY2x1ZGVzKHNlYXJjaFRlcm0udG9Mb3dlckNhc2UoKSkgfHxcbiAgICBjYXRhbG9nLmJ1c2luZXNzX25hbWUudG9Mb3dlckNhc2UoKS5pbmNsdWRlcyhzZWFyY2hUZXJtLnRvTG93ZXJDYXNlKCkpXG4gICk7XG5cbiAgaWYgKGlzTG9hZGluZykge1xuICAgIHJldHVybiAoXG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIG1pbi1oLTk2XCI+XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiYW5pbWF0ZS1zcGluIHJvdW5kZWQtZnVsbCBoLTggdy04IGJvcmRlci1iLTIgYm9yZGVyLWJsdWUtNjAwXCI+PC9kaXY+XG4gICAgICA8L2Rpdj5cbiAgICApO1xuICB9XG5cbiAgcmV0dXJuIChcbiAgICA8Q2FyZCBjbGFzc05hbWU9XCJib3JkZXItYmx1ZS0yMDBcIj5cbiAgICAgIDxDYXJkSGVhZGVyPlxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggZmxleC1jb2wgc206ZmxleC1yb3cganVzdGlmeS1iZXR3ZWVuIGl0ZW1zLXN0YXJ0IHNtOml0ZW1zLWNlbnRlciBnYXAtNFwiPlxuICAgICAgICAgIDxkaXY+XG4gICAgICAgICAgICA8Q2FyZFRpdGxlPkNhdGFsb2cgTWFuYWdlbWVudDwvQ2FyZFRpdGxlPlxuICAgICAgICAgICAgPENhcmREZXNjcmlwdGlvbj5Nb25pdG9yIGFuZCBtYW5hZ2UgYWxsIHVzZXIgY2F0YWxvZ3M8L0NhcmREZXNjcmlwdGlvbj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInJlbGF0aXZlIHctZnVsbCBzbTp3LTY0XCI+XG4gICAgICAgICAgICA8U2VhcmNoIGNsYXNzTmFtZT1cImFic29sdXRlIGxlZnQtMyB0b3AtMS8yIHRyYW5zZm9ybSAtdHJhbnNsYXRlLXktMS8yIHRleHQtZ3JheS00MDAgaC00IHctNFwiIC8+XG4gICAgICAgICAgICA8SW5wdXRcbiAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9XCJTZWFyY2ggY2F0YWxvZ3MuLi5cIlxuICAgICAgICAgICAgICB2YWx1ZT17c2VhcmNoVGVybX1cbiAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRTZWFyY2hUZXJtKGUudGFyZ2V0LnZhbHVlKX1cbiAgICAgICAgICAgICAgY2xhc3NOYW1lPVwicGwtMTBcIlxuICAgICAgICAgICAgLz5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgPC9kaXY+XG4gICAgICA8L0NhcmRIZWFkZXI+XG4gICAgICA8Q2FyZENvbnRlbnQ+XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwib3ZlcmZsb3cteC1hdXRvXCI+XG4gICAgICAgICAgPFRhYmxlPlxuICAgICAgICAgICAgPFRhYmxlSGVhZGVyPlxuICAgICAgICAgICAgICA8VGFibGVSb3c+XG4gICAgICAgICAgICAgICAgPFRhYmxlSGVhZCBjbGFzc05hbWU9XCJtaW4tdy1bMjAwcHhdXCI+Q2F0YWxvZzwvVGFibGVIZWFkPlxuICAgICAgICAgICAgICAgIDxUYWJsZUhlYWQgY2xhc3NOYW1lPVwibWluLXctWzE1MHB4XVwiPk93bmVyPC9UYWJsZUhlYWQ+XG4gICAgICAgICAgICAgICAgPFRhYmxlSGVhZCBjbGFzc05hbWU9XCJtaW4tdy1bMTIwcHhdXCI+QnVzaW5lc3M8L1RhYmxlSGVhZD5cbiAgICAgICAgICAgICAgICA8VGFibGVIZWFkIGNsYXNzTmFtZT1cIm1pbi13LVsxMDBweF1cIj5TdGF0czwvVGFibGVIZWFkPlxuICAgICAgICAgICAgICAgIDxUYWJsZUhlYWQgY2xhc3NOYW1lPVwibWluLXctWzgwcHhdXCI+U3RhdHVzPC9UYWJsZUhlYWQ+XG4gICAgICAgICAgICAgICAgPFRhYmxlSGVhZCBjbGFzc05hbWU9XCJtaW4tdy1bMjAwcHhdXCI+QWN0aW9uczwvVGFibGVIZWFkPlxuICAgICAgICAgICAgICA8L1RhYmxlUm93PlxuICAgICAgICAgICAgPC9UYWJsZUhlYWRlcj5cbiAgICAgICAgICAgIDxUYWJsZUJvZHk+XG4gICAgICAgICAgICAgIHtmaWx0ZXJlZENhdGFsb2dzLm1hcCgoY2F0YWxvZykgPT4gKFxuICAgICAgICAgICAgICAgIDxUYWJsZVJvdyBrZXk9e2NhdGFsb2cuaWR9PlxuICAgICAgICAgICAgICAgICAgPFRhYmxlQ2VsbD5cbiAgICAgICAgICAgICAgICAgICAgPGRpdj5cbiAgICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJmb250LW1lZGl1bVwiPntjYXRhbG9nLnRpdGxlfTwvcD5cbiAgICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXNtIHRleHQtZ3JheS01MDBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgIENyZWF0ZWQ6IHtuZXcgRGF0ZShjYXRhbG9nLmNyZWF0ZWRfYXQpLnRvTG9jYWxlRGF0ZVN0cmluZygpfVxuICAgICAgICAgICAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICAgICAgICAgICAgICB7Y2F0YWxvZy5ibG9ja19yZWFzb24gJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LXJlZC02MDAgbXQtMSBicmVhay13b3Jkc1wiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICA8QWxlcnRUcmlhbmdsZSBjbGFzc05hbWU9XCJoLTMgdy0zIGlubGluZSBtci0xXCIgLz5cbiAgICAgICAgICAgICAgICAgICAgICAgICAge2NhdGFsb2cuYmxvY2tfcmVhc29ufVxuICAgICAgICAgICAgICAgICAgICAgICAgPC9wPlxuICAgICAgICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgPC9UYWJsZUNlbGw+XG4gICAgICAgICAgICAgICAgICA8VGFibGVDZWxsPlxuICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXNtIGJyZWFrLXdvcmRzXCI+e2NhdGFsb2cudXNlcl9lbWFpbH08L3A+XG4gICAgICAgICAgICAgICAgICA8L1RhYmxlQ2VsbD5cbiAgICAgICAgICAgICAgICAgIDxUYWJsZUNlbGw+XG4gICAgICAgICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cImJyZWFrLXdvcmRzXCI+e2NhdGFsb2cuYnVzaW5lc3NfbmFtZX08L3A+XG4gICAgICAgICAgICAgICAgICA8L1RhYmxlQ2VsbD5cbiAgICAgICAgICAgICAgICAgIDxUYWJsZUNlbGw+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC1zbVwiPlxuICAgICAgICAgICAgICAgICAgICAgIDxwPntjYXRhbG9nLnZpZXdfY291bnR9IHZpZXdzPC9wPlxuICAgICAgICAgICAgICAgICAgICAgIDxwPntjYXRhbG9nLnNjYW5fY291bnR9IHNjYW5zPC9wPlxuICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgIDwvVGFibGVDZWxsPlxuICAgICAgICAgICAgICAgICAgPFRhYmxlQ2VsbD5cbiAgICAgICAgICAgICAgICAgICAgPEJhZGdlIHZhcmlhbnQ9e2NhdGFsb2cuaXNfYWN0aXZlID8gXCJkZWZhdWx0XCIgOiBcImRlc3RydWN0aXZlXCJ9PlxuICAgICAgICAgICAgICAgICAgICAgIHtjYXRhbG9nLmlzX2FjdGl2ZSA/IFwiQWN0aXZlXCIgOiBcIkJsb2NrZWRcIn1cbiAgICAgICAgICAgICAgICAgICAgPC9CYWRnZT5cbiAgICAgICAgICAgICAgICAgIDwvVGFibGVDZWxsPlxuICAgICAgICAgICAgICAgICAgPFRhYmxlQ2VsbD5cbiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtd3JhcCBnYXAtMlwiPlxuICAgICAgICAgICAgICAgICAgICAgIDxCdXR0b25cbiAgICAgICAgICAgICAgICAgICAgICAgIHZhcmlhbnQ9XCJvdXRsaW5lXCJcbiAgICAgICAgICAgICAgICAgICAgICAgIHNpemU9XCJzbVwiXG4gICAgICAgICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiB3aW5kb3cub3BlbihgL2NhdGFsb2cvJHtjYXRhbG9nLmlkfWAsICdfYmxhbmsnKX1cbiAgICAgICAgICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgICAgICAgICA8RXllIGNsYXNzTmFtZT1cImgtNCB3LTRcIiAvPlxuICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwic3Itb25seSBzbTpub3Qtc3Itb25seSBzbTptbC0xXCI+Vmlldzwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICA8L0J1dHRvbj5cbiAgICAgICAgICAgICAgICAgICAgICBcbiAgICAgICAgICAgICAgICAgICAgICB7Y2F0YWxvZy5pc19hY3RpdmUgPyAoXG4gICAgICAgICAgICAgICAgICAgICAgICA8RGlhbG9nPlxuICAgICAgICAgICAgICAgICAgICAgICAgICA8RGlhbG9nVHJpZ2dlciBhc0NoaWxkPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxCdXR0b25cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhcmlhbnQ9XCJkZXN0cnVjdGl2ZVwiXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICBzaXplPVwic21cIlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gc2V0QmxvY2tpbmdDYXRhbG9nKGNhdGFsb2cuaWQpfVxuICAgICAgICAgICAgICAgICAgICAgICAgICAgID5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxCYW4gY2xhc3NOYW1lPVwiaC00IHctNFwiIC8+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJzci1vbmx5IHNtOm5vdC1zci1vbmx5IHNtOm1sLTFcIj5CbG9jazwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L0J1dHRvbj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPC9EaWFsb2dUcmlnZ2VyPlxuICAgICAgICAgICAgICAgICAgICAgICAgICA8RGlhbG9nQ29udGVudCBjbGFzc05hbWU9XCJtYXgtdy1tZFwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxEaWFsb2dIZWFkZXI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8RGlhbG9nVGl0bGU+QmxvY2sgQ2F0YWxvZzwvRGlhbG9nVGl0bGU+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8RGlhbG9nRGVzY3JpcHRpb24+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFBsZWFzZSBwcm92aWRlIGEgcmVhc29uIGZvciBibG9ja2luZyB0aGlzIGNhdGFsb2cuIFRoaXMgd2lsbCBiZSB2aXNpYmxlIHRvIHRoZSB1c2VyLlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9EaWFsb2dEZXNjcmlwdGlvbj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L0RpYWxvZ0hlYWRlcj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktNFwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPFRleHRhcmVhXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHBsYWNlaG9sZGVyPVwiRW50ZXIgcmVhc29uIGZvciBibG9ja2luZy4uLlwiXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhbHVlPXtibG9ja1JlYXNvbn1cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRCbG9ja1JlYXNvbihlLnRhcmdldC52YWx1ZSl9XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJvd3M9ezN9XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAvPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtY29sIHNtOmZsZXgtcm93IGdhcC0yXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxCdXR0b25cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBoYW5kbGVCbG9ja0NhdGFsb2coY2F0YWxvZy5pZCwgYmxvY2tSZWFzb24pfVxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGRpc2FibGVkPXshYmxvY2tSZWFzb24udHJpbSgpfVxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhcmlhbnQ9XCJkZXN0cnVjdGl2ZVwiXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwiZmxleC0xXCJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEJsb2NrIENhdGFsb2dcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9CdXR0b24+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxCdXR0b25cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB2YXJpYW50PVwib3V0bGluZVwiXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4ge1xuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgc2V0QmxvY2tpbmdDYXRhbG9nKG51bGwpO1xuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgc2V0QmxvY2tSZWFzb24oXCJcIik7XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfX1cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJmbGV4LTFcIlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgQ2FuY2VsXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvQnV0dG9uPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDwvRGlhbG9nQ29udGVudD5cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvRGlhbG9nPlxuICAgICAgICAgICAgICAgICAgICAgICkgOiAoXG4gICAgICAgICAgICAgICAgICAgICAgICA8QnV0dG9uXG4gICAgICAgICAgICAgICAgICAgICAgICAgIHZhcmlhbnQ9XCJkZWZhdWx0XCJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgc2l6ZT1cInNtXCJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gaGFuZGxlVW5ibG9ja0NhdGFsb2coY2F0YWxvZy5pZCl9XG4gICAgICAgICAgICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxDaGVja0NpcmNsZSBjbGFzc05hbWU9XCJoLTQgdy00XCIgLz5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwic3Itb25seSBzbTpub3Qtc3Itb25seSBzbTptbC0xXCI+VW5ibG9jazwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvQnV0dG9uPlxuICAgICAgICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgICAgICAgICAgXG4gICAgICAgICAgICAgICAgICAgICAgPEJ1dHRvblxuICAgICAgICAgICAgICAgICAgICAgICAgdmFyaWFudD1cImRlc3RydWN0aXZlXCJcbiAgICAgICAgICAgICAgICAgICAgICAgIHNpemU9XCJzbVwiXG4gICAgICAgICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBoYW5kbGVEZWxldGVDYXRhbG9nKGNhdGFsb2cuaWQpfVxuICAgICAgICAgICAgICAgICAgICAgID5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxUcmFzaDIgY2xhc3NOYW1lPVwiaC00IHctNFwiIC8+XG4gICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJzci1vbmx5IHNtOm5vdC1zci1vbmx5IHNtOm1sLTFcIj5EZWxldGU8L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgICAgPC9CdXR0b24+XG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgPC9UYWJsZUNlbGw+XG4gICAgICAgICAgICAgICAgPC9UYWJsZVJvdz5cbiAgICAgICAgICAgICAgKSl9XG4gICAgICAgICAgICA8L1RhYmxlQm9keT5cbiAgICAgICAgICA8L1RhYmxlPlxuICAgICAgICA8L2Rpdj5cblxuICAgICAgICB7ZmlsdGVyZWRDYXRhbG9ncy5sZW5ndGggPT09IDAgJiYgIWlzTG9hZGluZyAmJiAoXG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LWNlbnRlciBweS04IHRleHQtZ3JheS01MDBcIj5cbiAgICAgICAgICAgIDxBbGVydFRyaWFuZ2xlIGNsYXNzTmFtZT1cImgtMTIgdy0xMiBteC1hdXRvIG1iLTQgdGV4dC1ncmF5LTQwMFwiIC8+XG4gICAgICAgICAgICA8cD5ObyBjYXRhbG9ncyBmb3VuZDwvcD5cbiAgICAgICAgICAgIHtzZWFyY2hUZXJtICYmIChcbiAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1zbSBtdC0yXCI+VHJ5IGFkanVzdGluZyB5b3VyIHNlYXJjaCB0ZXJtczwvcD5cbiAgICAgICAgICAgICl9XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgICl9XG4gICAgICA8L0NhcmRDb250ZW50PlxuICAgIDwvQ2FyZD5cbiAgKTtcbn07XG4iXSwiZmlsZSI6IkM6L1VzZXJzL1lpaW9uLTE1L0Rlc2t0b3AvQUkgcHJvamVjdHMvY2F0YWxvZy1jcmFmdC1zaGFyZS1tYWluL2NhdGFsb2ctY3JhZnQtc2hhcmUtbWFpbi9zcmMvY29tcG9uZW50cy9BZG1pbkNhdGFsb2dNYW5hZ2VyLnRzeCJ9
